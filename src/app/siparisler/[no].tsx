@@ -72,6 +72,7 @@ export default function SiparisSayfasi() {
       <SiparisDetay
         siparis={siparis}
         onIade={(paket) => router.push({ pathname: "/iade-talebi", params: { no: siparis.orderNumber, paket: paket.id } })}
+        onGaranti={(paket) => router.push({ pathname: "/garanti-talebi", params: { no: siparis.orderNumber, paket: paket.id } })}
       />
       {siparis.status === "pending_payment" ? (
         <>

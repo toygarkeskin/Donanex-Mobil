@@ -1,6 +1,10 @@
 import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
 import {
+  GARANTI_DURUMU,
+  GARANTI_SONUCU,
+  garantiAcilabilir,
+  type GarantiTalebi,
   IADE_DURUMU,
   IADE_SEBEBI,
   PAKET_DURUMU,
@@ -36,6 +40,8 @@ export interface Siparis {
     returnableUntil?: string | null;
     refunded?: Para;
     returns?: IadeTalebi[];
+    warrantyUntil?: string | null;
+    warrantyClaims?: GarantiTalebi[];
   }[];
 }
 
@@ -48,7 +54,15 @@ const guvenliAdres = (a?: string | null) => (a && /^https?:\/\//i.test(a) ? a : 
  * Sipariş detayı: hesaptaki siparişlerde ve misafir takibinde aynı görünüm.
  * `onIade` verilirse (hesaptaki sipariş) teslim edilen pakette iade düğmesi çıkar.
  */
-export function SiparisDetay({ siparis, onIade }: { siparis: Siparis; onIade?: (paket: Paket) => void }) {
+export function SiparisDetay({
+  siparis,
+  onIade,
+  onGaranti
+}: {
+  siparis: Siparis;
+  onIade?: (paket: Paket) => void;
+  onGaranti?: (paket: Paket) => void;
+}) {
   const durum = SIPARIS_DURUMU[siparis.status];
   return (
     <View style={{ gap: bosluk.m }}>
@@ -123,6 +137,36 @@ export function SiparisDetay({ siparis, onIade }: { siparis: Siparis; onIade?: (
             })}
             {onIade && iadeAcilabilir(paket) ? (
               <Buton baslik="İade talebi oluştur" tur="ikincil" kucuk ikon="return-down-back-outline" onPress={() => onIade(paket)} />
+            ) : null}
+
+            {(paket.warrantyClaims ?? []).map((w) => {
+              const gd = GARANTI_DURUMU[w.status];
+              return (
+                <View key={w.id} style={st.iade}>
+                  <View style={st.ust}>
+                    <Text style={st.iadeNo}>Garanti {w.reference}</Text>
+                    <Rozet etiket={gd?.etiket ?? w.status} ton={gd?.ton ?? "bilgi"} />
+                  </View>
+                  <Text style={st.adres}>
+                    {w.quantity} × {w.productName}
+                  </Text>
+                  <Text style={st.kucuk}>{w.description}</Text>
+                  {w.storeNote ? <Text style={st.adres}>Mağazanın notu: {w.storeNote}</Text> : null}
+                  {w.status === "approved" ? <Text style={st.kucuk}>Ürünü faturasıyla birlikte mağazaya gönderin.</Text> : null}
+                  {w.resolution ? (
+                    <Text style={st.iadeTutar}>
+                      {GARANTI_SONUCU[w.resolution]}
+                      {w.refund ? ` · ${para(w.refund)}` : ""}
+                    </Text>
+                  ) : null}
+                </View>
+              );
+            })}
+            {onGaranti && paket.warrantyUntil ? (
+              <Text style={st.kucuk}>Garanti bitişi: {tarih(paket.warrantyUntil, false)}</Text>
+            ) : null}
+            {onGaranti && garantiAcilabilir(paket) ? (
+              <Buton baslik="Arıza bildir (garanti)" tur="hayalet" kucuk ikon="construct-outline" onPress={() => onGaranti(paket)} />
             ) : null}
           </Kart>
         );

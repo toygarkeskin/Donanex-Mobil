@@ -159,3 +159,59 @@ export function iadeAcilabilir(paket: IadeliPaket, simdi = Date.now()): boolean 
   if ((paket.returns ?? []).some((r) => r.status === "requested" || r.status === "approved")) return false;
   return paket.items.some((i) => iadeEdilebilirAdet(paket, i.productId) > 0);
 }
+
+export const GARANTI_DURUMU: Record<string, { etiket: string; ton: Ton }> = {
+  requested: { etiket: "İnceleniyor", ton: "uyari" },
+  approved: { etiket: "Kabul edildi, ürün bekleniyor", ton: "bilgi" },
+  rejected: { etiket: "Reddedildi", ton: "kotu" },
+  resolved: { etiket: "Sonuçlandı", ton: "iyi" }
+};
+
+export const GARANTI_SONUCU: Record<string, string> = {
+  repaired: "Onarıldı",
+  replaced: "Yenisiyle değiştirildi",
+  refunded: "Ücreti iade edildi"
+};
+
+export interface GarantiTalebi {
+  id: string;
+  reference: string;
+  status: string;
+  resolution: string | null;
+  productId: string;
+  productName: string;
+  quantity: number;
+  description: string;
+  storeNote: string | null;
+  refund: Para;
+  createdAt: string;
+}
+
+interface GarantiliPaket {
+  status: string;
+  warrantyUntil?: string | null;
+  items: { productId: string; quantity: number }[];
+  returns?: IadeTalebi[];
+  warrantyClaims?: GarantiTalebi[];
+}
+
+/** Garanti talebi açılabilecek adet: tamamlanmış iadeler ve açık talepler düşülür (web: lib/format.js). */
+export function garantiAdet(paket: GarantiliPaket, productId: string): number {
+  const kalem = paket.items.find((i) => i.productId === productId);
+  if (!kalem) return 0;
+  const iade = (paket.returns ?? [])
+    .filter((r) => r.status === "completed")
+    .flatMap((r) => r.items)
+    .filter((i) => i.productId === productId)
+    .reduce((t, i) => t + i.quantity, 0);
+  const acik = (paket.warrantyClaims ?? [])
+    .filter((w) => w.productId === productId && (w.status === "requested" || w.status === "approved"))
+    .reduce((t, w) => t + w.quantity, 0);
+  return Math.max(0, kalem.quantity - iade - acik);
+}
+
+export function garantiAcilabilir(paket: GarantiliPaket, simdi = Date.now()): boolean {
+  if (paket.status !== "delivered" || !paket.warrantyUntil) return false;
+  if (new Date(paket.warrantyUntil).getTime() < simdi) return false;
+  return paket.items.some((i) => garantiAdet(paket, i.productId) > 0);
+}
