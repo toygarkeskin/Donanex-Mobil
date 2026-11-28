@@ -47,6 +47,7 @@ export default function KokDuzen() {
                 <Stack.Screen name="odeme/[siparis]" options={{ title: "Ödeme", headerBackVisible: false }} />
                 <Stack.Screen name="siparisler/index" options={{ title: "Siparişlerim" }} />
                 <Stack.Screen name="siparisler/[no]" options={{ title: "Sipariş" }} />
+                <Stack.Screen name="iade-talebi" options={{ title: "İade talebi" }} />
                 <Stack.Screen name="bildirimler" options={{ title: "Bildirimler" }} />
                 <Stack.Screen name="sunucu" options={{ title: "Sunucu adresi" }} />
                 <Stack.Screen name="siparis-takip" options={{ title: "Sipariş takibi" }} />

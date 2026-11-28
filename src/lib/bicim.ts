@@ -103,3 +103,59 @@ export const SEPET_SORUNU: Record<string, string> = {
 };
 
 export type Ton = "iyi" | "bilgi" | "uyari" | "kotu";
+
+export const IADE_DURUMU: Record<string, { etiket: string; ton: Ton }> = {
+  requested: { etiket: "İnceleniyor", ton: "uyari" },
+  approved: { etiket: "Onaylandı, ürün bekleniyor", ton: "bilgi" },
+  rejected: { etiket: "Reddedildi", ton: "kotu" },
+  completed: { etiket: "Tamamlandı", ton: "iyi" }
+};
+
+/** İade sebepleri; sunucudaki anahtarlarla aynı (web: lib/format.js). */
+export const IADE_SEBEBI: Record<string, string> = {
+  defective: "Ürün arızalı / çalışmıyor",
+  wrong_item: "Yanlış ürün gönderildi",
+  not_as_described: "Ürün açıklamayla uyuşmuyor",
+  damaged_in_shipping: "Kargoda hasar görmüş",
+  changed_mind: "Vazgeçtim (cayma hakkı)",
+  other: "Diğer"
+};
+
+export interface IadeTalebi {
+  id: string;
+  reference: string;
+  status: string;
+  reason: string;
+  note: string | null;
+  storeNote: string | null;
+  refund: Para;
+  createdAt: string;
+  items: { productId: string; name: string; quantity: number; condition: string | null }[];
+}
+
+interface IadeliPaket {
+  status: string;
+  returnableUntil?: string | null;
+  items: { productId: string; quantity: number }[];
+  returns?: IadeTalebi[];
+}
+
+/** Paketteki üründen iade istenebilecek adet: reddedilmemiş taleplerdekiler düşülür. */
+export function iadeEdilebilirAdet(paket: IadeliPaket, productId: string): number {
+  const kalem = paket.items.find((i) => i.productId === productId);
+  if (!kalem) return 0;
+  const istenen = (paket.returns ?? [])
+    .filter((r) => r.status !== "rejected")
+    .flatMap((r) => r.items)
+    .filter((i) => i.productId === productId)
+    .reduce((t, i) => t + i.quantity, 0);
+  return Math.max(0, kalem.quantity - istenen);
+}
+
+/** Paket için şimdi yeni iade talebi açılabilir mi? */
+export function iadeAcilabilir(paket: IadeliPaket, simdi = Date.now()): boolean {
+  if (paket.status !== "delivered" || !paket.returnableUntil) return false;
+  if (new Date(paket.returnableUntil).getTime() < simdi) return false;
+  if ((paket.returns ?? []).some((r) => r.status === "requested" || r.status === "approved")) return false;
+  return paket.items.some((i) => iadeEdilebilirAdet(paket, i.productId) > 0);
+}

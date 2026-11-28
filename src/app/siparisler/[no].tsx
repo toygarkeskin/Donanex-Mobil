@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { Alert, Platform, ScrollView } from "react-native";
-import { Redirect, Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { Redirect, Stack, useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { api } from "@/lib/api";
 import { useOturum } from "@/state/Oturum";
 import { useMesaj } from "@/components/Mesaj";
@@ -21,16 +21,19 @@ export default function SiparisSayfasi() {
    * Oturum diskten geri yüklenmeden istek atılırsa 401 alıp "bulunamadı"
    * diyordu (bağlantıyla / bildirimden doğrudan açılınca). Önce oturum.
    */
-  useEffect(() => {
-    if (!kullanici) return;
-    api
-      .get<Siparis>(`/me/orders/${no}`)
-      .then((s) => {
-        setSiparis(s);
-        setDurum("hazir");
-      })
-      .catch(() => setDurum("yok"));
-  }, [no, kullanici]);
+  // Ekrana her dönüşte yenilenir: iade talebi ekranından geri gelince talep görünsün.
+  useFocusEffect(
+    useCallback(() => {
+      if (!kullanici) return;
+      api
+        .get<Siparis>(`/me/orders/${no}`)
+        .then((s) => {
+          setSiparis(s);
+          setDurum("hazir");
+        })
+        .catch(() => setDurum("yok"));
+    }, [no, kullanici])
+  );
 
   async function iptal() {
     if (!siparis) return;
@@ -66,7 +69,10 @@ export default function SiparisSayfasi() {
   return (
     <ScrollView contentContainerStyle={{ padding: bosluk.l, gap: bosluk.m }}>
       <Stack.Screen options={{ title: siparis.orderNumber }} />
-      <SiparisDetay siparis={siparis} />
+      <SiparisDetay
+        siparis={siparis}
+        onIade={(paket) => router.push({ pathname: "/iade-talebi", params: { no: siparis.orderNumber, paket: paket.id } })}
+      />
       {siparis.status === "pending_payment" ? (
         <>
           <Buton baslik="Ödemeye geç" onPress={() => router.push(`/odeme/${siparis.id}`)} />

@@ -1,8 +1,18 @@
 import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
-import { PAKET_DURUMU, SIPARIS_DURUMU, para, tarih, type Para } from "@/lib/bicim";
+import {
+  IADE_DURUMU,
+  IADE_SEBEBI,
+  PAKET_DURUMU,
+  SIPARIS_DURUMU,
+  iadeAcilabilir,
+  para,
+  tarih,
+  type IadeTalebi,
+  type Para
+} from "@/lib/bicim";
 import { resim } from "@/lib/sunucu";
-import { Kart, Rozet } from "./Ui";
+import { Buton, Kart, Rozet } from "./Ui";
 import { bosluk, kose, renk } from "@/tema";
 
 export interface Siparis {
@@ -22,14 +32,23 @@ export interface Siparis {
     trackingNumber?: string | null;
     trackingUrl?: string | null;
     items: { productId: string; name: string; imageUrl?: string | null; quantity: number; unitPrice: Para; lineTotal: Para }[];
+    /** Yalnızca hesaptaki siparişte (misafir takibinde yok). */
+    returnableUntil?: string | null;
+    refunded?: Para;
+    returns?: IadeTalebi[];
   }[];
 }
+
+export type Paket = Siparis["packages"][number];
 
 /** Yalnızca http/https bağlantı açılır (kargo takip adresi satıcıdan geliyor). */
 const guvenliAdres = (a?: string | null) => (a && /^https?:\/\//i.test(a) ? a : null);
 
-/** Sipariş detayı: hesaptaki siparişlerde ve misafir takibinde aynı görünüm. */
-export function SiparisDetay({ siparis }: { siparis: Siparis }) {
+/**
+ * Sipariş detayı: hesaptaki siparişlerde ve misafir takibinde aynı görünüm.
+ * `onIade` verilirse (hesaptaki sipariş) teslim edilen pakette iade düğmesi çıkar.
+ */
+export function SiparisDetay({ siparis, onIade }: { siparis: Siparis; onIade?: (paket: Paket) => void }) {
   const durum = SIPARIS_DURUMU[siparis.status];
   return (
     <View style={{ gap: bosluk.m }}>
@@ -78,6 +97,33 @@ export function SiparisDetay({ siparis }: { siparis: Siparis }) {
                 </Text>
               </Pressable>
             ) : null}
+
+            {onIade && paket.returnableUntil ? (
+              <Text style={st.kucuk}>Son iade tarihi: {tarih(paket.returnableUntil, false)}</Text>
+            ) : null}
+            {(paket.returns ?? []).map((r) => {
+              const id = IADE_DURUMU[r.status];
+              return (
+                <View key={r.id} style={st.iade}>
+                  <View style={st.ust}>
+                    <Text style={st.iadeNo}>{r.reference}</Text>
+                    <Rozet etiket={id?.etiket ?? r.status} ton={id?.ton ?? "bilgi"} />
+                  </View>
+                  <Text style={st.kucuk}>
+                    {IADE_SEBEBI[r.reason] ?? r.reason} · {tarih(r.createdAt, false)}
+                  </Text>
+                  <Text style={st.adres}>{r.items.map((i) => `${i.quantity} × ${i.name}`).join(", ")}</Text>
+                  {r.storeNote ? <Text style={st.adres}>Mağazanın notu: {r.storeNote}</Text> : null}
+                  {r.status === "approved" ? (
+                    <Text style={st.kucuk}>Ürünü faturasıyla, orijinal kutusunda mağazaya gönderin; ulaşınca para iadesi yapılır.</Text>
+                  ) : null}
+                  {r.refund ? <Text style={st.iadeTutar}>{para(r.refund)} iade edildi</Text> : null}
+                </View>
+              );
+            })}
+            {onIade && iadeAcilabilir(paket) ? (
+              <Buton baslik="İade talebi oluştur" tur="ikincil" kucuk ikon="return-down-back-outline" onPress={() => onIade(paket)} />
+            ) : null}
           </Kart>
         );
       })}
@@ -109,5 +155,8 @@ const st = StyleSheet.create({
   kucuk: { fontSize: 12, color: renk.murekkep500 },
   kargo: { backgroundColor: renk.marka50, borderRadius: kose.s, padding: bosluk.s },
   kargoYazi: { color: renk.marka700, fontSize: 13, fontWeight: "600" },
-  adres: { fontSize: 14, color: renk.murekkep700 }
+  adres: { fontSize: 14, color: renk.murekkep700 },
+  iade: { borderWidth: 1, borderColor: renk.murekkep100, borderRadius: kose.s, padding: bosluk.s, gap: 4 },
+  iadeNo: { fontSize: 13, fontWeight: "800", color: renk.murekkep900 },
+  iadeTutar: { fontSize: 13, fontWeight: "700", color: renk.yesil }
 });
