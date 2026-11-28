@@ -39,7 +39,10 @@ const OLAY: Record<string, string> = {
   "user.passkey_failed": "Başarısız passkey denemesi",
   "user.session_revoked": "Bir oturum kapatıldı",
   "user.other_sessions_revoked": "Diğer oturumlar kapatıldı",
-  "user.trusted_devices_forgotten": "Hatırlanan cihazlar unutuldu"
+  "user.trusted_devices_forgotten": "Hatırlanan cihazlar unutuldu",
+  "user.signin_failed": "Hatalı parolayla giriş denemesi",
+  "user.signin_blocked": "Askıdaki hesaba giriş denemesi",
+  "user.sessions_revoked_by_admin": "Yönetici bütün oturumları kapattı"
 };
 
 function cihaz(o: { userAgent: string | null; clients?: string[] }) {
