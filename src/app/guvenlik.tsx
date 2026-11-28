@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Alert, Platform, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
-import { Redirect } from "expo-router";
+import { Redirect, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { api } from "@/lib/api";
 import { tarih } from "@/lib/bicim";
@@ -63,12 +63,14 @@ function sor(baslik: string, mesaj: string, eylem: string, yap: () => void) {
 }
 
 /**
- * Güvenlik merkezi (web'deki Hesabım > Güvenlik). Passkey ekleme web'de:
- * Expo Go passkey desteklemiyor (yerel modül ve alan adı ilişkilendirmesi
- * gerekiyor); burada sayısı gösteriliyor.
+ * Güvenlik merkezi (web'deki Hesabım > Güvenlik): puan, açık oturumlar,
+ * son olaylar. Değiştirilebilen ayarlar (parola, e-posta doğrulama,
+ * hatırlanan cihazlar) Ayarlar ekranında. Passkey ekleme web'de: Expo Go
+ * passkey desteklemiyor (yerel modül ve alan adı ilişkilendirmesi gerekiyor).
  */
 export default function Guvenlik() {
   const { kullanici, hazir } = useOturum();
+  const router = useRouter();
   const mesaj = useMesaj();
   const [veri, setVeri] = useState<Bakis | null>(null);
   const [yenileniyor, setYenileniyor] = useState(false);
@@ -111,16 +113,6 @@ export default function Guvenlik() {
         mesaj(e.message, "hata");
       }
     });
-
-  const unut = async () => {
-    try {
-      await api.delete("/me/trusted-devices");
-      mesaj("Hatırlanan cihazlar unutuldu.", "basari");
-      await yukle();
-    } catch (e: any) {
-      mesaj(e.message, "hata");
-    }
-  };
 
   return (
     <ScrollView
@@ -178,10 +170,10 @@ export default function Guvenlik() {
       <Kart style={{ gap: 6 }}>
         <Text style={st.baslik}>Giriş yöntemleri</Text>
         <Text style={st.metin}>
-          {veri.passkeyCount} passkey kayıtlı. Passkey eklemek ve yönetmek web sitesinde: Hesabım › Güvenlik.
+          {veri.passkeyCount} passkey, {veri.trustedDeviceCount} hatırlanan cihaz. Parola, e-posta doğrulama ve iki adımlı
+          doğrulama Ayarlar ekranında.
         </Text>
-        <Text style={st.metin}>{veri.trustedDeviceCount} hatırlanan cihazda giriş kodu sorulmuyor.</Text>
-        {veri.trustedDeviceCount ? <Buton baslik="Hatırlanan cihazları unut" tur="ikincil" kucuk onPress={unut} /> : null}
+        <Buton baslik="Ayarlar" tur="ikincil" kucuk ikon="settings-outline" onPress={() => router.push("/ayarlar")} />
       </Kart>
 
       <Kart style={{ gap: bosluk.s }}>
