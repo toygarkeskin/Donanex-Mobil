@@ -24,7 +24,8 @@ interface OturumDegeri {
   kullanici: Kullanici | null;
   /** Parola adımı. Kod gerekiyorsa onu döndürür; gerekmiyorsa (güvenilen cihaz) oturum açılır ve null döner. */
   parolaGonder(email: string, parola: string): Promise<KodBekleniyor | null>;
-  kodGonder(challengeId: string, kod: string): Promise<void>;
+  /** `kurtarma`: e-posta kodu yerine tek kullanımlık kurtarma kodu. */
+  kodGonder(challengeId: string, kod: string, kurtarma?: boolean): Promise<void>;
   koduYenidenGonder(challengeId: string): Promise<number>;
   kayitOl(adSoyad: string, email: string, parola: string): Promise<void>;
   cikis(): Promise<void>;
@@ -135,9 +136,13 @@ export function OturumSaglayici({ children, onDegisti }: { children: ReactNode; 
       return null;
     },
 
-    async kodGonder(challengeId, kod) {
+    async kodGonder(challengeId, kod, kurtarma = false) {
       const dogrula = () =>
-        api.post<any>("/auth/sign-in/verify", { challengeId, code: kod, authRequestId: istek.current?.authRequestId });
+        api.post<any>("/auth/sign-in/verify", {
+          challengeId,
+          ...(kurtarma ? { recoveryCode: kod } : { code: kod }),
+          authRequestId: istek.current?.authRequestId
+        });
       let yanit;
       try {
         yanit = await dogrula();

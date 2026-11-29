@@ -42,7 +42,9 @@ const OLAY: Record<string, string> = {
   "user.trusted_devices_forgotten": "Hatırlanan cihazlar unutuldu",
   "user.signin_failed": "Hatalı parolayla giriş denemesi",
   "user.signin_blocked": "Askıdaki hesaba giriş denemesi",
-  "user.sessions_revoked_by_admin": "Yönetici bütün oturumları kapattı"
+  "user.sessions_revoked_by_admin": "Yönetici bütün oturumları kapattı",
+  "user.recovery_codes_generated": "Kurtarma kodları yenilendi",
+  "user.recovery_code_used": "Kurtarma koduyla giriş yapıldı"
 };
 
 function cihaz(o: { userAgent: string | null; clients?: string[] }) {

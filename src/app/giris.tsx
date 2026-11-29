@@ -1,5 +1,14 @@
 import { useEffect, useRef, useState, type ComponentRef } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 import { useRouter } from "expo-router";
 import { useOturum, type KodBekleniyor } from "@/state/Oturum";
 import { useMesaj } from "@/components/Mesaj";
@@ -19,6 +28,12 @@ export default function Giris() {
   const [parola, setParola] = useState("");
   const [bekleyen, setBekleyen] = useState<KodBekleniyor | null>(null);
   const [kod, setKod] = useState("");
+  // E-postaya erişilemiyorsa: kurtarma kodu ("ABCD-EFGH", web'de Ayarlar'da üretilir).
+  const [kurtarma, setKurtarma] = useState(false);
+  const [kurtarmaKodu, setKurtarmaKodu] = useState("");
+  const kurtarmaTam = /^[A-Za-z2-9]{8}$/.test(
+    kurtarmaKodu.replace(/[\s-]+/g, ""),
+  );
   const [hata, setHata] = useState("");
   const [gonderiliyor, setGonderiliyor] = useState(false);
   const [bekleme, setBekleme] = useState(0);
@@ -56,15 +71,21 @@ export default function Giris() {
   }
 
   async function kodGonder(deger = kod) {
-    if (!bekleyen || deger.length !== 6 || gonderiliyor) return;
+    if (!bekleyen || gonderiliyor) return;
+    if (kurtarma ? !kurtarmaTam : deger.length !== 6) return;
     setHata("");
     setGonderiliyor(true);
     try {
-      await oturum.kodGonder(bekleyen.challengeId, deger);
+      await oturum.kodGonder(
+        bekleyen.challengeId,
+        kurtarma ? kurtarmaKodu : deger,
+        kurtarma,
+      );
       bitti();
     } catch (e: any) {
       setHata(e.message);
       setKod("");
+      setKurtarmaKodu("");
       // Kod öldüyse (süre ya da deneme sınırı) parola adımına dönülüyor.
       if (/yeniden giriş/i.test(e.message)) setBekleyen(null);
       else kodAlani.current?.focus();
@@ -86,12 +107,20 @@ export default function Giris() {
   }
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <ScrollView contentContainerStyle={st.kap} keyboardShouldPersistTaps="handled">
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+    >
+      <ScrollView
+        contentContainerStyle={st.kap}
+        keyboardShouldPersistTaps="handled"
+      >
         {!bekleyen ? (
           <>
             <Text style={st.baslik}>Hesabınıza girin</Text>
-            <Text style={st.alt}>Siparişlerinizi takip edin, yorum yazın, satıcılara soru sorun.</Text>
+            <Text style={st.alt}>
+              Siparişlerinizi takip edin, yorum yazın, satıcılara soru sorun.
+            </Text>
             {hata ? <Uyari ton="kotu">{hata}</Uyari> : null}
             <Alan
               etiket="E-posta"
@@ -117,51 +146,158 @@ export default function Giris() {
               onSubmitEditing={parolaGonder}
               maxLength={200}
             />
-            <Pressable onPress={() => router.push("/parola-unuttum")} style={{ alignSelf: "flex-end" }} hitSlop={8} accessibilityRole="link">
+            <Pressable
+              onPress={() => router.push("/parola-unuttum")}
+              style={{ alignSelf: "flex-end" }}
+              hitSlop={8}
+              accessibilityRole="link"
+            >
               <Text style={st.link}>Parolamı unuttum</Text>
             </Pressable>
-            <Buton baslik="Devam et" yukleniyor={gonderiliyor} disabled={!email || !parola} onPress={parolaGonder} />
-            <Pressable onPress={() => router.replace("/kayit")} style={{ alignSelf: "center", padding: 8 }} accessibilityRole="link">
+            <Buton
+              baslik="Devam et"
+              yukleniyor={gonderiliyor}
+              disabled={!email || !parola}
+              onPress={parolaGonder}
+            />
+            <Pressable
+              onPress={() => router.replace("/kayit")}
+              style={{ alignSelf: "center", padding: 8 }}
+              accessibilityRole="link"
+            >
               <Text style={st.link}>Hesabınız yok mu? Kayıt olun</Text>
             </Pressable>
           </>
         ) : (
           <>
-            <Text style={st.baslik}>Doğrulama kodu</Text>
-            <Text style={st.alt}>
-              <Text style={{ fontWeight: "700", color: renk.murekkep800 }}>{bekleyen.maskedEmail}</Text> adresine 6 haneli bir kod
-              gönderdik. Kod 10 dakika geçerli.
-            </Text>
-            {hata ? <Uyari ton="kotu">{hata}</Uyari> : null}
-            <TextInput
-              ref={kodAlani}
-              value={kod}
-              onChangeText={(t) => {
-                const temiz = t.replace(/\D/g, "").slice(0, 6);
-                setKod(temiz);
-                if (temiz.length === 6) void kodGonder(temiz);
-              }}
-              keyboardType="number-pad"
-              textContentType="oneTimeCode"
-              autoComplete="one-time-code"
-              maxLength={6}
-              placeholder="000000"
-              placeholderTextColor={renk.murekkep300}
-              style={st.kod}
-              accessibilityLabel="Doğrulama kodu"
-            />
-            <Text style={st.ipucu}>E-postayı göremiyorsanız gereksiz klasörüne bakın.</Text>
-            <Buton baslik="Giriş yap" yukleniyor={gonderiliyor} disabled={kod.length !== 6} onPress={() => kodGonder()} />
-            <View style={st.altSatir}>
-              <Pressable onPress={() => setBekleyen(null)} hitSlop={8} accessibilityRole="button">
-                <Text style={st.ikincil}>← Farklı hesap</Text>
-              </Pressable>
-              <Pressable onPress={yenidenGonder} disabled={bekleme > 0} hitSlop={8} accessibilityRole="button">
-                <Text style={[st.link, bekleme > 0 && { color: renk.murekkep400 }]}>
-                  {bekleme > 0 ? `Yeni kod (${bekleme} sn)` : "Kodu yeniden gönder"}
+            {kurtarma ? (
+              <>
+                <Text style={st.baslik}>Kurtarma kodu</Text>
+                <Text style={st.alt}>
+                  Kurtarma kodlarınızdan birini girin. Her kod bir kez
+                  kullanılır; girişten sonra diğer cihazlardaki oturumlarınız
+                  güvenlik için kapatılır.
                 </Text>
-              </Pressable>
-            </View>
+                {hata ? <Uyari ton="kotu">{hata}</Uyari> : null}
+                <TextInput
+                  value={kurtarmaKodu}
+                  onChangeText={(t) =>
+                    setKurtarmaKodu(t.toUpperCase().slice(0, 11))
+                  }
+                  autoCapitalize="characters"
+                  autoCorrect={false}
+                  autoComplete="off"
+                  maxLength={11}
+                  placeholder="ABCD-EFGH"
+                  placeholderTextColor={renk.murekkep300}
+                  style={st.kod}
+                  accessibilityLabel="Kurtarma kodu"
+                />
+                <Buton
+                  baslik="Kurtarma koduyla giriş yap"
+                  yukleniyor={gonderiliyor}
+                  disabled={!kurtarmaTam}
+                  onPress={() => kodGonder()}
+                />
+                <View style={st.altSatir}>
+                  <Pressable
+                    onPress={() => setBekleyen(null)}
+                    hitSlop={8}
+                    accessibilityRole="button"
+                  >
+                    <Text style={st.ikincil}>← Farklı hesap</Text>
+                  </Pressable>
+                  <Pressable
+                    onPress={() => {
+                      setKurtarma(false);
+                      setHata("");
+                    }}
+                    hitSlop={8}
+                    accessibilityRole="button"
+                  >
+                    <Text style={st.link}>E-posta koduna dön</Text>
+                  </Pressable>
+                </View>
+              </>
+            ) : (
+              <>
+                <Text style={st.baslik}>Doğrulama kodu</Text>
+                <Text style={st.alt}>
+                  <Text style={{ fontWeight: "700", color: renk.murekkep800 }}>
+                    {bekleyen.maskedEmail}
+                  </Text>{" "}
+                  adresine 6 haneli bir kod gönderdik. Kod 10 dakika geçerli.
+                </Text>
+                {hata ? <Uyari ton="kotu">{hata}</Uyari> : null}
+                <TextInput
+                  ref={kodAlani}
+                  value={kod}
+                  onChangeText={(t) => {
+                    const temiz = t.replace(/\D/g, "").slice(0, 6);
+                    setKod(temiz);
+                    if (temiz.length === 6) void kodGonder(temiz);
+                  }}
+                  keyboardType="number-pad"
+                  textContentType="oneTimeCode"
+                  autoComplete="one-time-code"
+                  maxLength={6}
+                  placeholder="000000"
+                  placeholderTextColor={renk.murekkep300}
+                  style={st.kod}
+                  accessibilityLabel="Doğrulama kodu"
+                />
+                <Text style={st.ipucu}>
+                  E-postayı göremiyorsanız gereksiz klasörüne bakın.
+                </Text>
+                <Buton
+                  baslik="Giriş yap"
+                  yukleniyor={gonderiliyor}
+                  disabled={kod.length !== 6}
+                  onPress={() => kodGonder()}
+                />
+                <View style={st.altSatir}>
+                  <Pressable
+                    onPress={() => setBekleyen(null)}
+                    hitSlop={8}
+                    accessibilityRole="button"
+                  >
+                    <Text style={st.ikincil}>← Farklı hesap</Text>
+                  </Pressable>
+                  <Pressable
+                    onPress={yenidenGonder}
+                    disabled={bekleme > 0}
+                    hitSlop={8}
+                    accessibilityRole="button"
+                  >
+                    <Text
+                      style={[
+                        st.link,
+                        bekleme > 0 && { color: renk.murekkep400 },
+                      ]}
+                    >
+                      {bekleme > 0
+                        ? `Yeni kod (${bekleme} sn)`
+                        : "Kodu yeniden gönder"}
+                    </Text>
+                  </Pressable>
+                </View>
+                <Pressable
+                  onPress={() => {
+                    setKurtarma(true);
+                    setKurtarmaKodu("");
+                    setHata("");
+                  }}
+                  hitSlop={8}
+                  accessibilityRole="button"
+                  style={{ alignSelf: "center", marginTop: 8 }}
+                >
+                  <Text style={st.ikincil}>
+                    E-postanıza erişemiyor musunuz?{" "}
+                    <Text style={st.link}>Kurtarma kodu kullanın</Text>
+                  </Text>
+                </Pressable>
+              </>
+            )}
           </>
         )}
       </ScrollView>
@@ -186,8 +322,12 @@ const st = StyleSheet.create({
     letterSpacing: 12,
     textAlign: "center",
     color: renk.murekkep900,
-    fontVariant: ["tabular-nums"]
+    fontVariant: ["tabular-nums"],
   },
   ipucu: { fontSize: 12, color: renk.murekkep500, marginTop: -8 },
-  altSatir: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" }
+  altSatir: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
 });

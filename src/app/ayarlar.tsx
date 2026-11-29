@@ -27,7 +27,7 @@ export default function Ayarlar() {
   const [parolaKaydediliyor, setParolaKaydediliyor] = useState(false);
   const [dogrulamaGidiyor, setDogrulamaGidiyor] = useState(false);
   const [dogrulamaGitti, setDogrulamaGitti] = useState(false);
-  const [sayilar, setSayilar] = useState<{ passkeyCount: number; trustedDeviceCount: number } | null>(null);
+  const [sayilar, setSayilar] = useState<{ passkeyCount: number; trustedDeviceCount: number; recoveryCodesRemaining?: number } | null>(null);
 
   useEffect(() => {
     setAd(kullanici?.fullName ?? "");
@@ -36,7 +36,7 @@ export default function Ayarlar() {
 
   const sayilariYukle = useCallback(async () => {
     try {
-      setSayilar(await api.get<{ passkeyCount: number; trustedDeviceCount: number }>("/me/security"));
+      setSayilar(await api.get<{ passkeyCount: number; trustedDeviceCount: number; recoveryCodesRemaining?: number }>("/me/security"));
     } catch {
       setSayilar(null);
     }
@@ -191,6 +191,15 @@ export default function Ayarlar() {
           {sayilar ? (
             <Text style={st.kucuk}>
               {sayilar.passkeyCount} passkey kayıtlı. Passkey eklemek ve yönetmek web sitesinde: Hesabım › Ayarlar.
+            </Text>
+          ) : null}
+          {sayilar ? (
+            <Text style={st.kucuk}>
+              {sayilar.recoveryCodesRemaining
+                ? `${sayilar.recoveryCodesRemaining} kurtarma kodu kaldı.`
+                : "Kurtarma kodu oluşturulmadı."}{" "}
+              E-postanıza erişemezseniz girişte bu kodlardan birini kullanırsınız; kodlar web sitesinde Hesabım › Ayarlar ›
+              Kurtarma kodları bölümünde oluşturulur.
             </Text>
           ) : null}
         </Kart>
