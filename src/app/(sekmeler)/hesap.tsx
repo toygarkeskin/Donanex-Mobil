@@ -95,6 +95,7 @@ export default function Hesap() {
             <Satir ikon="location-outline" baslik="Adreslerim" alt="Ödemede hazır gelir" onPress={() => router.push("/adresler")} />
             <Satir ikon="settings-outline" baslik="Ayarlar" alt="Hesap bilgileri, e-posta doğrulama, parola, iki adımlı doğrulama" onPress={() => router.push("/ayarlar")} />
             <Satir ikon="shield-checkmark-outline" baslik="Güvenlik" alt="Oturumlar, güvenlik puanı" onPress={() => router.push("/guvenlik")} />
+            <Satir ikon="qr-code-outline" baslik="QR ile giriş onayla" alt="Bilgisayardaki girişi bu telefondan onayla" onPress={() => router.push("/qr-onay")} />
             <Satir ikon="chatbubbles-outline" baslik="Destek taleplerim" onPress={() => router.push("/talepler")} />
             <Satir
               ikon="storefront-outline"

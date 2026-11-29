@@ -1,0 +1,211 @@
+import { useState } from "react";
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { Redirect, useRouter } from "expo-router";
+import { CameraView, useCameraPermissions } from "expo-camera";
+import { api } from "@/lib/api";
+import { tarih } from "@/lib/bicim";
+import { useOturum } from "@/state/Oturum";
+import { useMesaj } from "@/components/Mesaj";
+import { Alan, Buton, Kart, Uyari, Yukleniyor } from "@/components/Ui";
+import { bosluk, kose, renk } from "@/tema";
+
+interface Istek {
+  device: string;
+  ip: string | null;
+  createdAt: string;
+}
+
+/** QR içeriğinden (…/eslestir#t=<64 hane>) belirteci çıkarır; başka her şey reddedilir. */
+function belirtecAl(veri: string): string | null {
+  const eslesme = /[#&]t=([a-f0-9]{64})(?:$|&)/.exec(veri.trim());
+  return eslesme ? eslesme[1] : null;
+}
+
+/**
+ * QR ile giriş onayı (web'deki /eslestir sayfasıyla aynı kurallar): başka bir
+ * cihazın giriş ekranındaki QR okutulur, o cihazın bilgisi gösterilir ve
+ * oradaki 2 haneli sayı yazılarak onaylanır. QR tek başına yetmez; onaylanan
+ * oturum isteği açan cihaza verilir, bu telefona değil.
+ */
+export default function QrOnay() {
+  const { kullanici, hazir } = useOturum();
+  const router = useRouter();
+  const mesaj = useMesaj();
+  const [izin, izinIste] = useCameraPermissions();
+  const [belirtec, setBelirtec] = useState<string | null>(null);
+  const [istek, setIstek] = useState<Istek | null>(null);
+  const [yapistirilan, setYapistirilan] = useState("");
+  const [sayi, setSayi] = useState("");
+  const [hata, setHata] = useState("");
+  const [isleniyor, setIsleniyor] = useState(false);
+
+  if (hazir && !kullanici) return <Redirect href="/giris" />;
+
+  async function okundu(veri: string) {
+    if (belirtec || isleniyor) return;
+    const t = belirtecAl(veri);
+    if (!t) {
+      setHata("Bu bir Donanex giriş QR kodu değil.");
+      return;
+    }
+    setBelirtec(t);
+    setHata("");
+    setIsleniyor(true);
+    try {
+      setIstek(await api.post<Istek>("/me/qr/inspect", { scanToken: t }));
+    } catch (e: any) {
+      setHata(e.message);
+      setBelirtec(null);
+    } finally {
+      setIsleniyor(false);
+    }
+  }
+
+  async function karar(approve: boolean) {
+    if (!belirtec) return;
+    setHata("");
+    setIsleniyor(true);
+    try {
+      const r = await api.post<{ approved: boolean; message: string }>(
+        "/me/qr/approve",
+        { scanToken: belirtec, code: sayi, approve },
+      );
+      mesaj(r.message, "basari");
+      router.back();
+    } catch (e: any) {
+      setHata(e.message);
+      setSayi("");
+      if (/iptal|süresi doldu|kullanıldı/i.test(e.message)) {
+        setIstek(null);
+        setBelirtec(null);
+      }
+    } finally {
+      setIsleniyor(false);
+    }
+  }
+
+  return (
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+    >
+      <ScrollView
+        contentContainerStyle={{ padding: bosluk.l, gap: bosluk.l }}
+        keyboardShouldPersistTaps="handled"
+      >
+        {hata ? <Uyari ton="kotu">{hata}</Uyari> : null}
+
+        {!istek ? (
+          <>
+            <Text style={st.metin}>
+              Yeni cihazda giriş ekranında &quot;Telefonla QR okutarak giriş
+              yap&quot;ı seçin ve çıkan QR kodunu okutun.
+            </Text>
+            {isleniyor ? <Yukleniyor yazi="İstek kontrol ediliyor…" /> : null}
+            {Platform.OS !== "web" && izin?.granted && !isleniyor ? (
+              <View style={st.kameraCerceve}>
+                <CameraView
+                  style={{ flex: 1 }}
+                  facing="back"
+                  barcodeScannerSettings={{ barcodeTypes: ["qr"] }}
+                  onBarcodeScanned={({ data }) => void okundu(data)}
+                />
+              </View>
+            ) : null}
+            {Platform.OS !== "web" && izin && !izin.granted ? (
+              <Kart style={{ gap: bosluk.s }}>
+                <Text style={st.metin}>
+                  QR kodunu okutmak için kamera izni gerekiyor.
+                </Text>
+                <Buton
+                  baslik="Kameraya izin ver"
+                  ikon="camera-outline"
+                  onPress={() => void izinIste()}
+                />
+              </Kart>
+            ) : null}
+            <Kart style={{ gap: bosluk.s }}>
+              <Text style={st.kucuk}>
+                Kamera kullanamıyorsanız QR bağlantısını yapıştırın:
+              </Text>
+              <Alan
+                etiket="QR bağlantısı"
+                value={yapistirilan}
+                onChangeText={setYapistirilan}
+                autoCapitalize="none"
+                autoCorrect={false}
+              />
+              <Buton
+                baslik="Bağlantıyı kontrol et"
+                tur="ikincil"
+                disabled={!yapistirilan.trim() || isleniyor}
+                onPress={() => void okundu(yapistirilan)}
+              />
+            </Kart>
+          </>
+        ) : (
+          <>
+            <Kart style={{ gap: 6 }}>
+              <Text style={st.baslik}>
+                Bu cihaz hesabınıza giriş yapmak istiyor
+              </Text>
+              <Text style={st.metin}>Cihaz: {istek.device}</Text>
+              <Text style={st.metin}>IP: {istek.ip ?? "—"}</Text>
+              <Text style={st.kucuk}>{tarih(istek.createdAt)}</Text>
+            </Kart>
+            <Uyari ton="uyari">
+              Yalnızca şu an kendi önünüzdeki cihazda giriş yapıyorsanız
+              onaylayın. Biri size QR gönderip &quot;okut&quot; dediyse
+              reddedin.
+            </Uyari>
+            <Alan
+              etiket="Yeni cihazda görünen sayı"
+              value={sayi}
+              onChangeText={(t) => setSayi(t.replace(/\D/g, "").slice(0, 2))}
+              keyboardType="number-pad"
+              maxLength={2}
+              style={st.sayi}
+            />
+            <Buton
+              baslik="Onayla ve giriş yap"
+              yukleniyor={isleniyor}
+              disabled={sayi.length !== 2}
+              onPress={() => void karar(true)}
+            />
+            <Buton
+              baslik="Bu ben değilim, reddet"
+              tur="tehlike"
+              disabled={isleniyor}
+              onPress={() => void karar(false)}
+            />
+          </>
+        )}
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+}
+
+const st = StyleSheet.create({
+  baslik: { fontSize: 16, fontWeight: "800", color: renk.murekkep900 },
+  metin: { fontSize: 14, color: renk.murekkep700, lineHeight: 20 },
+  kucuk: { fontSize: 12, color: renk.murekkep500 },
+  kameraCerceve: {
+    height: 300,
+    borderRadius: kose.m,
+    overflow: "hidden",
+    backgroundColor: "#000",
+  },
+  sayi: {
+    fontSize: 28,
+    textAlign: "center",
+    letterSpacing: 8,
+    fontWeight: "800",
+  },
+});

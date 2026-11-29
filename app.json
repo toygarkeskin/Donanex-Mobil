@@ -35,6 +35,14 @@
           "photosPermission": "Yorumunuza fotoğraf eklemek için galerinize erişim gerekiyor."
         }
       ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Başka bir cihazdaki giriş QR kodunu okutmak için kameraya erişim gerekiyor.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
       "expo-font",
       "expo-asset",
       [

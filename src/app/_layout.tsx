@@ -57,6 +57,7 @@ export default function KokDuzen() {
                 <Stack.Screen name="adresler" options={{ title: "Adreslerim" }} />
                 <Stack.Screen name="ayarlar" options={{ title: "Ayarlar" }} />
                 <Stack.Screen name="guvenlik" options={{ title: "Güvenlik" }} />
+                <Stack.Screen name="qr-onay" options={{ title: "QR ile giriş onayı" }} />
                 <Stack.Screen name="talepler/index" options={{ title: "Destek taleplerim" }} />
                 <Stack.Screen name="talepler/[id]" options={{ title: "Destek talebi" }} />
                 <Stack.Screen name="destek" options={{ title: "Destek" }} />
