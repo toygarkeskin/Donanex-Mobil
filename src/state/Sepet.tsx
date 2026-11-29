@@ -1,4 +1,11 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
 import { api } from "@/lib/api";
 import type { Para } from "@/lib/bicim";
 import { useOturum } from "./Oturum";
@@ -9,6 +16,8 @@ export interface SepetSatiri {
   slug?: string;
   storeSlug?: string;
   storeName?: string;
+  /** Varyant açıklaması ("Kapasite: 32 GB"); varyantsız üründe yok. */
+  variantLabel?: string | null;
   imageUrl?: string;
   quantity: number;
   stock: number;
@@ -35,7 +44,13 @@ interface SepetDegeri extends SepetVerisi {
   sifirla(): void;
 }
 
-const BOS: SepetVerisi = { items: [], itemCount: 0, subtotal: null, hasIssues: false, canCheckout: false };
+const BOS: SepetVerisi = {
+  items: [],
+  itemCount: 0,
+  subtotal: null,
+  hasIssues: false,
+  canCheckout: false,
+};
 const Baglam = createContext<SepetDegeri | null>(null);
 
 /*
@@ -71,10 +86,17 @@ export function SepetSaglayici({ children }: { children: ReactNode }) {
     yuklendi,
     yukle,
     async ekle(urunId, adet = 1) {
-      uygula(await api.post<SepetVerisi>("/cart/items", { productId: urunId, quantity: adet }));
+      uygula(
+        await api.post<SepetVerisi>("/cart/items", {
+          productId: urunId,
+          quantity: adet,
+        }),
+      );
     },
     async adetDegistir(urunId, adet) {
-      uygula(await api.put<SepetVerisi>(`/cart/items/${urunId}`, { quantity: adet }));
+      uygula(
+        await api.put<SepetVerisi>(`/cart/items/${urunId}`, { quantity: adet }),
+      );
     },
     async cikar(urunId) {
       uygula(await api.delete<SepetVerisi>(`/cart/items/${urunId}`));
@@ -82,7 +104,7 @@ export function SepetSaglayici({ children }: { children: ReactNode }) {
     sifirla() {
       setVeri(BOS);
       setYuklendi(false);
-    }
+    },
   };
 
   return <Baglam.Provider value={deger}>{children}</Baglam.Provider>;

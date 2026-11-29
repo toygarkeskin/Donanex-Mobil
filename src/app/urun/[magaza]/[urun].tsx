@@ -1,5 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
-import { FlatList, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import {
+  FlatList,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+} from "react-native";
 import { Image } from "expo-image";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -23,17 +31,35 @@ interface UrunDetay extends Urun {
   storeDescription?: string | null;
   sku?: string | null;
   price: Para;
+  /** Varyantlı üründe seçenek eksenleri, bu ürünün seçenekleri ve satıştaki kardeşler. */
+  variantAxes?: string[] | null;
+  variantOptions?: Record<string, string> | null;
+  variants?:
+    | {
+        id: string;
+        slug: string;
+        sku: string;
+        options: Record<string, string>;
+        stock: number;
+        price: Para;
+      }[]
+    | null;
 }
 
 export default function UrunSayfasi() {
-  const { magaza, urun: urunSlug } = useLocalSearchParams<{ magaza: string; urun: string }>();
+  const { magaza, urun: urunSlug } = useLocalSearchParams<{
+    magaza: string;
+    urun: string;
+  }>();
   const router = useRouter();
   const sepet = useSepet();
   const mesaj = useMesaj();
   const alt = useSafeAreaInsets().bottom;
   const { width } = useWindowDimensions();
   const [urun, setUrun] = useState<UrunDetay | null>(null);
-  const [durum, setDurum] = useState<"yukleniyor" | "hazir" | "yok">("yukleniyor");
+  const [durum, setDurum] = useState<"yukleniyor" | "hazir" | "yok">(
+    "yukleniyor",
+  );
   const [sira, setSira] = useState(0);
   const [adet, setAdet] = useState(1);
   const [ekleniyor, setEkleniyor] = useState(false);
@@ -49,9 +75,14 @@ export default function UrunSayfasi() {
       .then((u) => {
         setUrun(u);
         setDurum("hazir");
-        return api.get<{ items: Urun[] }>(`/products?category=${encodeURIComponent(u.categorySlug ?? "")}&pageSize=8`);
+        return api.get<{ items: Urun[] }>(
+          `/products?category=${encodeURIComponent(u.categorySlug ?? "")}&pageSize=8`,
+        );
       })
-      .then((r) => r && setBenzerler((r.items ?? []).filter((b) => b.slug !== urunSlug)))
+      .then(
+        (r) =>
+          r && setBenzerler((r.items ?? []).filter((b) => b.slug !== urunSlug)),
+      )
       .catch(() => setDurum((d) => (d === "hazir" ? d : "yok")));
   }, [magaza, urunSlug]);
 
@@ -60,13 +91,46 @@ export default function UrunSayfasi() {
   if (durum === "yukleniyor") return <Yukleniyor />;
   if (durum === "yok" || !urun)
     return (
-      <Bos ikon="help-circle-outline" baslik="Ürün bulunamadı" aciklama="Ürün kaldırılmış ya da satıcı mağazasını kapatmış olabilir.">
-        <Buton baslik="Ürünlere dön" onPress={() => router.replace("/urunler")} />
+      <Bos
+        ikon="help-circle-outline"
+        baslik="Ürün bulunamadı"
+        aciklama="Ürün kaldırılmış ya da satıcı mağazasını kapatmış olabilir."
+      >
+        <Buton
+          baslik="Ürünlere dön"
+          onPress={() => router.replace("/urunler")}
+        />
       </Bos>
     );
 
-  const gorseller = [urun.imageUrl, ...(urun.galleryUrls ?? [])].filter(Boolean) as string[];
+  const gorseller = [urun.imageUrl, ...(urun.galleryUrls ?? [])].filter(
+    Boolean,
+  ) as string[];
   const tukendi = urun.stock <= 0;
+
+  // Varyant seçici: seçim kardeş ürünün sayfasına geçer (her varyant ayrı ürün).
+  const eksenler = urun.variantAxes ?? [];
+  const varyantlar = urun.variants ?? [];
+  const degerler = (eksen: string) =>
+    [
+      ...new Set(varyantlar.map((v) => v.options?.[eksen]).filter(Boolean)),
+    ] as string[];
+  const varyantBul = (eksen: string, deger: string) => {
+    const secili = { ...(urun.variantOptions ?? {}), [eksen]: deger };
+    return (
+      varyantlar.find((v) =>
+        eksenler.every((e) => v.options?.[e] === secili[e]),
+      ) ?? varyantlar.find((v) => v.options?.[eksen] === deger)
+    );
+  };
+  // Aynı ürünün diğer varyantları "benzer" sayılmaz; onlar seçicide.
+  const kardesler = new Set(varyantlar.map((v) => v.id));
+  const benzerlerTemiz = benzerler.filter((b) => !kardesler.has(b.id));
+  const varyantSec = (eksen: string, deger: string) => {
+    const v = varyantBul(eksen, deger);
+    if (v && v.slug !== urun.slug)
+      router.replace(`/urun/${urun.storeSlug}/${v.slug}`);
+  };
 
   async function ekle() {
     if (!urun) return;
@@ -83,7 +147,9 @@ export default function UrunSayfasi() {
 
   return (
     <View style={{ flex: 1 }}>
-      <Stack.Screen options={{ title: urun.brandName ?? urun.categoryName ?? "Ürün" }} />
+      <Stack.Screen
+        options={{ title: urun.brandName ?? urun.categoryName ?? "Ürün" }}
+      />
       <ScrollView contentContainerStyle={{ paddingBottom: 110 + alt }}>
         <View style={{ backgroundColor: renk.beyaz }}>
           <FlatList
@@ -92,10 +158,23 @@ export default function UrunSayfasi() {
             data={gorseller}
             keyExtractor={(g, i) => `${g}-${i}`}
             showsHorizontalScrollIndicator={false}
-            onMomentumScrollEnd={(e) => setSira(Math.round(e.nativeEvent.contentOffset.x / width))}
+            onMomentumScrollEnd={(e) =>
+              setSira(Math.round(e.nativeEvent.contentOffset.x / width))
+            }
             renderItem={({ item }) => (
-              <View style={{ width, height: Math.min(width, 420), padding: bosluk.xl }}>
-                <Image source={resim(item)} style={{ flex: 1 }} contentFit="contain" accessibilityLabel={urun.name} />
+              <View
+                style={{
+                  width,
+                  height: Math.min(width, 420),
+                  padding: bosluk.xl,
+                }}
+              >
+                <Image
+                  source={resim(item)}
+                  style={{ flex: 1 }}
+                  contentFit="contain"
+                  accessibilityLabel={urun.name}
+                />
               </View>
             )}
           />
@@ -111,7 +190,12 @@ export default function UrunSayfasi() {
         <View style={{ padding: bosluk.l, gap: bosluk.s }}>
           {urun.brandName ? (
             urun.brandSlug ? (
-              <Pressable onPress={() => router.push(`/marka/${urun.brandSlug}`)} hitSlop={8} accessibilityRole="link" style={{ alignSelf: "flex-start" }}>
+              <Pressable
+                onPress={() => router.push(`/marka/${urun.brandSlug}`)}
+                hitSlop={8}
+                accessibilityRole="link"
+                style={{ alignSelf: "flex-start" }}
+              >
                 <Text style={st.marka}>{urun.brandName} ›</Text>
               </Pressable>
             ) : (
@@ -129,13 +213,71 @@ export default function UrunSayfasi() {
               </Text>
             </View>
           ) : null}
+          {eksenler.length && varyantlar.length > 1
+            ? eksenler.map((eksen) => (
+                <View key={eksen} style={{ gap: 6, marginTop: 4 }}>
+                  <Text style={st.eksen}>
+                    {eksen}:{" "}
+                    <Text style={{ fontWeight: "400" }}>
+                      {urun.variantOptions?.[eksen]}
+                    </Text>
+                  </Text>
+                  <View
+                    style={st.secenekler}
+                    accessibilityRole="radiogroup"
+                    accessibilityLabel={eksen}
+                  >
+                    {degerler(eksen).map((deger) => {
+                      const secili = urun.variantOptions?.[eksen] === deger;
+                      const yok = !((varyantBul(eksen, deger)?.stock ?? 0) > 0);
+                      return (
+                        <Pressable
+                          key={deger}
+                          onPress={() => varyantSec(eksen, deger)}
+                          accessibilityRole="radio"
+                          accessibilityState={{ checked: secili }}
+                          style={[
+                            st.secenek,
+                            secili && st.secenekSecili,
+                            yok && { opacity: 0.5 },
+                          ]}
+                        >
+                          <Text
+                            style={[
+                              st.secenekYazi,
+                              secili && st.secenekYaziSecili,
+                              yok && { textDecorationLine: "line-through" },
+                            ]}
+                          >
+                            {deger}
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                </View>
+              ))
+            : null}
           <Text style={st.fiyat}>{para(urun.price)}</Text>
           <Text style={[st.stok, tukendi && { color: renk.kirmizi }]}>
-            {tukendi ? "Stokta yok" : urun.stock <= 5 ? `Son ${urun.stock} ürün` : "Stokta"} · Ücretsiz kargo
+            {tukendi
+              ? "Stokta yok"
+              : urun.stock <= 5
+                ? `Son ${urun.stock} ürün`
+                : "Stokta"}{" "}
+            · Ücretsiz kargo
           </Text>
 
-          <Pressable style={st.magaza} onPress={() => router.push(`/magaza/${urun.storeSlug}`)} accessibilityRole="link">
-            <Ionicons name="storefront-outline" size={20} color={renk.marka600} />
+          <Pressable
+            style={st.magaza}
+            onPress={() => router.push(`/magaza/${urun.storeSlug}`)}
+            accessibilityRole="link"
+          >
+            <Ionicons
+              name="storefront-outline"
+              size={20}
+              color={renk.marka600}
+            />
             <View style={{ flex: 1 }}>
               <Text style={st.magazaAd}>{urun.storeName}</Text>
               {urun.storeDescription ? (
@@ -144,7 +286,11 @@ export default function UrunSayfasi() {
                 </Text>
               ) : null}
             </View>
-            <Ionicons name="chevron-forward" size={18} color={renk.murekkep300} />
+            <Ionicons
+              name="chevron-forward"
+              size={18}
+              color={renk.murekkep300}
+            />
           </Pressable>
 
           {urun.description ? (
@@ -155,22 +301,41 @@ export default function UrunSayfasi() {
           ) : null}
         </View>
 
-        <OneriSeridi baslik="Bunları da sepete ekleyebilirsiniz" urunIdleri={[urun.id]} />
+        <OneriSeridi
+          baslik="Bunları da sepete ekleyebilirsiniz"
+          urunIdleri={[urun.id]}
+        />
 
-        <View style={{ padding: bosluk.l, gap: bosluk.xl, marginTop: bosluk.s }}>
+        <View
+          style={{ padding: bosluk.l, gap: bosluk.xl, marginTop: bosluk.s }}
+        >
           <Yorumlar urunId={urun.id} ozetGeldi={ozetGeldi} />
           <Sorular urunId={urun.id} />
         </View>
 
-        {benzerler.length ? (
+        {benzerlerTemiz.length ? (
           <View>
-            <Text style={[st.bolum, { paddingHorizontal: bosluk.l, marginBottom: bosluk.m, fontSize: 18 }]}>Benzer ürünler</Text>
+            <Text
+              style={[
+                st.bolum,
+                {
+                  paddingHorizontal: bosluk.l,
+                  marginBottom: bosluk.m,
+                  fontSize: 18,
+                },
+              ]}
+            >
+              Benzer ürünler
+            </Text>
             <FlatList
               horizontal
-              data={benzerler}
+              data={benzerlerTemiz}
               keyExtractor={(b) => b.id}
               showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ paddingHorizontal: bosluk.l, gap: bosluk.m }}
+              contentContainerStyle={{
+                paddingHorizontal: bosluk.l,
+                gap: bosluk.m,
+              }}
               renderItem={({ item }) => <UrunKart urun={item} genislik={156} />}
             />
           </View>
@@ -187,7 +352,11 @@ export default function UrunSayfasi() {
               accessibilityLabel="Adedi azalt"
               disabled={adet <= 1}
             >
-              <Ionicons name="remove" size={18} color={adet <= 1 ? renk.murekkep300 : renk.murekkep800} />
+              <Ionicons
+                name="remove"
+                size={18}
+                color={adet <= 1 ? renk.murekkep300 : renk.murekkep800}
+              />
             </Pressable>
             <Text style={st.adetYazi}>{adet}</Text>
             <Pressable
@@ -197,7 +366,11 @@ export default function UrunSayfasi() {
               accessibilityLabel="Adedi artır"
               disabled={adet >= urun.stock}
             >
-              <Ionicons name="add" size={18} color={adet >= urun.stock ? renk.murekkep300 : renk.murekkep800} />
+              <Ionicons
+                name="add"
+                size={18}
+                color={adet >= urun.stock ? renk.murekkep300 : renk.murekkep800}
+              />
             </Pressable>
           </View>
         ) : null}
@@ -215,14 +388,51 @@ export default function UrunSayfasi() {
 }
 
 const st = StyleSheet.create({
-  noktalar: { flexDirection: "row", justifyContent: "center", gap: 6, paddingBottom: bosluk.m },
-  nokta: { width: 6, height: 6, borderRadius: 3, backgroundColor: renk.murekkep200 },
+  eksen: { fontSize: 13, fontWeight: "700", color: renk.murekkep700 },
+  secenekler: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  secenek: {
+    borderWidth: 1,
+    borderColor: renk.murekkep200,
+    borderRadius: kose.m,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+  },
+  secenekSecili: { borderColor: renk.marka600, backgroundColor: renk.marka50 },
+  secenekYazi: { fontSize: 14, color: renk.murekkep800 },
+  secenekYaziSecili: { color: renk.marka700, fontWeight: "700" },
+  noktalar: {
+    flexDirection: "row",
+    justifyContent: "center",
+    gap: 6,
+    paddingBottom: bosluk.m,
+  },
+  nokta: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: renk.murekkep200,
+  },
   noktaAktif: { width: 18, backgroundColor: renk.marka600 },
-  marka: { fontSize: 12, fontWeight: "700", color: renk.marka600, letterSpacing: 0.5 },
-  ad: { fontSize: 21, fontWeight: "800", color: renk.murekkep900, lineHeight: 27 },
+  marka: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: renk.marka600,
+    letterSpacing: 0.5,
+  },
+  ad: {
+    fontSize: 21,
+    fontWeight: "800",
+    color: renk.murekkep900,
+    lineHeight: 27,
+  },
   puan: { flexDirection: "row", alignItems: "center", gap: 6 },
   puanYazi: { fontSize: 13, color: renk.murekkep500 },
-  fiyat: { fontSize: 26, fontWeight: "900", color: renk.marka700, marginTop: 4 },
+  fiyat: {
+    fontSize: 26,
+    fontWeight: "900",
+    color: renk.marka700,
+    marginTop: 4,
+  },
   stok: { fontSize: 13, color: renk.yesil, fontWeight: "600" },
   magaza: {
     flexDirection: "row",
@@ -233,7 +443,7 @@ const st = StyleSheet.create({
     borderWidth: 1,
     borderColor: renk.murekkep100,
     padding: bosluk.m,
-    marginTop: bosluk.s
+    marginTop: bosluk.s,
   },
   magazaAd: { fontSize: 14, fontWeight: "700", color: renk.murekkep900 },
   magazaAciklama: { fontSize: 12, color: renk.murekkep500 },
@@ -251,9 +461,27 @@ const st = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: renk.murekkep100,
     paddingHorizontal: bosluk.l,
-    paddingTop: bosluk.s
+    paddingTop: bosluk.s,
   },
-  adet: { flexDirection: "row", alignItems: "center", borderWidth: 1, borderColor: renk.murekkep200, borderRadius: kose.m, height: 48 },
-  adetDugme: { width: 40, height: 46, alignItems: "center", justifyContent: "center" },
-  adetYazi: { minWidth: 24, textAlign: "center", fontWeight: "800", fontSize: 16, color: renk.murekkep900 }
+  adet: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: renk.murekkep200,
+    borderRadius: kose.m,
+    height: 48,
+  },
+  adetDugme: {
+    width: 40,
+    height: 46,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  adetYazi: {
+    minWidth: 24,
+    textAlign: "center",
+    fontWeight: "800",
+    fontSize: 16,
+    color: renk.murekkep900,
+  },
 });
