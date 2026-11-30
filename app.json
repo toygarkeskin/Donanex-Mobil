@@ -53,7 +53,8 @@
           "resizeMode": "contain",
           "backgroundColor": "#1A1E25"
         }
-      ]
+      ],
+      "expo-web-browser"
     ]
   }
 }
