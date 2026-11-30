@@ -1,7 +1,16 @@
 import { useCallback, useEffect, useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { Redirect, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { File, Paths } from "expo-file-system";
+import * as Sharing from "expo-sharing";
 import { api } from "@/lib/api";
 import { useOturum } from "@/state/Oturum";
 import { useMesaj } from "@/components/Mesaj";
@@ -10,9 +19,11 @@ import { bosluk, renk } from "@/tema";
 
 /**
  * Ayarlar (web'deki Hesabım › Ayarlar): ad ve telefon, e-posta doğrulama,
- * parola, iki adımlı doğrulama (e-posta kodu, hatırlanan cihazlar, passkey).
- * Açık oturumlar ve güvenlik geçmişi Güvenlik ekranında.
+ * parola, iki adımlı doğrulama (e-posta kodu, hatırlanan cihazlar, passkey),
+ * kişisel veri dökümü ve hesap silme. Açık oturumlar ve güvenlik geçmişi
+ * Güvenlik ekranında.
  */
+const SILME_ONAYI = "HESABIMI SİL";
 export default function Ayarlar() {
   const { kullanici, hazir, yenile, cikis } = useOturum();
   const router = useRouter();
@@ -27,7 +38,17 @@ export default function Ayarlar() {
   const [parolaKaydediliyor, setParolaKaydediliyor] = useState(false);
   const [dogrulamaGidiyor, setDogrulamaGidiyor] = useState(false);
   const [dogrulamaGitti, setDogrulamaGitti] = useState(false);
-  const [sayilar, setSayilar] = useState<{ passkeyCount: number; trustedDeviceCount: number; recoveryCodesRemaining?: number } | null>(null);
+  const [veriIniyor, setVeriIniyor] = useState(false);
+  const [silmeAcik, setSilmeAcik] = useState(false);
+  const [silmeParola, setSilmeParola] = useState("");
+  const [silmeOnay, setSilmeOnay] = useState("");
+  const [silmeHatasi, setSilmeHatasi] = useState("");
+  const [siliniyor, setSiliniyor] = useState(false);
+  const [sayilar, setSayilar] = useState<{
+    passkeyCount: number;
+    trustedDeviceCount: number;
+    recoveryCodesRemaining?: number;
+  } | null>(null);
 
   useEffect(() => {
     setAd(kullanici?.fullName ?? "");
@@ -36,7 +57,13 @@ export default function Ayarlar() {
 
   const sayilariYukle = useCallback(async () => {
     try {
-      setSayilar(await api.get<{ passkeyCount: number; trustedDeviceCount: number; recoveryCodesRemaining?: number }>("/me/security"));
+      setSayilar(
+        await api.get<{
+          passkeyCount: number;
+          trustedDeviceCount: number;
+          recoveryCodesRemaining?: number;
+        }>("/me/security"),
+      );
     } catch {
       setSayilar(null);
     }
@@ -51,7 +78,10 @@ export default function Ayarlar() {
   async function profilKaydet() {
     setProfilKaydediliyor(true);
     try {
-      const r = await api.put<{ message?: string }>("/me/profile", { fullName: ad, phone: telefon });
+      const r = await api.put<{ message?: string }>("/me/profile", {
+        fullName: ad,
+        phone: telefon,
+      });
       await yenile();
       mesaj(r.message ?? "Bilgileriniz güncellendi.", "basari");
     } catch (e: any) {
@@ -64,7 +94,10 @@ export default function Ayarlar() {
   async function dogrulamaGonder() {
     setDogrulamaGidiyor(true);
     try {
-      const r = await api.post<{ message: string; alreadyVerified: boolean }>("/me/email/verification", {});
+      const r = await api.post<{ message: string; alreadyVerified: boolean }>(
+        "/me/email/verification",
+        {},
+      );
       if (r.alreadyVerified) await yenile();
       else setDogrulamaGitti(true);
       mesaj(r.message, "basari");
@@ -83,7 +116,10 @@ export default function Ayarlar() {
     }
     setParolaKaydediliyor(true);
     try {
-      await api.put<{ reauthenticate?: boolean }>("/me/password", { currentPassword: mevcut, newPassword: yeni });
+      await api.put<{ reauthenticate?: boolean }>("/me/password", {
+        currentPassword: mevcut,
+        newPassword: yeni,
+      });
       /*
        * Sunucu parola değişince BÜTÜN yenileme jetonlarını iptal ediyor (bu
        * cihazınki dahil). Telefonda tarayıcı oturumu olmadığı için sessizce
@@ -109,37 +145,122 @@ export default function Ayarlar() {
     }
   }
 
+  /** Kişisel veri dökümü (KVKK erişim talebi): JSON dosyası paylaşım menüsüyle (Dosyalar'a kaydet vb.). */
+  async function verileriIndir() {
+    setVeriIniyor(true);
+    try {
+      const veri = await api.get<{ generatedAt: string }>("/me/data-export");
+      const dosya = new File(
+        Paths.cache,
+        `donanex-verilerim-${String(veri.generatedAt).slice(0, 10)}.json`,
+      );
+      await dosya.write(JSON.stringify(veri, null, 2));
+      if (await Sharing.isAvailableAsync()) {
+        await Sharing.shareAsync(dosya.uri, {
+          mimeType: "application/json",
+          dialogTitle: "Verilerimi kaydet",
+        });
+      } else {
+        mesaj(
+          "Bu cihazda paylaşım açık değil; verilerinizi web sitesinden indirebilirsiniz.",
+          "bilgi",
+        );
+      }
+    } catch (e: any) {
+      mesaj(e.message, "hata");
+    } finally {
+      setVeriIniyor(false);
+    }
+  }
+
+  /** Hesap silme (KVKK silme talebi): kişisel veri hemen, mali kayıt 10 yıl. */
+  async function hesabiSil() {
+    setSilmeHatasi("");
+    setSiliniyor(true);
+    try {
+      await api.post("/me/delete-account", {
+        currentPassword: silmeParola,
+        confirm: silmeOnay,
+      });
+      // Sunucu oturumu kapattı; cihazdaki jetonlar da silinir (sunucu çağrısı başarısız olabilir).
+      await cikis().catch(() => {});
+      mesaj("Hesabınız silindi.", "basari");
+      router.replace("/");
+    } catch (e: any) {
+      setSilmeHatasi(e.message);
+    } finally {
+      setSiliniyor(false);
+    }
+  }
+
   const dogrulandi = Boolean(kullanici?.emailVerified);
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <ScrollView contentContainerStyle={{ padding: bosluk.l, gap: bosluk.l }} keyboardShouldPersistTaps="handled">
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+    >
+      <ScrollView
+        contentContainerStyle={{ padding: bosluk.l, gap: bosluk.l }}
+        keyboardShouldPersistTaps="handled"
+      >
         <Kart style={{ gap: bosluk.m }}>
           <Text style={st.baslik}>Hesap bilgileri</Text>
-          <Alan etiket="Ad Soyad" value={ad} onChangeText={setAd} autoComplete="name" maxLength={150} />
-          <Alan etiket="Telefon" value={telefon} onChangeText={setTelefon} keyboardType="phone-pad" autoComplete="tel" maxLength={30} />
-          <Buton baslik="Bilgilerimi kaydet" yukleniyor={profilKaydediliyor} disabled={!ad.trim()} onPress={profilKaydet} />
+          <Alan
+            etiket="Ad Soyad"
+            value={ad}
+            onChangeText={setAd}
+            autoComplete="name"
+            maxLength={150}
+          />
+          <Alan
+            etiket="Telefon"
+            value={telefon}
+            onChangeText={setTelefon}
+            keyboardType="phone-pad"
+            autoComplete="tel"
+            maxLength={30}
+          />
+          <Buton
+            baslik="Bilgilerimi kaydet"
+            yukleniyor={profilKaydediliyor}
+            disabled={!ad.trim()}
+            onPress={profilKaydet}
+          />
         </Kart>
 
         <Kart style={{ gap: bosluk.s }}>
           <Text style={st.baslik}>E-posta</Text>
           <View style={st.satir}>
-            <Text style={[st.metin, { flexShrink: 1, fontWeight: "700" }]}>{kullanici?.email}</Text>
-            <Text style={[st.rozet, dogrulandi ? st.rozetIyi : st.rozetUyari]}>{dogrulandi ? "Doğrulandı" : "Doğrulanmadı"}</Text>
+            <Text style={[st.metin, { flexShrink: 1, fontWeight: "700" }]}>
+              {kullanici?.email}
+            </Text>
+            <Text style={[st.rozet, dogrulandi ? st.rozetIyi : st.rozetUyari]}>
+              {dogrulandi ? "Doğrulandı" : "Doğrulanmadı"}
+            </Text>
           </View>
           {dogrulandi ? (
-            <Text style={st.kucuk}>Giriş kodları, sipariş ve güvenlik bildirimleri bu adrese gelir.</Text>
+            <Text style={st.kucuk}>
+              Giriş kodları, sipariş ve güvenlik bildirimleri bu adrese gelir.
+            </Text>
           ) : (
             <>
               <Text style={st.kucuk}>
-                Kayıtta gönderilen bağlantıyı bulamıyorsanız ya da süresi (3 gün) dolduysa yenisini isteyin; eski bağlantılar
-                çalışmaz olur.
+                Kayıtta gönderilen bağlantıyı bulamıyorsanız ya da süresi (3
+                gün) dolduysa yenisini isteyin; eski bağlantılar çalışmaz olur.
               </Text>
               {dogrulamaGitti ? (
-                <Uyari ton="iyi">Bağlantı gönderildi. E-postadaki &quot;E-postamı doğrula&quot; düğmesine basın.</Uyari>
+                <Uyari ton="iyi">
+                  Bağlantı gönderildi. E-postadaki &quot;E-postamı doğrula&quot;
+                  düğmesine basın.
+                </Uyari>
               ) : null}
               <Buton
-                baslik={dogrulamaGitti ? "Yeniden gönder" : "Doğrulama bağlantısı gönder"}
+                baslik={
+                  dogrulamaGitti
+                    ? "Yeniden gönder"
+                    : "Doğrulama bağlantısı gönder"
+                }
                 tur="ikincil"
                 yukleniyor={dogrulamaGidiyor}
                 onPress={dogrulamaGonder}
@@ -150,9 +271,19 @@ export default function Ayarlar() {
 
         <Kart style={{ gap: bosluk.m }}>
           <Text style={st.baslik}>Parola</Text>
-          <Text style={st.kucuk}>Parola değişince bütün cihazlardaki oturumlarınız kapanır; yeni parolanızla yeniden giriş yaparsınız.</Text>
+          <Text style={st.kucuk}>
+            Parola değişince bütün cihazlardaki oturumlarınız kapanır; yeni
+            parolanızla yeniden giriş yaparsınız.
+          </Text>
           {parolaHatasi ? <Uyari ton="kotu">{parolaHatasi}</Uyari> : null}
-          <Alan etiket="Mevcut parola" value={mevcut} onChangeText={setMevcut} secureTextEntry autoComplete="current-password" maxLength={200} />
+          <Alan
+            etiket="Mevcut parola"
+            value={mevcut}
+            onChangeText={setMevcut}
+            secureTextEntry
+            autoComplete="current-password"
+            maxLength={200}
+          />
           <Alan
             etiket="Yeni parola"
             ipucu="En az 10 karakter; harf ve rakam içermeli."
@@ -162,7 +293,14 @@ export default function Ayarlar() {
             autoComplete="new-password"
             maxLength={200}
           />
-          <Alan etiket="Yeni parola (tekrar)" value={tekrar} onChangeText={setTekrar} secureTextEntry autoComplete="new-password" maxLength={200} />
+          <Alan
+            etiket="Yeni parola (tekrar)"
+            value={tekrar}
+            onChangeText={setTekrar}
+            secureTextEntry
+            autoComplete="new-password"
+            maxLength={200}
+          />
           <Buton
             baslik="Parolayı değiştir"
             yukleniyor={parolaKaydediliyor}
@@ -173,24 +311,35 @@ export default function Ayarlar() {
 
         <Kart style={{ gap: bosluk.s }}>
           <View style={st.satir}>
-            <Text style={[st.baslik, { flexShrink: 1 }]}>İki adımlı doğrulama</Text>
+            <Text style={[st.baslik, { flexShrink: 1 }]}>
+              İki adımlı doğrulama
+            </Text>
             <Text style={[st.rozet, st.rozetIyi]}>Her zaman açık</Text>
           </View>
           <Text style={st.metin}>
-            Parolayla girişte ikinci adım olarak e-postanıza 6 haneli bir kod gönderiyoruz; kod 10 dakika geçerli ve kod olmadan
-            giriş yapılamıyor. Bu koruma kapatılamaz.
+            Parolayla girişte ikinci adım olarak e-postanıza 6 haneli bir kod
+            gönderiyoruz; kod 10 dakika geçerli ve kod olmadan giriş
+            yapılamıyor. Bu koruma kapatılamaz.
           </Text>
           <Text style={st.metin}>
             {sayilar === null
-              ? "\"Bu cihazı 30 gün hatırla\" seçilen cihazlarda kod sorulmaz."
+              ? '"Bu cihazı 30 gün hatırla" seçilen cihazlarda kod sorulmaz.'
               : sayilar.trustedDeviceCount
                 ? `${sayilar.trustedDeviceCount} hatırlanan cihazda 30 gün boyunca kod sorulmuyor.`
                 : "Hatırlanan cihaz yok: her girişte kod soruluyor."}
           </Text>
-          {sayilar?.trustedDeviceCount ? <Buton baslik="Hatırlanan cihazları unut" tur="ikincil" kucuk onPress={cihazlariUnut} /> : null}
+          {sayilar?.trustedDeviceCount ? (
+            <Buton
+              baslik="Hatırlanan cihazları unut"
+              tur="ikincil"
+              kucuk
+              onPress={cihazlariUnut}
+            />
+          ) : null}
           {sayilar ? (
             <Text style={st.kucuk}>
-              {sayilar.passkeyCount} passkey kayıtlı. Passkey eklemek ve yönetmek web sitesinde: Hesabım › Ayarlar.
+              {sayilar.passkeyCount} passkey kayıtlı. Passkey eklemek ve
+              yönetmek web sitesinde: Hesabım › Ayarlar.
             </Text>
           ) : null}
           {sayilar ? (
@@ -198,16 +347,115 @@ export default function Ayarlar() {
               {sayilar.recoveryCodesRemaining
                 ? `${sayilar.recoveryCodesRemaining} kurtarma kodu kaldı.`
                 : "Kurtarma kodu oluşturulmadı."}{" "}
-              E-postanıza erişemezseniz girişte bu kodlardan birini kullanırsınız; kodlar web sitesinde Hesabım › Ayarlar ›
-              Kurtarma kodları bölümünde oluşturulur.
+              E-postanıza erişemezseniz girişte bu kodlardan birini
+              kullanırsınız; kodlar web sitesinde Hesabım › Ayarlar › Kurtarma
+              kodları bölümünde oluşturulur.
             </Text>
           ) : null}
         </Kart>
 
-        <Buton baslik="Açık oturumlar ve güvenlik geçmişi" tur="ikincil" ikon="shield-checkmark-outline" onPress={() => router.push("/guvenlik")} />
-        <View style={{ flexDirection: "row", gap: 6, alignItems: "center", justifyContent: "center" }}>
-          <Ionicons name="lock-closed-outline" size={14} color={renk.murekkep500} />
-          <Text style={st.kucuk}>Değişiklikler bütün cihazlarınızda geçerli.</Text>
+        <Buton
+          baslik="Açık oturumlar ve güvenlik geçmişi"
+          tur="ikincil"
+          ikon="shield-checkmark-outline"
+          onPress={() => router.push("/guvenlik")}
+        />
+
+        <Kart style={{ gap: bosluk.s }}>
+          <Text style={st.baslik}>Verilerim</Text>
+          <Text style={st.metin}>
+            Hesabınıza bağlı kişisel verilerinizin bir kopyası (JSON): hesap ve
+            adresler, siparişler, iade ve garanti talepleri, yorumlar, destek
+            talepleri, bildirimler ve güvenlik geçmişi. Parola ve oturum
+            anahtarları dosyada yer almaz.
+          </Text>
+          <Buton
+            baslik="Verilerimi indir"
+            tur="ikincil"
+            ikon="download-outline"
+            yukleniyor={veriIniyor}
+            onPress={verileriIndir}
+          />
+          <Text style={st.kucuk}>İndirme güvenlik geçmişinize kaydedilir.</Text>
+        </Kart>
+
+        <Kart style={{ gap: bosluk.m }}>
+          <Text style={[st.baslik, { color: renk.kirmizi }]}>Hesabımı sil</Text>
+          <Text style={st.metin}>
+            Adınız, e-postanız, telefonunuz, adresleriniz, oturumlarınız ve
+            bildirimleriniz silinir; siparişlerinizdeki ad, telefon ve açık
+            adres anonimleşir. Yasal yükümlülük gereği sipariş ve ödeme
+            tutarları 10 yıl, kimliğinizle ilişkilendirilmeden saklanır. Bu
+            işlem geri alınamaz.
+          </Text>
+          <Text style={st.kucuk}>
+            Tamamlanmamış siparişiniz, açık iade ya da garanti talebiniz varsa
+            ya da bir mağazanın sahibiyseniz önce bunların tamamlanması gerekir.
+          </Text>
+          {silmeAcik ? (
+            <>
+              {silmeHatasi ? <Uyari ton="kotu">{silmeHatasi}</Uyari> : null}
+              <Alan
+                etiket="Mevcut parola"
+                value={silmeParola}
+                onChangeText={setSilmeParola}
+                secureTextEntry
+                autoComplete="current-password"
+                maxLength={200}
+              />
+              <Alan
+                etiket={`Onaylamak için "${SILME_ONAYI}" yazın`}
+                value={silmeOnay}
+                onChangeText={setSilmeOnay}
+                autoCapitalize="characters"
+                autoCorrect={false}
+                maxLength={30}
+              />
+              <Buton
+                baslik="Hesabımı kalıcı olarak sil"
+                tur="tehlike"
+                yukleniyor={siliniyor}
+                disabled={
+                  !silmeParola ||
+                  silmeOnay.trim().toLocaleUpperCase("tr-TR") !== SILME_ONAYI
+                }
+                onPress={hesabiSil}
+              />
+              <Buton
+                baslik="Vazgeç"
+                tur="hayalet"
+                onPress={() => {
+                  setSilmeAcik(false);
+                  setSilmeParola("");
+                  setSilmeOnay("");
+                  setSilmeHatasi("");
+                }}
+              />
+            </>
+          ) : (
+            <Buton
+              baslik="Hesabımı silmek istiyorum"
+              tur="ikincil"
+              onPress={() => setSilmeAcik(true)}
+            />
+          )}
+        </Kart>
+        <View
+          style={{
+            flexDirection: "row",
+            gap: 6,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <Ionicons
+            name="lock-closed-outline"
+            size={14}
+            color={renk.murekkep500}
+          />
+          <Text style={st.kucuk}>
+            Değişiklikler bütün cihazlarınızda geçerli.
+          </Text>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -218,8 +466,20 @@ const st = StyleSheet.create({
   baslik: { fontSize: 17, fontWeight: "800", color: renk.murekkep900 },
   metin: { fontSize: 14, color: renk.murekkep700, lineHeight: 20 },
   kucuk: { fontSize: 13, color: renk.murekkep500, lineHeight: 19 },
-  satir: { flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" },
-  rozet: { fontSize: 12, fontWeight: "700", paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, overflow: "hidden" },
+  satir: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    flexWrap: "wrap",
+  },
+  rozet: {
+    fontSize: 12,
+    fontWeight: "700",
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 999,
+    overflow: "hidden",
+  },
   rozetIyi: { backgroundColor: renk.yesilAcik, color: renk.yesil },
-  rozetUyari: { backgroundColor: renk.amberAcik, color: "#92400e" }
+  rozetUyari: { backgroundColor: renk.amberAcik, color: "#92400e" },
 });
