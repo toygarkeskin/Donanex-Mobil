@@ -54,6 +54,24 @@ export function Yorumlar({ urunId, ozetGeldi }: { urunId: string; ozetGeldi?: (o
   const [metin, setMetin] = useState("");
   const [fotolar, setFotolar] = useState<ImagePicker.ImagePickerAsset[]>([]);
   const [gonderiliyor, setGonderiliyor] = useState(false);
+  /** Yorum hakkı sunucudan sorulur (yazma uçlarıyla aynı kural); uygulama kendi başına tahmin etmez. */
+  const [hak, setHak] = useState<{ canReview: boolean; hasReview: boolean; message: string } | null>(null);
+
+  const hakOku = useCallback(async () => {
+    if (!kullanici) {
+      setHak(null);
+      return;
+    }
+    try {
+      setHak(await api.get(`/urunler/${urunId}/yorum-hakki`));
+    } catch {
+      setHak(null);
+    }
+  }, [kullanici, urunId]);
+
+  useEffect(() => {
+    hakOku();
+  }, [hakOku]);
 
   const yukle = useCallback(
     async (no = 1) => {
@@ -122,6 +140,7 @@ export function Yorumlar({ urunId, ozetGeldi }: { urunId: string; ozetGeldi?: (o
       setMetin("");
       setFotolar([]);
       await yukle(1);
+      await hakOku();
     } catch (e: any) {
       mesaj(e.message, "hata");
     } finally {
@@ -136,9 +155,13 @@ export function Yorumlar({ urunId, ozetGeldi }: { urunId: string; ozetGeldi?: (o
         <Text style={st.baslik} accessibilityRole="header">
           Değerlendirmeler {sayfa?.total ? `(${sayfa.total})` : ""}
         </Text>
-        {kullanici && !formAcik ? <Buton kucuk tur="ikincil" baslik="Yorum yaz" ikon="create-outline" onPress={() => setFormAcik(true)} /> : null}
+        {kullanici && !formAcik && hak?.canReview ? (
+          <Buton kucuk tur="ikincil" baslik={hak.hasReview ? "Yorumumu düzenle" : "Yorum yaz"} ikon="create-outline" onPress={() => setFormAcik(true)} />
+        ) : null}
         {!kullanici ? <Buton kucuk tur="ikincil" baslik="Yorum için giriş yap" onPress={() => router.push("/giris")} /> : null}
       </View>
+
+      {kullanici && hak && !hak.canReview ? <Text style={st.kucuk}>{hak.message}</Text> : null}
 
       {ozet?.count ? (
         <Kart style={st.ozet}>
