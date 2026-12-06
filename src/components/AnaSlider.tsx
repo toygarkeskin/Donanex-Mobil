@@ -4,6 +4,7 @@ import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { resim } from "@/lib/sunucu";
 import { buyukHarf } from "@/lib/bicim";
+import { webYolunuEkranaCevir } from "@/lib/sayfaMetni";
 import { bosluk, kose, renk } from "@/tema";
 
 export interface Kategori {
@@ -12,6 +13,18 @@ export interface Kategori {
   name: string;
   productCount: number;
   imageUrl?: string | null;
+}
+
+/** Panelden yönetilen, yayındaki ana sayfa banner'ı (GET /api/banners?alan=home_hero). */
+export interface Banner {
+  id: string;
+  eyebrow?: string | null;
+  title: string;
+  subtitle?: string | null;
+  ctaLabel?: string | null;
+  targetPath?: string | null;
+  imageUrl?: string | null;
+  imageMobileUrl?: string | null;
 }
 
 /* Web'deki AnaSlider ile aynı metinler: iki tarafta aynı vitrin. */
@@ -33,6 +46,7 @@ interface Slayt {
   alt: string;
   gorsel?: string | null;
   kategori?: string;
+  hedef?: string | null;
   dugme: string;
 }
 
@@ -41,7 +55,7 @@ interface Slayt {
  * ilerliyor. Kullanıcı kaydırınca ya da "hareketi azalt" açıksa otomatik
  * ilerleme duruyor.
  */
-export function AnaSlider({ kategoriler, urunSayisi, magazaSayisi }: { kategoriler: Kategori[]; urunSayisi?: number; magazaSayisi?: number }) {
+export function AnaSlider({ kategoriler, urunSayisi, magazaSayisi, bannerlar }: { kategoriler: Kategori[]; urunSayisi?: number; magazaSayisi?: number; bannerlar?: Banner[] }) {
   const router = useRouter();
   const { width } = useWindowDimensions();
   const genislik = Math.min(width, 720) - bosluk.l * 2;
@@ -50,6 +64,18 @@ export function AnaSlider({ kategoriler, urunSayisi, magazaSayisi }: { kategoril
   const [durdu, setDurdu] = useState(false);
 
   const slaytlar = useMemo<Slayt[]>(() => {
+    // Web'deki gibi: yayında banner varsa kategori slaytlarının yerine geçer.
+    if (bannerlar?.length) {
+      return bannerlar.map((b) => ({
+        anahtar: b.id,
+        ust: b.eyebrow ?? "",
+        baslik: b.title,
+        alt: b.subtitle ?? "",
+        gorsel: b.imageMobileUrl || b.imageUrl,
+        hedef: webYolunuEkranaCevir(b.targetPath),
+        dugme: b.ctaLabel || "İncele"
+      }));
+    }
     const kat = [...kategoriler]
       .filter((k) => k.imageUrl && k.productCount > 0)
       .sort((a, b) => b.productCount - a.productCount)
@@ -77,7 +103,7 @@ export function AnaSlider({ kategoriler, urunSayisi, magazaSayisi }: { kategoril
       },
       ...kat
     ];
-  }, [kategoriler, urunSayisi, magazaSayisi]);
+  }, [bannerlar, kategoriler, urunSayisi, magazaSayisi]);
 
   useEffect(() => {
     AccessibilityInfo.isReduceMotionEnabled().then((azalt) => azalt && setDurdu(true)).catch(() => {});
@@ -111,18 +137,20 @@ export function AnaSlider({ kategoriler, urunSayisi, magazaSayisi }: { kategoril
         renderItem={({ item }) => (
           <Pressable
             style={[st.slayt, { width: genislik }]}
-            onPress={() => router.push(item.kategori ? `/urunler?kategori=${item.kategori}` : "/urunler")}
+            onPress={() => router.push((item.hedef ?? (item.kategori ? `/urunler?kategori=${item.kategori}` : "/urunler")) as never)}
             accessibilityRole="link"
             accessibilityLabel={`${item.baslik}. ${item.dugme}`}
           >
             <View style={{ flex: 1, gap: 6 }}>
-              <Text style={st.ust}>{buyukHarf(item.ust)}</Text>
+              {item.ust ? <Text style={st.ust}>{buyukHarf(item.ust)}</Text> : null}
               <Text style={st.baslik} numberOfLines={3}>
                 {item.baslik}
               </Text>
-              <Text style={st.alt} numberOfLines={3}>
-                {item.alt}
-              </Text>
+              {item.alt ? (
+                <Text style={st.alt} numberOfLines={3}>
+                  {item.alt}
+                </Text>
+              ) : null}
               <View style={st.dugme}>
                 <Text style={st.dugmeYazi}>{item.dugme} →</Text>
               </View>

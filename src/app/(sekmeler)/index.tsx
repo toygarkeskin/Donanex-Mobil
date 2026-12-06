@@ -7,7 +7,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { api } from "@/lib/api";
 import { resim } from "@/lib/sunucu";
 import { useOturum } from "@/state/Oturum";
-import { AnaSlider, type Kategori } from "@/components/AnaSlider";
+import { AnaSlider, type Banner, type Kategori } from "@/components/AnaSlider";
 import { BolumBasligi, Bos, Buton, Yukleniyor } from "@/components/Ui";
 import { UrunKart, type Urun } from "@/components/UrunKart";
 import { bosluk, kose, renk } from "@/tema";
@@ -27,6 +27,7 @@ export default function AnaSayfa() {
   const { kullanici } = useOturum();
   const [kategoriler, setKategoriler] = useState<Kategori[]>([]);
   const [sonGelenler, setSonGelenler] = useState<Urun[]>([]);
+  const [bannerlar, setBannerlar] = useState<Banner[]>([]);
   const [urunSayisi, setUrunSayisi] = useState(0);
   const [magazalar, setMagazalar] = useState<Magaza[]>([]);
   const [okunmamisSayi, setOkunmamis] = useState(0);
@@ -38,15 +39,18 @@ export default function AnaSayfa() {
 
   const yukle = useCallback(async () => {
     try {
-      const [k, u, m] = await Promise.all([
+      const [k, u, m, b] = await Promise.all([
         api.get<{ items: Kategori[] }>("/categories"),
         api.get<{ items: Urun[]; total: number }>("/products?pageSize=8&sort=newest"),
-        api.get<{ items: Magaza[] }>("/storefront/stores")
+        api.get<{ items: Magaza[] }>("/storefront/stores"),
+        // Banner yüklenemezse ana sayfa bozulmaz: kategori slaytları gösterilir.
+        api.get<{ items: Banner[] }>("/banners?alan=home_hero").catch(() => ({ items: [] as Banner[] }))
       ]);
       setKategoriler(k.items ?? []);
       setSonGelenler(u.items ?? []);
       setUrunSayisi(u.total ?? 0);
       setMagazalar(m.items ?? []);
+      setBannerlar(b.items ?? []);
       setDurum("hazir");
     } catch (e: any) {
       setHata(e.message);
@@ -116,7 +120,7 @@ export default function AnaSayfa() {
 
       {durum === "hazir" ? (
         <>
-          <AnaSlider kategoriler={kategoriler} urunSayisi={urunSayisi} magazaSayisi={magazalar.length} />
+          <AnaSlider kategoriler={kategoriler} urunSayisi={urunSayisi} magazaSayisi={magazalar.length} bannerlar={bannerlar} />
 
           <View style={{ marginTop: bosluk.xl }}>
             <BolumBasligi baslik="Ne arıyorsunuz?" />
