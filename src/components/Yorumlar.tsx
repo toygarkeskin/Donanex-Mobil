@@ -21,6 +21,8 @@ interface Yorum {
   verifiedPurchase: boolean;
   createdAt: string;
   photos?: { id: string; imageUrl: string }[];
+  /** Mağazanın yanıtı (yalnızca varsa gelir); puanı ve metni değiştirmez. */
+  storeReply?: { label?: string; storeName?: string; body?: string } | null;
 }
 export interface YorumOzeti {
   count: number;
@@ -249,6 +251,15 @@ export function Yorumlar({ urunId, ozetGeldi }: { urunId: string; ozetGeldi?: (o
               ))}
             </View>
           ) : null}
+          {y.storeReply?.body ? (
+            <View style={st.yanit} accessibilityLabel={`${y.storeReply.label ?? "Mağaza yanıtı"}: ${y.storeReply.body}`}>
+              <Text style={st.yanitBaslik}>
+                {y.storeReply.label ?? "Mağaza yanıtı"}
+                {y.storeReply.storeName ? ` · ${y.storeReply.storeName}` : ""}
+              </Text>
+              <Text style={st.govde}>{y.storeReply.body}</Text>
+            </View>
+          ) : null}
           <Text style={st.kucuk}>{tarih(y.createdAt, false)}</Text>
         </Kart>
       ))}
@@ -270,6 +281,8 @@ const st = StyleSheet.create({
   cubuk: { flex: 1, height: 6, borderRadius: 3, backgroundColor: renk.murekkep100, overflow: "hidden" },
   cubukDolu: { height: 6, borderRadius: 3, backgroundColor: renk.amber },
   etiket: { fontSize: 13, fontWeight: "600", color: renk.murekkep700 },
+  yanit: { gap: 2, backgroundColor: renk.murekkep50, borderRadius: kose.s, padding: 10, marginTop: 2 },
+  yanitBaslik: { fontSize: 12, fontWeight: "700", color: renk.murekkep700 },
   fotolar: { flexDirection: "row", gap: 8, flexWrap: "wrap" },
   foto: { width: 76, height: 76, borderRadius: kose.s, overflow: "hidden", backgroundColor: renk.murekkep100 },
   fotoEkle: {
