@@ -38,6 +38,15 @@ interface Sayfa {
   summary: YorumOzeti | null;
 }
 
+/** Yorum şikayeti gerekçeleri (sunucudaki kodlarla aynı). */
+const RAPOR_GEREKCELERI: { kod: string; ad: string }[] = [
+  { kod: "spam", ad: "Spam / reklam" },
+  { kod: "personal_data", ad: "Kişisel bilgi içeriyor" },
+  { kod: "abuse", ad: "Hakaret / taciz" },
+  { kod: "illegal", ad: "Yasa dışı içerik" },
+  { kod: "policy", ad: "Diğer kural ihlali" }
+];
+
 const EN_FAZLA_FOTO = 3;
 const EN_FAZLA_BAYT = 2 * 1024 * 1024;
 const TURLER = ["image/png", "image/jpeg", "image/webp"];
@@ -56,6 +65,8 @@ export function Yorumlar({ urunId, ozetGeldi }: { urunId: string; ozetGeldi?: (o
   const [metin, setMetin] = useState("");
   const [fotolar, setFotolar] = useState<ImagePicker.ImagePickerAsset[]>([]);
   const [gonderiliyor, setGonderiliyor] = useState(false);
+  /** Şikayet gerekçesi seçimi açık olan yorumun kimliği. */
+  const [raporAcik, setRaporAcik] = useState<string | null>(null);
   /** Yorum hakkı sunucudan sorulur (yazma uçlarıyla aynı kural); uygulama kendi başına tahmin etmez. */
   const [hak, setHak] = useState<{ canReview: boolean; hasReview: boolean; message: string } | null>(null);
 
@@ -114,6 +125,17 @@ export function Yorumlar({ urunId, ozetGeldi }: { urunId: string; ozetGeldi?: (o
       uygun.push(f);
     }
     setFotolar([...fotolar, ...uygun].slice(0, EN_FAZLA_FOTO));
+  }
+
+  async function raporla(yorumId: string, gerekce: string) {
+    try {
+      await api.post(`/urunler/${urunId}/yorumlar/${yorumId}/rapor`, { reason: gerekce });
+      mesaj("Bildiriminiz alındı. Yorum incelenecek, teşekkürler.", "basari");
+      setRaporAcik(null);
+      await yukle(1);
+    } catch (e: any) {
+      mesaj(e.message, "hata");
+    }
   }
 
   async function gonder() {
@@ -260,7 +282,29 @@ export function Yorumlar({ urunId, ozetGeldi }: { urunId: string; ozetGeldi?: (o
               <Text style={st.govde}>{y.storeReply.body}</Text>
             </View>
           ) : null}
-          <Text style={st.kucuk}>{tarih(y.createdAt, false)}</Text>
+          <View style={st.altSatir}>
+            <Text style={st.kucuk}>{tarih(y.createdAt, false)}</Text>
+            {kullanici ? (
+              <Pressable
+                onPress={() => setRaporAcik(raporAcik === y.id ? null : y.id)}
+                accessibilityRole="button"
+                accessibilityLabel={`${y.authorName} kullanıcısının yorumunu şikayet et`}
+                hitSlop={8}
+              >
+                <Text style={st.raporDugme}>Şikayet et</Text>
+              </Pressable>
+            ) : null}
+          </View>
+          {raporAcik === y.id ? (
+            <View style={st.raporListe}>
+              <Text style={st.yanitBaslik}>Şikayet nedeni</Text>
+              {RAPOR_GEREKCELERI.map((g) => (
+                <Pressable key={g.kod} onPress={() => raporla(y.id, g.kod)} accessibilityRole="button" style={st.raporSecenek}>
+                  <Text style={st.etiket}>{g.ad}</Text>
+                </Pressable>
+              ))}
+            </View>
+          ) : null}
         </Kart>
       ))}
 
@@ -283,6 +327,10 @@ const st = StyleSheet.create({
   etiket: { fontSize: 13, fontWeight: "600", color: renk.murekkep700 },
   yanit: { gap: 2, backgroundColor: renk.murekkep50, borderRadius: kose.s, padding: 10, marginTop: 2 },
   yanitBaslik: { fontSize: 12, fontWeight: "700", color: renk.murekkep700 },
+  altSatir: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  raporDugme: { fontSize: 12, color: renk.murekkep500, textDecorationLine: "underline" },
+  raporListe: { gap: 6, backgroundColor: renk.murekkep50, borderRadius: kose.s, padding: 10 },
+  raporSecenek: { paddingVertical: 8, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: renk.murekkep300 },
   fotolar: { flexDirection: "row", gap: 8, flexWrap: "wrap" },
   foto: { width: 76, height: 76, borderRadius: kose.s, overflow: "hidden", backgroundColor: renk.murekkep100 },
   fotoEkle: {
