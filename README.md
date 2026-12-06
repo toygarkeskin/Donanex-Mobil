@@ -1,8 +1,24 @@
+<div align="center">
+
 # Donanex Mobil
 
-Donanex çok satıcılı teknoloji pazaryerinin telefon uygulaması (Expo SDK 58, React Native 0.88,
-Expo Router). Web sitesiyle **aynı API'yi** kullanır; ayrı bir sunucu yoktur. Sunucu ve web sitesi:
-[toygarkeskin/Donanex](https://github.com/toygarkeskin/Donanex).
+**Donanex pazaryerinin telefon uygulaması: Expo, React Native, TypeScript.**
+
+[![CI](https://github.com/toygarkeskin/Donanex-Mobil/actions/workflows/ci.yml/badge.svg)](https://github.com/toygarkeskin/Donanex-Mobil/actions/workflows/ci.yml)
+[![Sürüm](https://img.shields.io/github/v/release/toygarkeskin/Donanex-Mobil?label=s%C3%BCr%C3%BCm)](https://github.com/toygarkeskin/Donanex-Mobil/releases)
+[![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-green.svg)](LICENSE)
+![Expo SDK 58](https://img.shields.io/badge/Expo-SDK%2058-000020?logo=expo)
+![React Native 0.88](https://img.shields.io/badge/React%20Native-0.88-61DAFB?logo=react&logoColor=white)
+![Portföy projesi](https://img.shields.io/badge/ama%C3%A7-portf%C3%B6y%20projesi-blue)
+
+<img src="docs/screenshots/telefon-anasayfa.png" alt="Donanex Mobil ana sayfa" width="260">
+
+</div>
+
+Donanex çok satıcılı teknoloji pazaryerinin telefon uygulaması. Web sitesiyle **aynı API'yi** kullanır;
+ayrı bir sunucu yoktur. Sunucu ve web sitesi: [toygarkeskin/Donanex](https://github.com/toygarkeskin/Donanex).
+
+> **Proje durumu:** portföy ve okul projesidir; gerçek satış yapılmaz, ödeme benzetimdir.
 
 ## Ekranlar
 
@@ -105,3 +121,7 @@ npx expo-doctor      # bağımlılık ve yapılandırma denetimi
 ```
 
 Üçü de temiz. `react-hooks/set-state-in-effect` kuralı kapalı; gerekçesi `eslint.config.js`'te.
+
+## Lisans
+
+[MIT](LICENSE). Geliştirici: [Toygar Keskin](https://github.com/toygarkeskin).

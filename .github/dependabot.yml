@@ -1,4 +1,4 @@
-# Dependabot: güncelleme önerilerini haftalık çekme isteği olarak açar.
+# Dependabot: güncelleme önerilerini günlük çekme isteği olarak açar.
 # Expo paketleri SDK'ya bağlı sürümlerde tutulmalı (npx expo install --check);
 # Expo'nun kendi paketleri burada GÜNCELLENMİYOR, yanlış sürüme çekilmesin.
 version: 2
@@ -6,7 +6,7 @@ updates:
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: weekly
+      interval: daily
     open-pull-requests-limit: 5
     ignore:
       - dependency-name: "expo"
@@ -30,4 +30,4 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: daily
