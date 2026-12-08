@@ -4,6 +4,9 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) düzenindedir.
 
 ## [Yayımlanmadı]
 
+### Eklenenler
+- Ana sayfada marka şeridi; marka sayfasında marka logosu.
+
 ### Değişenler
 - Görsel yenileme: web ile aynı tasarım dili; yeni ana sayfa başlığı ve iki sütunlu ürün ızgarası,
   yenilenen ürün kartı, Hesabım ekranında profil kartı ve üç kısayol.

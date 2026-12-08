@@ -10,6 +10,7 @@ import { useOturum } from "@/state/Oturum";
 import { AnaSlider, type Banner, type Kategori } from "@/components/AnaSlider";
 import { BolumBasligi, Bos, Buton, Yukleniyor } from "@/components/Ui";
 import { UrunKart, type Urun } from "@/components/UrunKart";
+import { MarkaLogo } from "@/components/MarkaLogo";
 import { bosluk, golge, kose, renk } from "@/tema";
 
 interface Magaza {
@@ -17,6 +18,14 @@ interface Magaza {
   slug: string;
   name: string;
   description?: string;
+  logoUrl?: string | null;
+  productCount: number;
+}
+
+interface Marka {
+  id: string;
+  slug: string;
+  name: string;
   logoUrl?: string | null;
   productCount: number;
 }
@@ -32,6 +41,7 @@ export default function AnaSayfa() {
   const [bannerlar, setBannerlar] = useState<Banner[]>([]);
   const [urunSayisi, setUrunSayisi] = useState(0);
   const [magazalar, setMagazalar] = useState<Magaza[]>([]);
+  const [markalar, setMarkalar] = useState<Marka[]>([]);
   const [okunmamisSayi, setOkunmamis] = useState(0);
   // Çıkış yapınca rozet hemen kaybolsun: sayı oturuma göre türetiliyor.
   const okunmamis = kullanici ? okunmamisSayi : 0;
@@ -41,18 +51,20 @@ export default function AnaSayfa() {
 
   const yukle = useCallback(async () => {
     try {
-      const [k, u, m, b] = await Promise.all([
+      const [k, u, m, b, r] = await Promise.all([
         api.get<{ items: Kategori[] }>("/categories"),
         api.get<{ items: Urun[]; total: number }>("/products?pageSize=8&sort=newest"),
         api.get<{ items: Magaza[] }>("/storefront/stores"),
         // Banner yüklenemezse ana sayfa bozulmaz: kategori slaytları gösterilir.
-        api.get<{ items: Banner[] }>("/banners?alan=home_hero").catch(() => ({ items: [] as Banner[] }))
+        api.get<{ items: Banner[] }>("/banners?alan=home_hero").catch(() => ({ items: [] as Banner[] })),
+        api.get<{ items: Marka[] }>("/brands").catch(() => ({ items: [] as Marka[] }))
       ]);
       setKategoriler(k.items ?? []);
       setSonGelenler(u.items ?? []);
       setUrunSayisi(u.total ?? 0);
       setMagazalar(m.items ?? []);
       setBannerlar(b.items ?? []);
+      setMarkalar([...(r.items ?? [])].sort((x, y) => y.productCount - x.productCount));
       setDurum("hazir");
     } catch (e: any) {
       setHata(e.message);
@@ -182,6 +194,32 @@ export default function AnaSayfa() {
             </View>
           </View>
 
+          {markalar.length ? (
+            <View style={{ marginTop: bosluk.xl }}>
+              <BolumBasligi baslik="Markalar" />
+              <FlatList
+                horizontal
+                data={markalar}
+                keyExtractor={(x) => x.id}
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={{ paddingHorizontal: bosluk.l, gap: bosluk.m }}
+                renderItem={({ item }) => (
+                  <Pressable
+                    style={st.marka}
+                    onPress={() => router.push(`/marka/${item.slug}`)}
+                    accessibilityRole="link"
+                    accessibilityLabel={`${item.name}, ${item.productCount} ürün`}
+                  >
+                    <MarkaLogo ad={item.name} logoUrl={item.logoUrl} boyut={68} />
+                    <Text style={st.kategoriAd} numberOfLines={1}>
+                      {item.name}
+                    </Text>
+                  </Pressable>
+                )}
+              />
+            </View>
+          ) : null}
+
           <View style={{ marginTop: bosluk.xl, paddingHorizontal: bosluk.l, gap: bosluk.m }}>
             <View style={{ marginHorizontal: -bosluk.l }}>
               <BolumBasligi
@@ -268,6 +306,7 @@ const st = StyleSheet.create({
   },
   aramaYazi: { color: renk.murekkep400, fontSize: 15 },
   kategori: { width: 84, alignItems: "center", gap: 6 },
+  marka: { width: 76, alignItems: "center", gap: 6 },
   kategoriGorsel: {
     width: 76,
     height: 76,

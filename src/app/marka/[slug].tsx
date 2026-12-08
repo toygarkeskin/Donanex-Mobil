@@ -5,6 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { api, sorgu } from "@/lib/api";
 import { Bos, Rozet, Yukleniyor } from "@/components/Ui";
 import { UrunKart, type Urun } from "@/components/UrunKart";
+import { MarkaLogo } from "@/components/MarkaLogo";
 import { bosluk, kose, renk } from "@/tema";
 
 interface Marka {
@@ -12,6 +13,7 @@ interface Marka {
   slug: string;
   name: string;
   description?: string;
+  logoUrl?: string | null;
   verified?: boolean;
   productCount: number;
   stores: { id: string; slug: string; name: string; approved: boolean; productCount: number }[];
@@ -63,10 +65,7 @@ export default function MarkaSayfasi() {
         ListHeaderComponent={
           <View style={{ gap: bosluk.m, marginBottom: bosluk.s }}>
             <View style={st.ust}>
-              <View style={st.rozet}>
-                <Text style={st.rozetYazi}>{/* Yabancı marka adı: Türkçe büyük harf ("Kİ") değil, düz büyük harf — web ile aynı. */}
-                  {marka.name.slice(0, 2).toUpperCase()}</Text>
-              </View>
+              <MarkaLogo ad={marka.name} logoUrl={marka.logoUrl} />
               <View style={{ flex: 1, gap: 4 }}>
                 <Text style={st.ad} accessibilityRole="header">
                   {marka.name}
@@ -123,8 +122,6 @@ const st = StyleSheet.create({
     borderColor: renk.murekkep100,
     padding: bosluk.l
   },
-  rozet: { width: 56, height: 56, borderRadius: kose.m, backgroundColor: renk.marka50, alignItems: "center", justifyContent: "center" },
-  rozetYazi: { fontSize: 18, fontWeight: "800", color: renk.marka700 },
   ad: { fontSize: 20, fontWeight: "800", color: renk.murekkep900 },
   sayi: { fontSize: 12, color: renk.marka600, fontWeight: "700" },
   aciklama: { fontSize: 13, color: renk.murekkep600, lineHeight: 19 },
