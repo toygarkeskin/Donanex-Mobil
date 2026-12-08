@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -10,7 +10,7 @@ import { useOturum } from "@/state/Oturum";
 import { AnaSlider, type Banner, type Kategori } from "@/components/AnaSlider";
 import { BolumBasligi, Bos, Buton, Yukleniyor } from "@/components/Ui";
 import { UrunKart, type Urun } from "@/components/UrunKart";
-import { bosluk, kose, renk } from "@/tema";
+import { bosluk, golge, kose, renk } from "@/tema";
 
 interface Magaza {
   id: string;
@@ -24,6 +24,8 @@ interface Magaza {
 export default function AnaSayfa() {
   const router = useRouter();
   const ust = useSafeAreaInsets().top;
+  // "Son gelenler" iki sütun; geniş ekranda (tablet) 720 piksellik sütuna sığar.
+  const kartGenisligi = (Math.min(useWindowDimensions().width, 720) - bosluk.l * 2 - bosluk.m) / 2;
   const { kullanici } = useOturum();
   const [kategoriler, setKategoriler] = useState<Kategori[]>([]);
   const [sonGelenler, setSonGelenler] = useState<Urun[]>([]);
@@ -79,13 +81,28 @@ export default function AnaSayfa() {
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: renk.murekkep50 }}
-      contentContainerStyle={{ paddingTop: ust + bosluk.s, paddingBottom: bosluk.xxl }}
+      contentContainerStyle={{ paddingBottom: bosluk.xxl }}
       refreshControl={<RefreshControl refreshing={yenileniyor} onRefresh={yenile} tintColor={renk.marka600} />}
     >
+      <View style={[st.baslik, { paddingTop: ust + bosluk.s }]}>
       <View style={st.ustBar}>
         <View style={st.logo}>
-          <View style={st.logoKutu}>
-            <Text style={st.logoHarf}>D</Text>
+          <View style={st.logoCip}>
+            {[7, 14, 21].map((x) => (
+              <View key={`u${x}`} style={[st.pinDik, { left: x, top: 0 }]} />
+            ))}
+            {[7, 14, 21].map((x) => (
+              <View key={`a${x}`} style={[st.pinDik, { left: x, bottom: 0 }]} />
+            ))}
+            {[7, 14, 21].map((y) => (
+              <View key={`s${y}`} style={[st.pinYatay, { top: y, left: 0 }]} />
+            ))}
+            {[7, 14, 21].map((y) => (
+              <View key={`g${y}`} style={[st.pinYatay, { top: y, right: 0 }]} />
+            ))}
+            <View style={st.logoKutu}>
+              <Text style={st.logoHarf}>D</Text>
+            </View>
           </View>
           <Text style={st.logoYazi}>Donanex</Text>
         </View>
@@ -106,9 +123,10 @@ export default function AnaSayfa() {
       </View>
 
       <Pressable style={st.arama} onPress={() => router.push("/urunler?ara=1")} accessibilityRole="search" accessibilityLabel="Ürün, marka veya mağaza ara">
-        <Ionicons name="search" size={18} color={renk.murekkep400} />
+        <Ionicons name="search" size={18} color={renk.marka600} />
         <Text style={st.aramaYazi}>Ürün, marka veya mağaza ara</Text>
       </Pressable>
+      </View>
 
       {durum === "yukleniyor" ? <Yukleniyor yazi="Vitrin hazırlanıyor…" /> : null}
       {durum === "hata" ? (
@@ -157,24 +175,23 @@ export default function AnaSayfa() {
                 </Pressable>
               }
             />
-            <FlatList
-              horizontal
-              data={sonGelenler}
-              keyExtractor={(u) => u.id}
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ paddingHorizontal: bosluk.l, gap: bosluk.m }}
-              renderItem={({ item }) => <UrunKart urun={item} genislik={160} zamanGoster />}
-            />
+            <View style={st.izgara}>
+              {sonGelenler.map((u) => (
+                <UrunKart key={u.id} urun={u} genislik={kartGenisligi} zamanGoster />
+              ))}
+            </View>
           </View>
 
           <View style={{ marginTop: bosluk.xl, paddingHorizontal: bosluk.l, gap: bosluk.m }}>
-            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-              <Text style={st.bolum} accessibilityRole="header">
-                Mağazalar
-              </Text>
-              <Pressable onPress={() => router.push("/magazalar")} hitSlop={8} accessibilityRole="link">
-                <Text style={st.tumu}>Tümü</Text>
-              </Pressable>
+            <View style={{ marginHorizontal: -bosluk.l }}>
+              <BolumBasligi
+                baslik="Mağazalar"
+                sag={
+                  <Pressable onPress={() => router.push("/magazalar")} hitSlop={8} accessibilityRole="link">
+                    <Text style={st.tumu}>Tümü</Text>
+                  </Pressable>
+                }
+              />
             </View>
             {magazalar.map((m) => (
               <Pressable
@@ -207,10 +224,22 @@ export default function AnaSayfa() {
 }
 
 const st = StyleSheet.create({
+  baslik: {
+    backgroundColor: renk.beyaz,
+    borderBottomLeftRadius: kose.xl,
+    borderBottomRightRadius: kose.xl,
+    marginBottom: bosluk.l,
+    paddingBottom: bosluk.l,
+    ...golge
+  },
+  izgara: { flexDirection: "row", flexWrap: "wrap", gap: bosluk.m, paddingHorizontal: bosluk.l },
+  logoCip: { width: 32, height: 32, alignItems: "center", justifyContent: "center" },
+  pinDik: { position: "absolute", width: 2.5, height: 5, borderRadius: 1, backgroundColor: renk.marka600 },
+  pinYatay: { position: "absolute", width: 5, height: 2.5, borderRadius: 1, backgroundColor: renk.marka600 },
   ustBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: bosluk.l },
   logo: { flexDirection: "row", alignItems: "center", gap: 8 },
-  logoKutu: { width: 32, height: 32, borderRadius: 9, backgroundColor: renk.marka600, alignItems: "center", justifyContent: "center" },
-  logoHarf: { color: renk.beyaz, fontWeight: "900", fontSize: 17 },
+  logoKutu: { width: 24, height: 24, borderRadius: 6, backgroundColor: renk.marka600, alignItems: "center", justifyContent: "center" },
+  logoHarf: { color: renk.beyaz, fontWeight: "900", fontSize: 14 },
   logoYazi: { fontSize: 20, fontWeight: "800", color: renk.murekkep900 },
   zil: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   zilRozet: {
@@ -229,12 +258,9 @@ const st = StyleSheet.create({
   arama: {
     marginHorizontal: bosluk.l,
     marginTop: bosluk.s,
-    marginBottom: bosluk.l,
-    height: 46,
-    borderRadius: kose.m,
-    backgroundColor: renk.beyaz,
-    borderWidth: 1,
-    borderColor: renk.murekkep200,
+    height: 48,
+    borderRadius: kose.l,
+    backgroundColor: renk.murekkep100,
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
@@ -243,9 +269,9 @@ const st = StyleSheet.create({
   aramaYazi: { color: renk.murekkep400, fontSize: 15 },
   kategori: { width: 84, alignItems: "center", gap: 6 },
   kategoriGorsel: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
+    width: 76,
+    height: 76,
+    borderRadius: kose.l,
     backgroundColor: renk.beyaz,
     borderWidth: 1,
     borderColor: renk.murekkep100,
@@ -253,7 +279,6 @@ const st = StyleSheet.create({
   },
   kategoriAd: { fontSize: 12, fontWeight: "600", color: renk.murekkep700 },
   tumu: { color: renk.marka600, fontWeight: "700", fontSize: 14 },
-  bolum: { fontSize: 18, fontWeight: "800", color: renk.murekkep900 },
   magaza: {
     flexDirection: "row",
     alignItems: "center",

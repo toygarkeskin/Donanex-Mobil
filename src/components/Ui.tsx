@@ -93,12 +93,26 @@ export function Uyari({ children, ton = "uyari" }: { children: ReactNode; ton?: 
   );
 }
 
+/** Donanex'in imzası: logodaki çipin üç pini, başlıkların solunda. */
+export function Pinler() {
+  return (
+    <View style={{ gap: 2.5 }} accessibilityElementsHidden>
+      <View style={s.pin} />
+      <View style={s.pin} />
+      <View style={s.pin} />
+    </View>
+  );
+}
+
 export function BolumBasligi({ baslik, sag }: { baslik: string; sag?: ReactNode }) {
   return (
     <View style={s.bolumBaslik}>
-      <Text style={s.bolumBaslikYazi} accessibilityRole="header">
-        {baslik}
-      </Text>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 10, flexShrink: 1 }}>
+        <Pinler />
+        <Text style={s.bolumBaslikYazi} accessibilityRole="header">
+          {baslik}
+        </Text>
+      </View>
       {sag}
     </View>
   );
@@ -166,7 +180,8 @@ export const s = StyleSheet.create({
     gap: 8
   },
   butonKucuk: { minHeight: 36, paddingHorizontal: bosluk.m, borderRadius: kose.s },
-  butonYazi: { fontSize: 15, fontWeight: "600" },
+  butonYazi: { fontSize: 15, fontWeight: "700" },
+  pin: { width: 6, height: 4, borderRadius: 1, backgroundColor: renk.marka600 },
   kart: {
     backgroundColor: renk.beyaz,
     borderRadius: kose.l,
@@ -185,7 +200,7 @@ export const s = StyleSheet.create({
     marginBottom: bosluk.m,
     paddingHorizontal: bosluk.l
   },
-  bolumBaslikYazi: { fontSize: 18, fontWeight: "800", color: renk.murekkep900 },
+  bolumBaslikYazi: { fontSize: 19, fontWeight: "800", letterSpacing: -0.4, color: renk.murekkep900 },
   bos: { alignItems: "center", padding: bosluk.xl, gap: 6 },
   bosIkon: {
     width: 56,

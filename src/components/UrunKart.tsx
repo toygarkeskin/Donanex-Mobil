@@ -111,9 +111,9 @@ const st = StyleSheet.create({
     borderRadius: kose.l,
     borderWidth: 1,
     borderColor: renk.murekkep100,
-    overflow: "hidden"
+    padding: 6
   },
-  gorselKap: { aspectRatio: 1, backgroundColor: renk.beyaz, padding: 10 },
+  gorselKap: { aspectRatio: 1, backgroundColor: renk.urun, borderRadius: kose.m, padding: 10, overflow: "hidden" },
   gorsel: { flex: 1 },
   cizgiler: { position: "absolute", bottom: 6, left: 12, right: 12, flexDirection: "row", gap: 3 },
   cizgi: { flex: 1, height: 3, borderRadius: 2 },
@@ -127,15 +127,15 @@ const st = StyleSheet.create({
     paddingVertical: 2
   },
   tukendiYazi: { color: renk.beyaz, fontSize: 11, fontWeight: "700" },
-  govde: { padding: 10, gap: 3, flex: 1 },
+  govde: { paddingHorizontal: 6, paddingTop: 10, paddingBottom: 4, gap: 3, flex: 1 },
   magaza: { fontSize: 11, color: renk.murekkep500 },
   ad: { fontSize: 14, fontWeight: "600", color: renk.murekkep900, minHeight: 36, lineHeight: 18 },
   alt: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 4 },
-  fiyat: { fontSize: 15, fontWeight: "800", color: renk.marka700 },
+  fiyat: { fontSize: 16, fontWeight: "800", letterSpacing: -0.3, color: renk.murekkep900, flexShrink: 1 },
   ekle: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    width: 36,
+    height: 36,
+    borderRadius: kose.s,
     backgroundColor: renk.marka600,
     alignItems: "center",
     justifyContent: "center"

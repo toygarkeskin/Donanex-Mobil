@@ -406,7 +406,7 @@ const st = StyleSheet.create({
   satir: { flexDirection: "row", justifyContent: "space-between" },
   etiket: { color: renk.murekkep600, fontSize: 14 },
   deger: { color: renk.murekkep900, fontSize: 14, fontWeight: "600" },
-  toplam: { fontSize: 18, fontWeight: "800", color: renk.marka700 },
+  toplam: { fontSize: 18, fontWeight: "800", color: renk.murekkep900 },
   not: { fontSize: 12, color: renk.murekkep500, textAlign: "center" },
   kupon: {
     flexDirection: "row",

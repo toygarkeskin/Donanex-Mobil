@@ -313,6 +313,6 @@ const st = StyleSheet.create({
     marginBottom: bosluk.s,
   },
   toplamEtiket: { fontSize: 16, fontWeight: "700", color: renk.murekkep900 },
-  toplamDeger: { fontSize: 18, fontWeight: "800", color: renk.marka700 },
+  toplamDeger: { fontSize: 18, fontWeight: "800", color: renk.murekkep900 },
   not: { fontSize: 12, color: renk.murekkep500, textAlign: "center" },
 });

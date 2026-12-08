@@ -9,7 +9,8 @@ export const renk = {
   marka500: "#3b6ef0",
   marka600: "#2456d8",
   marka700: "#1d44ae",
-  gece: "#0f1729",
+  gece: "#1a1e25",
+  urun: "#f3f4f6",
   murekkep50: "#f6f7f9",
   murekkep100: "#eceef2",
   murekkep200: "#d6dae2",
@@ -30,10 +31,10 @@ export const renk = {
 } as const;
 
 export const bosluk = { xs: 4, s: 8, m: 12, l: 16, xl: 24, xxl: 32 } as const;
-export const kose = { s: 8, m: 12, l: 16, tam: 999 } as const;
+export const kose = { s: 10, m: 14, l: 18, xl: 24, tam: 999 } as const;
 
 export const golge = {
-  shadowColor: "#0f1729",
+  shadowColor: "#1a1e25",
   shadowOpacity: 0.06,
   shadowRadius: 8,
   shadowOffset: { width: 0, height: 2 },

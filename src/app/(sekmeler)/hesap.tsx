@@ -12,7 +12,26 @@ import { bosluk, kose, renk } from "@/tema";
 
 type IkonAdi = keyof typeof Ionicons.glyphMap;
 
-function Satir({ ikon, baslik, alt, rozet, onPress }: { ikon: IkonAdi; baslik: string; alt?: string; rozet?: number; onPress: () => void }) {
+function Kisayol({ ikon, baslik, rozet, onPress }: { ikon: IkonAdi; baslik: string; rozet?: number; onPress: () => void }) {
+  return (
+    <Pressable
+      style={({ pressed }) => [st.kisayol, pressed && { opacity: 0.85 }]}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={rozet ? `${baslik}, ${rozet} okunmamış` : baslik}
+    >
+      <Ionicons name={ikon} size={24} color={renk.marka600} />
+      <Text style={st.kisayolYazi}>{baslik}</Text>
+      {rozet ? (
+        <View style={[st.rozet, st.kisayolRozet]}>
+          <Text style={st.rozetYazi}>{rozet > 99 ? "99+" : rozet}</Text>
+        </View>
+      ) : null}
+    </Pressable>
+  );
+}
+
+function Satir({ ikon, baslik, alt, onPress }: { ikon: IkonAdi; baslik: string; alt?: string; onPress: () => void }) {
   return (
     <Pressable style={({ pressed }) => [st.satir, pressed && { backgroundColor: renk.murekkep50 }]} onPress={onPress} accessibilityRole="button">
       <View style={st.satirIkon}>
@@ -26,11 +45,6 @@ function Satir({ ikon, baslik, alt, rozet, onPress }: { ikon: IkonAdi; baslik: s
           </Text>
         ) : null}
       </View>
-      {rozet ? (
-        <View style={st.rozet}>
-          <Text style={st.rozetYazi}>{rozet > 99 ? "99+" : rozet}</Text>
-        </View>
-      ) : null}
       <Ionicons name="chevron-forward" size={18} color={renk.murekkep300} />
     </Pressable>
   );
@@ -69,15 +83,23 @@ export default function Hesap() {
   return (
     <ScrollView contentContainerStyle={{ padding: bosluk.l, gap: bosluk.l }}>
       {kullanici ? (
-        <Kart style={st.profil}>
-          <View style={st.avatar}>
-            <Text style={st.avatarYazi}>{buyukHarf(kullanici.fullName.slice(0, 1))}</Text>
+        <>
+          <View style={st.profil}>
+            <View style={st.avatar}>
+              <Text style={st.avatarYazi}>{buyukHarf(kullanici.fullName.slice(0, 1))}</Text>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={st.profilAd}>{kullanici.fullName}</Text>
+              <Text style={st.profilEposta}>{kullanici.email}</Text>
+            </View>
           </View>
-          <View style={{ flex: 1 }}>
-            <Text style={st.ad}>{kullanici.fullName}</Text>
-            <Text style={st.eposta}>{kullanici.email}</Text>
+          {/* En sık kullanılan üç iş tek dokunuşta; gerisi aşağıdaki listede. */}
+          <View style={st.kisayollar}>
+            <Kisayol ikon="receipt-outline" baslik="Siparişlerim" onPress={() => router.push("/siparisler")} />
+            <Kisayol ikon="notifications-outline" baslik="Bildirimler" rozet={okunmamis} onPress={() => router.push("/bildirimler")} />
+            <Kisayol ikon="chatbubbles-outline" baslik="Destek" onPress={() => router.push("/talepler")} />
           </View>
-        </Kart>
+        </>
       ) : (
         <Kart style={{ gap: bosluk.m }}>
           <Text style={st.ad}>{"Donanex’e hoş geldiniz"}</Text>
@@ -90,13 +112,10 @@ export default function Hesap() {
       <View style={st.grup}>
         {kullanici ? (
           <>
-            <Satir ikon="receipt-outline" baslik="Siparişlerim" onPress={() => router.push("/siparisler")} />
-            <Satir ikon="notifications-outline" baslik="Bildirimler" rozet={okunmamis} onPress={() => router.push("/bildirimler")} />
             <Satir ikon="location-outline" baslik="Adreslerim" alt="Ödemede hazır gelir" onPress={() => router.push("/adresler")} />
             <Satir ikon="settings-outline" baslik="Ayarlar" alt="Hesap bilgileri, e-posta doğrulama, parola, iki adımlı doğrulama" onPress={() => router.push("/ayarlar")} />
             <Satir ikon="shield-checkmark-outline" baslik="Güvenlik" alt="Oturumlar, güvenlik puanı" onPress={() => router.push("/guvenlik")} />
             <Satir ikon="qr-code-outline" baslik="QR ile giriş onayla" alt="Bilgisayardaki girişi bu telefondan onayla" onPress={() => router.push("/qr-onay")} />
-            <Satir ikon="chatbubbles-outline" baslik="Destek taleplerim" onPress={() => router.push("/talepler")} />
             <Satir
               ikon="storefront-outline"
               baslik={kullanici.stores?.length ? "Mağazam" : "Mağaza aç"}
@@ -120,8 +139,23 @@ export default function Hesap() {
 }
 
 const st = StyleSheet.create({
-  profil: { flexDirection: "row", alignItems: "center", gap: bosluk.m },
-  avatar: { width: 52, height: 52, borderRadius: 26, backgroundColor: renk.marka600, alignItems: "center", justifyContent: "center" },
+  profil: { flexDirection: "row", alignItems: "center", gap: bosluk.m, backgroundColor: renk.gece, borderRadius: kose.xl, padding: 20 },
+  profilAd: { fontSize: 19, fontWeight: "800", color: renk.beyaz },
+  profilEposta: { fontSize: 13, color: renk.murekkep300 },
+  kisayollar: { flexDirection: "row", gap: bosluk.m },
+  kisayol: {
+    flex: 1,
+    alignItems: "center",
+    gap: 6,
+    paddingVertical: bosluk.l,
+    backgroundColor: renk.beyaz,
+    borderRadius: kose.l,
+    borderWidth: 1,
+    borderColor: renk.murekkep100
+  },
+  kisayolYazi: { fontSize: 12, fontWeight: "700", color: renk.murekkep800 },
+  kisayolRozet: { position: "absolute", top: 8, right: 8 },
+  avatar: { width: 52, height: 52, borderRadius: kose.m, backgroundColor: renk.marka600, alignItems: "center", justifyContent: "center" },
   avatarYazi: { color: renk.beyaz, fontSize: 22, fontWeight: "800" },
   ad: { fontSize: 18, fontWeight: "800", color: renk.murekkep900 },
   eposta: { fontSize: 14, color: renk.murekkep500, lineHeight: 20 },

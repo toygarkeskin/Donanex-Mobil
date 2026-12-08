@@ -175,26 +175,26 @@ export function AnaSlider({ kategoriler, urunSayisi, magazaSayisi, bannerlar }: 
 const st = StyleSheet.create({
   slayt: {
     backgroundColor: renk.gece,
-    borderRadius: kose.l,
-    padding: bosluk.l,
-    minHeight: 190,
+    borderRadius: kose.xl,
+    padding: 20,
+    minHeight: 200,
     flexDirection: "row",
     alignItems: "center",
     gap: bosluk.m,
     overflow: "hidden"
   },
   ust: { color: renk.marka200, fontSize: 11, fontWeight: "700", letterSpacing: 1 },
-  baslik: { color: renk.beyaz, fontSize: 20, fontWeight: "800", lineHeight: 25 },
+  baslik: { color: renk.beyaz, fontSize: 23, fontWeight: "900", letterSpacing: -0.6, lineHeight: 27 },
   alt: { color: renk.murekkep300, fontSize: 13, lineHeight: 18 },
   dugme: {
     alignSelf: "flex-start",
-    marginTop: 6,
-    backgroundColor: renk.beyaz,
-    borderRadius: kose.tam,
+    marginTop: 8,
+    backgroundColor: renk.marka600,
+    borderRadius: kose.s,
     paddingHorizontal: 14,
-    paddingVertical: 8
+    paddingVertical: 10
   },
-  dugmeYazi: { color: renk.marka700, fontWeight: "700", fontSize: 13 },
+  dugmeYazi: { color: renk.beyaz, fontWeight: "700", fontSize: 13 },
   gorselKap: { width: 108, height: 108, backgroundColor: renk.beyaz, borderRadius: kose.m, padding: 8 },
   noktalar: { flexDirection: "row", justifyContent: "center", gap: 6, marginTop: 10 },
   nokta: { width: 6, height: 6, borderRadius: 3, backgroundColor: renk.murekkep300 },

@@ -19,7 +19,9 @@ export default function SekmeDuzeni() {
       screenOptions={{
         tabBarActiveTintColor: renk.marka600,
         tabBarInactiveTintColor: renk.murekkep400,
-        headerTitleStyle: { color: renk.murekkep900, fontWeight: "800" },
+        headerTitleStyle: { color: renk.murekkep900, fontWeight: "800", fontSize: 20 },
+        headerShadowVisible: false,
+        tabBarStyle: { backgroundColor: renk.beyaz, borderTopColor: renk.murekkep100 },
         sceneStyle: { backgroundColor: renk.murekkep50 }
       }}
     >

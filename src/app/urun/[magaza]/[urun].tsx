@@ -430,7 +430,8 @@ const st = StyleSheet.create({
   fiyat: {
     fontSize: 26,
     fontWeight: "900",
-    color: renk.marka700,
+    letterSpacing: -0.8,
+    color: renk.murekkep900,
     marginTop: 4,
   },
   stok: { fontSize: 13, color: renk.yesil, fontWeight: "600" },

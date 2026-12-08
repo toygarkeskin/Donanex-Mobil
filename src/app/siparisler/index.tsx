@@ -82,5 +82,5 @@ const st = StyleSheet.create({
   },
   numara: { fontSize: 15, fontWeight: "800", color: renk.murekkep900 },
   kucuk: { fontSize: 12, color: renk.murekkep500 },
-  tutar: { fontSize: 16, fontWeight: "800", color: renk.marka700 }
+  tutar: { fontSize: 16, fontWeight: "800", color: renk.murekkep900 }
 });
