@@ -1,3 +1,4 @@
+import { Platform } from "react-native";
 import { Tabs } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSepet } from "@/state/Sepet";
@@ -21,7 +22,9 @@ export default function SekmeDuzeni() {
         tabBarInactiveTintColor: renk.murekkep400,
         headerTitleStyle: { color: renk.murekkep900, fontWeight: "800", fontSize: 20 },
         headerShadowVisible: false,
-        tabBarStyle: { backgroundColor: renk.beyaz, borderTopColor: renk.murekkep100 },
+        // Web önizlemesinde varsayılan yükseklik sekme yazısını kırpıyordu; telefonda kütüphane güvenli alanla kendi hesaplar.
+        tabBarStyle: { backgroundColor: renk.beyaz, borderTopColor: renk.murekkep100, ...(Platform.OS === "web" ? { height: 60 } : null) },
+        tabBarLabelStyle: { fontWeight: "700", lineHeight: 14 },
         sceneStyle: { backgroundColor: renk.murekkep50 }
       }}
     >
