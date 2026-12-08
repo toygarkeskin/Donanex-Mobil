@@ -93,7 +93,7 @@ export function AnaSlider({ kategoriler, urunSayisi, magazaSayisi, bannerlar }: 
       {
         anahtar: "genel",
         ust: "Donanex",
-        baslik: "Onlarca mağaza, tek sepet, tek ödeme.",
+        baslik: "Birden çok mağaza, tek sepet, tek ödeme.",
         alt:
           urunSayisi && magazaSayisi
             ? `${magazaSayisi} mağazadan ${urunSayisi} ürün. Üye olmadan da sipariş verebilirsiniz.`
