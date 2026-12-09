@@ -6,6 +6,7 @@ import { sunucuYukle } from "@/lib/sunucu";
 import { sepetKimligiYukle } from "@/lib/api";
 import { OturumSaglayici } from "@/state/Oturum";
 import { SepetSaglayici } from "@/state/Sepet";
+import { FavoriSaglayici } from "@/state/Favori";
 import { MesajSaglayici } from "@/components/Mesaj";
 import { Yukleniyor } from "@/components/Ui";
 import { renk } from "@/tema";
@@ -29,6 +30,7 @@ export default function KokDuzen() {
         <MesajSaglayici>
           <OturumSaglayici>
             <SepetSaglayici>
+              <FavoriSaglayici>
               <Stack
                 screenOptions={{
                   headerTransparent: false,
@@ -46,6 +48,8 @@ export default function KokDuzen() {
                 <Stack.Screen name="odeme/index" options={{ title: "Siparişi tamamla" }} />
                 <Stack.Screen name="odeme/[siparis]" options={{ title: "Ödeme", headerBackVisible: false }} />
                 <Stack.Screen name="siparisler/index" options={{ title: "Siparişlerim" }} />
+                <Stack.Screen name="favoriler" options={{ title: "Favorilerim" }} />
+                <Stack.Screen name="puanlar" options={{ title: "Puanlarım" }} />
                 <Stack.Screen name="siparisler/[no]" options={{ title: "Sipariş" }} />
                 <Stack.Screen name="iade-talebi" options={{ title: "İade talebi" }} />
                 <Stack.Screen name="garanti-talebi" options={{ title: "Arıza bildir" }} />
@@ -66,6 +70,7 @@ export default function KokDuzen() {
                 <Stack.Screen name="bilgi/index" options={{ title: "Yardım ve bilgiler" }} />
                 <Stack.Screen name="bilgi/[anahtar]" options={{ title: "Bilgi" }} />
               </Stack>
+              </FavoriSaglayici>
             </SepetSaglayici>
           </OturumSaglayici>
         </MesajSaglayici>

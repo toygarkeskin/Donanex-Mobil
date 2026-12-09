@@ -112,6 +112,8 @@ export default function Hesap() {
       <View style={st.grup}>
         {kullanici ? (
           <>
+            <Satir ikon="heart-outline" baslik="Favorilerim" alt="Beğendiğiniz ürünler" onPress={() => router.push("/favoriler")} />
+            <Satir ikon="ribbon-outline" baslik="Puanlarım" alt="Bakiye ve puan hareketleri" onPress={() => router.push("/puanlar")} />
             <Satir ikon="location-outline" baslik="Adreslerim" alt="Ödemede hazır gelir" onPress={() => router.push("/adresler")} />
             <Satir ikon="settings-outline" baslik="Ayarlar" alt="Hesap bilgileri, e-posta doğrulama, parola, iki adımlı doğrulama" onPress={() => router.push("/ayarlar")} />
             <Satir ikon="shield-checkmark-outline" baslik="Güvenlik" alt="Oturumlar, güvenlik puanı" onPress={() => router.push("/guvenlik")} />

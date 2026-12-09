@@ -7,6 +7,7 @@ import { para, type Para } from "@/lib/bicim";
 import { resim } from "@/lib/sunucu";
 import { useSepet } from "@/state/Sepet";
 import { useMesaj } from "./Mesaj";
+import { useFavori } from "@/state/Favori";
 import { kose, renk } from "@/tema";
 
 export interface Urun {
@@ -36,6 +37,8 @@ export function UrunKart({ urun, genislik }: { urun: Urun; genislik?: number }) 
   const router = useRouter();
   const sepet = useSepet();
   const mesaj = useMesaj();
+  const favori = useFavori();
+  const favoride = favori.var(urun.id);
   const [ekleniyor, setEkleniyor] = useState(false);
   const [sira, setSira] = useState(0);
 
@@ -72,6 +75,16 @@ export function UrunKart({ urun, genislik }: { urun: Urun; genislik?: number }) 
             ))}
           </View>
         ) : null}
+        <Pressable
+          onPress={() => void favori.degistir(urun.id)}
+          style={st.kalp}
+          accessibilityRole="button"
+          accessibilityLabel={favoride ? `${urun.name} favorilerden çıkar` : `${urun.name} favorilere ekle`}
+          accessibilityState={{ selected: favoride }}
+          hitSlop={8}
+        >
+          <Ionicons name={favoride ? "heart" : "heart-outline"} size={18} color={favoride ? renk.kirmizi : renk.murekkep600} />
+        </Pressable>
         {tukendi ? (
           <View style={st.tukendi}>
             <Text style={st.tukendiYazi}>Tükendi</Text>
@@ -117,6 +130,17 @@ const st = StyleSheet.create({
   gorsel: { flex: 1 },
   cizgiler: { position: "absolute", bottom: 6, left: 12, right: 12, flexDirection: "row", gap: 3 },
   cizgi: { flex: 1, height: 3, borderRadius: 2 },
+  kalp: {
+    position: "absolute",
+    top: 6,
+    right: 6,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: renk.beyaz + "E6",
+    alignItems: "center",
+    justifyContent: "center"
+  },
   tukendi: {
     position: "absolute",
     top: 8,
