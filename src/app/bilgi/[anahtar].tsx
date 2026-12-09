@@ -64,7 +64,7 @@ export default function BilgiSayfasi() {
 }
 
 const st = StyleSheet.create({
-  baslik: { fontSize: 22, fontWeight: "800", color: renk.murekkep900 },
-  bolum: { fontSize: 16, fontWeight: "800", color: renk.murekkep900 },
+  baslik: { fontSize: 22, fontWeight: "600", color: renk.murekkep900 },
+  bolum: { fontSize: 16, fontWeight: "600", color: renk.murekkep900 },
   paragraf: { fontSize: 14, color: renk.murekkep700, lineHeight: 21 }
 });

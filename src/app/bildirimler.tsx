@@ -103,7 +103,7 @@ export default function Bildirimler() {
           >
             {!item.readAt ? <View style={st.nokta} /> : <View style={{ width: 8 }} />}
             <View style={{ flex: 1, gap: 2 }}>
-              <Text style={[st.baslik, !item.readAt && { fontWeight: "800" }]}>{item.title}</Text>
+              <Text style={[st.baslik, !item.readAt && { fontWeight: "600" }]}>{item.title}</Text>
               {item.body ? <Text style={st.govde}>{item.body}</Text> : null}
               <Text style={st.zaman}>{gecenSure(item.createdAt)}</Text>
             </View>

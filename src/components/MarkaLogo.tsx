@@ -22,5 +22,5 @@ export function MarkaLogo({ ad, logoUrl, boyut = 56 }: { ad: string; logoUrl?: s
 const st = StyleSheet.create({
   kutu: { borderRadius: kose.m, backgroundColor: renk.marka50, alignItems: "center", justifyContent: "center", overflow: "hidden" },
   logolu: { backgroundColor: renk.beyaz, borderWidth: 1, borderColor: renk.murekkep100, padding: 8 },
-  harf: { fontSize: 18, fontWeight: "800", color: renk.marka700 }
+  harf: { fontSize: 18, fontWeight: "600", color: renk.marka700 }
 });

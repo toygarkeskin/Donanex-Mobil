@@ -71,7 +71,7 @@ export default function Kayit() {
 
 const st = StyleSheet.create({
   kap: { padding: bosluk.xl, gap: bosluk.l },
-  baslik: { fontSize: 24, fontWeight: "800", color: renk.murekkep900 },
+  baslik: { fontSize: 24, fontWeight: "600", color: renk.murekkep900 },
   alt: { fontSize: 15, color: renk.murekkep500, lineHeight: 22 },
   link: { color: renk.marka600, fontWeight: "700", fontSize: 14 }
 });

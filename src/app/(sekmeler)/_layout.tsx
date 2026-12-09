@@ -20,7 +20,7 @@ export default function SekmeDuzeni() {
       screenOptions={{
         tabBarActiveTintColor: renk.marka600,
         tabBarInactiveTintColor: renk.murekkep400,
-        headerTitleStyle: { color: renk.murekkep900, fontWeight: "800", fontSize: 20 },
+        headerTitleStyle: { color: renk.murekkep900, fontWeight: "600", fontSize: 20 },
         headerShadowVisible: false,
         // Web önizlemesinde varsayılan yükseklik sekme yazısını kırpıyordu; telefonda kütüphane güvenli alanla kendi hesaplar.
         tabBarStyle: { backgroundColor: renk.beyaz, borderTopColor: renk.murekkep100, ...(Platform.OS === "web" ? { height: 60 } : null) },

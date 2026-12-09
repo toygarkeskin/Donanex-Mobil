@@ -161,7 +161,7 @@ export default function TalepSayfasi() {
 
 const st = StyleSheet.create({
   no: { fontSize: 12, fontWeight: "700", color: renk.murekkep500 },
-  konu: { fontSize: 17, fontWeight: "800", color: renk.murekkep900 },
+  konu: { fontSize: 17, fontWeight: "600", color: renk.murekkep900 },
   kucuk: { fontSize: 12, color: renk.murekkep500, lineHeight: 17 },
   metin: { fontSize: 14, color: renk.murekkep800, lineHeight: 21, marginTop: 4 },
   yanit: { backgroundColor: renk.beyaz, borderWidth: 1, borderColor: renk.murekkep100, borderRadius: kose.m, padding: bosluk.m },

@@ -91,7 +91,7 @@ const st = StyleSheet.create({
     marginBottom: bosluk.s
   },
   logo: { width: 64, height: 64, borderRadius: kose.m, backgroundColor: renk.murekkep50, padding: 8 },
-  ad: { fontSize: 19, fontWeight: "800", color: renk.murekkep900 },
+  ad: { fontSize: 19, fontWeight: "600", color: renk.murekkep900 },
   aciklama: { fontSize: 13, color: renk.murekkep600, lineHeight: 19 },
   sayi: { fontSize: 12, color: renk.marka600, fontWeight: "700" }
 });

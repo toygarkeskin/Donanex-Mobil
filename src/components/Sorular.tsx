@@ -97,7 +97,7 @@ export function Sorular({ urunId }: { urunId: string }) {
         <Kart key={soru.id} style={{ gap: 10 }}>
           <View style={st.satir}>
             <View style={[st.ikon, { backgroundColor: renk.murekkep100 }]}>
-              <Text style={{ fontWeight: "800", color: renk.murekkep600, fontSize: 12 }}>S</Text>
+              <Text style={{ fontWeight: "600", color: renk.murekkep600, fontSize: 12 }}>S</Text>
             </View>
             <View style={{ flex: 1 }}>
               <Text style={st.soru}>{soru.body}</Text>
@@ -134,7 +134,7 @@ export function Sorular({ urunId }: { urunId: string }) {
 }
 
 const st = StyleSheet.create({
-  baslik: { fontSize: 18, fontWeight: "800", color: renk.murekkep900 },
+  baslik: { fontSize: 18, fontWeight: "600", color: renk.murekkep900 },
   giris: { flexDirection: "row", alignItems: "center", gap: bosluk.s },
   bos: { color: renk.murekkep500, fontSize: 14 },
   satir: { flexDirection: "row", gap: 10 },

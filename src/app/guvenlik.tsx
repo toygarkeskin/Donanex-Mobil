@@ -201,8 +201,8 @@ export default function Guvenlik() {
 
 const st = StyleSheet.create({
   puan: { width: 64, height: 64, borderRadius: 32, borderWidth: 5, alignItems: "center", justifyContent: "center" },
-  puanYazi: { fontSize: 20, fontWeight: "800", color: renk.murekkep900 },
-  baslik: { fontSize: 16, fontWeight: "800", color: renk.murekkep900 },
+  puanYazi: { fontSize: 20, fontWeight: "600", color: renk.murekkep900 },
+  baslik: { fontSize: 16, fontWeight: "600", color: renk.murekkep900 },
   metin: { fontSize: 14, color: renk.murekkep700, lineHeight: 20 },
   kucuk: { fontSize: 12, color: renk.murekkep500 },
   oturum: {

@@ -421,7 +421,7 @@ const st = StyleSheet.create({
   },
   ad: {
     fontSize: 21,
-    fontWeight: "800",
+    fontWeight: "600",
     color: renk.murekkep900,
     lineHeight: 27,
   },
@@ -429,7 +429,7 @@ const st = StyleSheet.create({
   puanYazi: { fontSize: 13, color: renk.murekkep500 },
   fiyat: {
     fontSize: 26,
-    fontWeight: "900",
+    fontWeight: "700",
     letterSpacing: -0.8,
     color: renk.murekkep900,
     marginTop: 4,
@@ -440,7 +440,7 @@ const st = StyleSheet.create({
     alignItems: "center",
     gap: bosluk.m,
     backgroundColor: renk.beyaz,
-    borderRadius: kose.m,
+    borderRadius: kose.l,
     borderWidth: 1,
     borderColor: renk.murekkep100,
     padding: bosluk.m,
@@ -448,7 +448,7 @@ const st = StyleSheet.create({
   },
   magazaAd: { fontSize: 14, fontWeight: "700", color: renk.murekkep900 },
   magazaAciklama: { fontSize: 12, color: renk.murekkep500 },
-  bolum: { fontSize: 15, fontWeight: "800", color: renk.murekkep900 },
+  bolum: { fontSize: 15, fontWeight: "600", color: renk.murekkep900 },
   aciklama: { fontSize: 14, color: renk.murekkep700, lineHeight: 21 },
   altBar: {
     position: "absolute",
@@ -469,7 +469,7 @@ const st = StyleSheet.create({
     alignItems: "center",
     borderWidth: 1,
     borderColor: renk.murekkep200,
-    borderRadius: kose.m,
+    borderRadius: kose.tam,
     height: 48,
   },
   adetDugme: {
@@ -481,7 +481,7 @@ const st = StyleSheet.create({
   adetYazi: {
     minWidth: 24,
     textAlign: "center",
-    fontWeight: "800",
+    fontWeight: "600",
     fontSize: 16,
     color: renk.murekkep900,
   },

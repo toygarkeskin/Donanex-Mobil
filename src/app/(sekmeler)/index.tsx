@@ -278,8 +278,8 @@ const st = StyleSheet.create({
   ustBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: bosluk.l },
   logo: { flexDirection: "row", alignItems: "center", gap: 8 },
   logoKutu: { width: 24, height: 24, borderRadius: 6, backgroundColor: renk.marka600, alignItems: "center", justifyContent: "center" },
-  logoHarf: { color: renk.beyaz, fontWeight: "900", fontSize: 14 },
-  logoYazi: { fontSize: 20, fontWeight: "800", color: renk.murekkep900 },
+  logoHarf: { color: renk.beyaz, fontWeight: "700", fontSize: 14 },
+  logoYazi: { fontSize: 20, fontWeight: "600", color: renk.murekkep900 },
   zil: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   zilRozet: {
     position: "absolute",
@@ -293,7 +293,7 @@ const st = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center"
   },
-  zilRozetYazi: { color: renk.beyaz, fontSize: 10, fontWeight: "800" },
+  zilRozetYazi: { color: renk.beyaz, fontSize: 10, fontWeight: "600" },
   arama: {
     marginHorizontal: bosluk.l,
     marginTop: bosluk.s,

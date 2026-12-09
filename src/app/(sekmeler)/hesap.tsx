@@ -140,7 +140,7 @@ export default function Hesap() {
 
 const st = StyleSheet.create({
   profil: { flexDirection: "row", alignItems: "center", gap: bosluk.m, backgroundColor: renk.gece, borderRadius: kose.xl, padding: 20 },
-  profilAd: { fontSize: 19, fontWeight: "800", color: renk.beyaz },
+  profilAd: { fontSize: 19, fontWeight: "600", color: renk.beyaz },
   profilEposta: { fontSize: 13, color: renk.murekkep300 },
   kisayollar: { flexDirection: "row", gap: bosluk.m },
   kisayol: {
@@ -156,8 +156,8 @@ const st = StyleSheet.create({
   kisayolYazi: { fontSize: 12, fontWeight: "700", color: renk.murekkep800 },
   kisayolRozet: { position: "absolute", top: 8, right: 8 },
   avatar: { width: 52, height: 52, borderRadius: kose.m, backgroundColor: renk.marka600, alignItems: "center", justifyContent: "center" },
-  avatarYazi: { color: renk.beyaz, fontSize: 22, fontWeight: "800" },
-  ad: { fontSize: 18, fontWeight: "800", color: renk.murekkep900 },
+  avatarYazi: { color: renk.beyaz, fontSize: 22, fontWeight: "600" },
+  ad: { fontSize: 18, fontWeight: "600", color: renk.murekkep900 },
   eposta: { fontSize: 14, color: renk.murekkep500, lineHeight: 20 },
   grup: { backgroundColor: renk.beyaz, borderRadius: kose.l, borderWidth: 1, borderColor: renk.murekkep100, overflow: "hidden" },
   satir: {
@@ -173,6 +173,6 @@ const st = StyleSheet.create({
   satirBaslik: { fontSize: 15, fontWeight: "600", color: renk.murekkep900 },
   satirAlt: { fontSize: 12, color: renk.murekkep500 },
   rozet: { backgroundColor: renk.kirmizi, borderRadius: 10, minWidth: 20, height: 20, paddingHorizontal: 5, alignItems: "center", justifyContent: "center" },
-  rozetYazi: { color: renk.beyaz, fontSize: 11, fontWeight: "800" },
+  rozetYazi: { color: renk.beyaz, fontSize: 11, fontWeight: "600" },
   surum: { textAlign: "center", fontSize: 12, color: renk.murekkep400 }
 });

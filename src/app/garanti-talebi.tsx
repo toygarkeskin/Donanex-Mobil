@@ -150,7 +150,7 @@ export default function GarantiTalebiEkrani() {
 }
 
 const st = StyleSheet.create({
-  baslik: { fontSize: 16, fontWeight: "800", color: renk.murekkep900 },
+  baslik: { fontSize: 16, fontWeight: "600", color: renk.murekkep900 },
   kucuk: { fontSize: 12, color: renk.murekkep500 },
   ad: { fontSize: 13, fontWeight: "600", color: renk.murekkep800, flexShrink: 1 },
   gorsel: { width: 40, height: 40, borderRadius: kose.s, backgroundColor: renk.beyaz, borderWidth: 1, borderColor: renk.murekkep100, padding: 3 },
