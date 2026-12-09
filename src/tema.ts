@@ -3,24 +3,24 @@
  * marka mavisi, aynı mürekkep grisi. Uygulama sitenin "kardeşi" görünsün.
  */
 export const renk = {
-  marka50: "#eef4ff",
-  marka100: "#dbe6fe",
-  marka200: "#bfd3fe",
-  marka500: "#3b6ef0",
-  marka600: "#2456d8",
-  marka700: "#1d44ae",
-  gece: "#1a1e25",
-  urun: "#f3f4f6",
-  murekkep50: "#f6f7f9",
-  murekkep100: "#eceef2",
-  murekkep200: "#d6dae2",
-  murekkep300: "#b1b8c6",
-  murekkep400: "#7d8798",
-  murekkep500: "#5b6475",
-  murekkep600: "#434b59",
-  murekkep700: "#343a45",
-  murekkep800: "#252a33",
-  murekkep900: "#12151b",
+  marka50: "#eef6ff",
+  marka100: "#d9eafd",
+  marka200: "#b3d6fa",
+  marka500: "#2997ff",
+  marka600: "#0071e3",
+  marka700: "#0066cc",
+  gece: "#111113",
+  urun: "#fbfbfd",
+  murekkep50: "#f5f5f7",
+  murekkep100: "#ececef",
+  murekkep200: "#d2d2d7",
+  murekkep300: "#b4b4b9",
+  murekkep400: "#86868b",
+  murekkep500: "#6e6e73",
+  murekkep600: "#515154",
+  murekkep700: "#424245",
+  murekkep800: "#1d1d1f",
+  murekkep900: "#1d1d1f",
   beyaz: "#ffffff",
   yesil: "#047857",
   yesilAcik: "#ecfdf5",
@@ -31,11 +31,11 @@ export const renk = {
 } as const;
 
 export const bosluk = { xs: 4, s: 8, m: 12, l: 16, xl: 24, xxl: 32 } as const;
-export const kose = { s: 10, m: 14, l: 18, xl: 24, tam: 999 } as const;
+export const kose = { s: 10, m: 14, l: 20, xl: 28, tam: 999 } as const;
 
 export const golge = {
-  shadowColor: "#1a1e25",
-  shadowOpacity: 0.06,
+  shadowColor: "#000000",
+  shadowOpacity: 0.05,
   shadowRadius: 8,
   shadowOffset: { width: 0, height: 2 },
   elevation: 2

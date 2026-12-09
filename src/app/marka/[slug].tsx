@@ -122,10 +122,10 @@ const st = StyleSheet.create({
     borderColor: renk.murekkep100,
     padding: bosluk.l
   },
-  ad: { fontSize: 20, fontWeight: "800", color: renk.murekkep900 },
+  ad: { fontSize: 20, fontWeight: "600", color: renk.murekkep900 },
   sayi: { fontSize: 12, color: renk.marka600, fontWeight: "700" },
   aciklama: { fontSize: 13, color: renk.murekkep600, lineHeight: 19 },
-  bolum: { fontSize: 16, fontWeight: "800", color: renk.murekkep900 },
+  bolum: { fontSize: 16, fontWeight: "600", color: renk.murekkep900 },
   magaza: {
     flexDirection: "row",
     alignItems: "center",

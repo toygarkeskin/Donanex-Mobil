@@ -363,7 +363,7 @@ export default function Odeme() {
             <Text
               style={[
                 st.etiket,
-                { fontWeight: "800", color: renk.murekkep900 },
+                { fontWeight: "600", color: renk.murekkep900 },
               ]}
             >
               Toplam
@@ -393,7 +393,7 @@ export default function Odeme() {
 }
 
 const st = StyleSheet.create({
-  baslik: { fontSize: 16, fontWeight: "800", color: renk.murekkep900 },
+  baslik: { fontSize: 16, fontWeight: "600", color: renk.murekkep900 },
   adresCip: {
     borderWidth: 1,
     borderColor: renk.marka200,
@@ -406,7 +406,7 @@ const st = StyleSheet.create({
   satir: { flexDirection: "row", justifyContent: "space-between" },
   etiket: { color: renk.murekkep600, fontSize: 14 },
   deger: { color: renk.murekkep900, fontSize: 14, fontWeight: "600" },
-  toplam: { fontSize: 18, fontWeight: "800", color: renk.murekkep900 },
+  toplam: { fontSize: 18, fontWeight: "600", color: renk.murekkep900 },
   not: { fontSize: 12, color: renk.murekkep500, textAlign: "center" },
   kupon: {
     flexDirection: "row",
@@ -416,7 +416,7 @@ const st = StyleSheet.create({
     borderRadius: kose.m,
     padding: bosluk.m,
   },
-  kuponKod: { fontWeight: "800", color: renk.yesil, fontSize: 14 },
+  kuponKod: { fontWeight: "600", color: renk.yesil, fontSize: 14 },
   kuponAlt: { color: renk.murekkep600, fontSize: 12, marginTop: 2 },
   kuponHata: { color: renk.kirmizi, fontSize: 13 },
 });

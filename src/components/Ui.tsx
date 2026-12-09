@@ -35,7 +35,7 @@ export function Buton({
   style?: StyleProp<ViewStyle>;
 }) {
   const kapali = disabled || yukleniyor;
-  const yaziRengi = tur === "birincil" || tur === "tehlike" ? renk.beyaz : tur === "ikincil" ? renk.murekkep800 : renk.marka600;
+  const yaziRengi = tur === "birincil" || tur === "tehlike" ? renk.beyaz : tur === "ikincil" ? renk.marka600 : renk.marka600;
   return (
     <Pressable
       accessibilityRole="button"
@@ -46,7 +46,7 @@ export function Buton({
         kucuk && s.butonKucuk,
         tur === "birincil" && { backgroundColor: renk.marka600 },
         tur === "tehlike" && { backgroundColor: renk.kirmizi },
-        tur === "ikincil" && { backgroundColor: renk.beyaz, borderWidth: 1, borderColor: renk.murekkep200 },
+        tur === "ikincil" && { backgroundColor: "transparent", borderWidth: 1, borderColor: renk.marka600 + "80" },
         tur === "hayalet" && { backgroundColor: "transparent" },
         pressed && { opacity: 0.85 },
         kapali && { opacity: 0.5 },
@@ -107,12 +107,9 @@ export function Pinler() {
 export function BolumBasligi({ baslik, sag }: { baslik: string; sag?: ReactNode }) {
   return (
     <View style={s.bolumBaslik}>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 10, flexShrink: 1 }}>
-        <Pinler />
-        <Text style={s.bolumBaslikYazi} accessibilityRole="header">
-          {baslik}
-        </Text>
-      </View>
+      <Text style={s.bolumBaslikYazi} accessibilityRole="header">
+        {baslik}
+      </Text>
       {sag}
     </View>
   );
@@ -172,15 +169,15 @@ export const Alan = forwardRef<ComponentRef<typeof TextInput>, TextInputProps & 
 export const s = StyleSheet.create({
   buton: {
     minHeight: 48,
-    paddingHorizontal: bosluk.l,
-    borderRadius: kose.m,
+    paddingHorizontal: bosluk.xl,
+    borderRadius: kose.tam,
     alignItems: "center",
     justifyContent: "center",
     flexDirection: "row",
     gap: 8
   },
-  butonKucuk: { minHeight: 36, paddingHorizontal: bosluk.m, borderRadius: kose.s },
-  butonYazi: { fontSize: 15, fontWeight: "700" },
+  butonKucuk: { minHeight: 36, paddingHorizontal: bosluk.l, borderRadius: kose.tam },
+  butonYazi: { fontSize: 15, fontWeight: "600" },
   pin: { width: 6, height: 4, borderRadius: 1, backgroundColor: renk.marka600 },
   kart: {
     backgroundColor: renk.beyaz,
@@ -200,7 +197,7 @@ export const s = StyleSheet.create({
     marginBottom: bosluk.m,
     paddingHorizontal: bosluk.l
   },
-  bolumBaslikYazi: { fontSize: 19, fontWeight: "800", letterSpacing: -0.4, color: renk.murekkep900 },
+  bolumBaslikYazi: { fontSize: 22, fontWeight: "600", letterSpacing: -0.5, color: renk.murekkep900, flexShrink: 1 },
   bos: { alignItems: "center", padding: bosluk.xl, gap: 6 },
   bosIkon: {
     width: 56,

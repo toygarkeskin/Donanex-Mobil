@@ -269,10 +269,10 @@ const st = StyleSheet.create({
     alignItems: "center",
     gap: 8,
   },
-  numara: { fontSize: 17, fontWeight: "800", color: renk.murekkep900 },
+  numara: { fontSize: 17, fontWeight: "600", color: renk.murekkep900 },
   toplam: {
     fontSize: 20,
-    fontWeight: "800",
+    fontWeight: "600",
     color: renk.marka700,
     marginTop: 4,
   },
@@ -309,6 +309,6 @@ const st = StyleSheet.create({
     padding: bosluk.s,
     gap: 4,
   },
-  iadeNo: { fontSize: 13, fontWeight: "800", color: renk.murekkep900 },
+  iadeNo: { fontSize: 13, fontWeight: "600", color: renk.murekkep900 },
   iadeTutar: { fontSize: 13, fontWeight: "700", color: renk.yesil },
 });

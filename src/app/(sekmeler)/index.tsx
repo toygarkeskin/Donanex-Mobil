@@ -10,6 +10,7 @@ import { useOturum } from "@/state/Oturum";
 import { AnaSlider, type Banner, type Kategori } from "@/components/AnaSlider";
 import { BolumBasligi, Bos, Buton, Yukleniyor } from "@/components/Ui";
 import { UrunKart, type Urun } from "@/components/UrunKart";
+import { Belir } from "@/components/Belir";
 import { MarkaLogo } from "@/components/MarkaLogo";
 import { bosluk, golge, kose, renk } from "@/tema";
 
@@ -152,31 +153,29 @@ export default function AnaSayfa() {
         <>
           <AnaSlider kategoriler={kategoriler} urunSayisi={urunSayisi} magazaSayisi={magazalar.length} bannerlar={bannerlar} />
 
-          <View style={{ marginTop: bosluk.xl }}>
-            <BolumBasligi baslik="Ne arıyorsunuz?" />
-            <FlatList
-              horizontal
-              data={kategoriler}
-              keyExtractor={(k) => k.id}
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ paddingHorizontal: bosluk.l, gap: bosluk.s }}
-              renderItem={({ item }) => (
-                <Pressable
-                  style={st.kategori}
-                  onPress={() => router.push(`/urunler?kategori=${item.slug}`)}
-                  accessibilityRole="link"
-                  accessibilityLabel={`${item.name}, ${item.productCount} ürün`}
-                >
-                  <View style={st.kategoriGorsel}>
-                    {item.imageUrl ? <Image source={resim(item.imageUrl)} style={{ flex: 1 }} contentFit="contain" /> : null}
-                  </View>
-                  <Text style={st.kategoriAd} numberOfLines={1}>
-                    {item.name}
-                  </Text>
-                </Pressable>
-              )}
-            />
-          </View>
+          <Belir style={{ marginTop: bosluk.xl }}>
+            <BolumBasligi baslik="Kategorilere göz at" />
+            <View style={st.izgara}>
+              {kategoriler.map((k, i) => (
+                <Belir key={k.id} sira={i % 6}>
+                  <Pressable
+                    style={({ pressed }) => [st.kategoriKart, { width: kartGenisligi }, pressed && { transform: [{ scale: 0.98 }] }]}
+                    onPress={() => router.push(`/urunler?kategori=${k.slug}`)}
+                    accessibilityRole="link"
+                    accessibilityLabel={`${k.name}, ${k.productCount} ürün`}
+                  >
+                    <View style={st.kategoriResim}>
+                      {k.imageUrl ? <Image source={resim(k.imageUrl)} style={{ flex: 1 }} contentFit="contain" /> : null}
+                    </View>
+                    <Text style={st.kategoriBaslik} numberOfLines={1}>
+                      {k.name}
+                    </Text>
+                    <Text style={st.kategoriSayi}>{k.productCount} ürün</Text>
+                  </Pressable>
+                </Belir>
+              ))}
+            </View>
+          </Belir>
 
           <View style={{ marginTop: bosluk.xl }}>
             <BolumBasligi
@@ -188,8 +187,10 @@ export default function AnaSayfa() {
               }
             />
             <View style={st.izgara}>
-              {sonGelenler.map((u) => (
-                <UrunKart key={u.id} urun={u} genislik={kartGenisligi} zamanGoster />
+              {sonGelenler.map((u, i) => (
+                <Belir key={u.id} sira={i % 6}>
+                  <UrunKart urun={u} genislik={kartGenisligi} />
+                </Belir>
               ))}
             </View>
           </View>
@@ -277,8 +278,8 @@ const st = StyleSheet.create({
   ustBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: bosluk.l },
   logo: { flexDirection: "row", alignItems: "center", gap: 8 },
   logoKutu: { width: 24, height: 24, borderRadius: 6, backgroundColor: renk.marka600, alignItems: "center", justifyContent: "center" },
-  logoHarf: { color: renk.beyaz, fontWeight: "900", fontSize: 14 },
-  logoYazi: { fontSize: 20, fontWeight: "800", color: renk.murekkep900 },
+  logoHarf: { color: renk.beyaz, fontWeight: "700", fontSize: 14 },
+  logoYazi: { fontSize: 20, fontWeight: "600", color: renk.murekkep900 },
   zil: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   zilRozet: {
     position: "absolute",
@@ -292,7 +293,7 @@ const st = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center"
   },
-  zilRozetYazi: { color: renk.beyaz, fontSize: 10, fontWeight: "800" },
+  zilRozetYazi: { color: renk.beyaz, fontSize: 10, fontWeight: "600" },
   arama: {
     marginHorizontal: bosluk.l,
     marginTop: bosluk.s,
@@ -305,17 +306,17 @@ const st = StyleSheet.create({
     paddingHorizontal: bosluk.m
   },
   aramaYazi: { color: renk.murekkep400, fontSize: 15 },
-  kategori: { width: 84, alignItems: "center", gap: 6 },
-  marka: { width: 76, alignItems: "center", gap: 6 },
-  kategoriGorsel: {
-    width: 76,
-    height: 76,
-    borderRadius: kose.l,
-    backgroundColor: renk.beyaz,
+  kategoriKart: {
+    backgroundColor: renk.urun,
+    borderRadius: kose.xl,
     borderWidth: 1,
     borderColor: renk.murekkep100,
-    padding: 12
+    padding: bosluk.m
   },
+  kategoriResim: { height: 110, padding: bosluk.s },
+  kategoriBaslik: { fontSize: 16, fontWeight: "600", letterSpacing: -0.2, color: renk.murekkep900, marginTop: bosluk.s },
+  kategoriSayi: { fontSize: 12, color: renk.murekkep500, marginTop: 2 },
+  marka: { width: 76, alignItems: "center", gap: 6 },
   kategoriAd: { fontSize: 12, fontWeight: "600", color: renk.murekkep700 },
   tumu: { color: renk.marka600, fontWeight: "700", fontSize: 14 },
   magaza: {

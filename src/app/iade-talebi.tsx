@@ -173,7 +173,7 @@ export default function IadeTalebiEkrani() {
 }
 
 const st = StyleSheet.create({
-  baslik: { fontSize: 16, fontWeight: "800", color: renk.murekkep900 },
+  baslik: { fontSize: 16, fontWeight: "600", color: renk.murekkep900 },
   kucuk: { fontSize: 12, color: renk.murekkep500 },
   kalem: { flexDirection: "row", alignItems: "center", gap: bosluk.s },
   gorsel: { width: 48, height: 48, borderRadius: kose.s, backgroundColor: renk.beyaz, borderWidth: 1, borderColor: renk.murekkep100, padding: 3 },

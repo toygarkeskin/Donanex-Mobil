@@ -193,7 +193,7 @@ export default function QrOnay() {
 }
 
 const st = StyleSheet.create({
-  baslik: { fontSize: 16, fontWeight: "800", color: renk.murekkep900 },
+  baslik: { fontSize: 16, fontWeight: "600", color: renk.murekkep900 },
   metin: { fontSize: 14, color: renk.murekkep700, lineHeight: 20 },
   kucuk: { fontSize: 12, color: renk.murekkep500 },
   kameraCerceve: {
@@ -206,6 +206,6 @@ const st = StyleSheet.create({
     fontSize: 28,
     textAlign: "center",
     letterSpacing: 8,
-    fontWeight: "800",
+    fontWeight: "600",
   },
 });

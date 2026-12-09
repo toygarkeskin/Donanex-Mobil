@@ -145,7 +145,7 @@ export default function Adresler() {
 }
 
 const st = StyleSheet.create({
-  baslik: { fontSize: 20, fontWeight: "800", color: renk.murekkep900 },
-  adresBaslik: { fontSize: 15, fontWeight: "800", color: renk.murekkep900 },
+  baslik: { fontSize: 20, fontWeight: "600", color: renk.murekkep900 },
+  adresBaslik: { fontSize: 15, fontWeight: "600", color: renk.murekkep900 },
   satir: { fontSize: 14, color: renk.murekkep700, lineHeight: 20 }
 });

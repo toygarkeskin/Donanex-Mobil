@@ -163,8 +163,8 @@ const st = StyleSheet.create({
   arama: {
     marginHorizontal: bosluk.l,
     height: 44,
-    borderRadius: kose.m,
-    backgroundColor: renk.murekkep50,
+    borderRadius: kose.tam,
+    backgroundColor: renk.murekkep100,
     flexDirection: "row",
     alignItems: "center",
     gap: 8,

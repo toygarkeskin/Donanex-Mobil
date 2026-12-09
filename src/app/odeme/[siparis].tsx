@@ -236,7 +236,7 @@ const st = StyleSheet.create({
     padding: bosluk.m,
     color: renk.murekkep900,
   },
-  sonuc: { fontSize: 20, fontWeight: "800", color: renk.murekkep900 },
+  sonuc: { fontSize: 20, fontWeight: "600", color: renk.murekkep900 },
   aciklama: {
     fontSize: 14,
     color: renk.murekkep500,

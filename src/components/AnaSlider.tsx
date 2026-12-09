@@ -184,7 +184,7 @@ const st = StyleSheet.create({
     overflow: "hidden"
   },
   ust: { color: renk.marka200, fontSize: 11, fontWeight: "700", letterSpacing: 1 },
-  baslik: { color: renk.beyaz, fontSize: 23, fontWeight: "900", letterSpacing: -0.6, lineHeight: 27 },
+  baslik: { color: renk.beyaz, fontSize: 23, fontWeight: "700", letterSpacing: -0.6, lineHeight: 27 },
   alt: { color: renk.murekkep300, fontSize: 13, lineHeight: 18 },
   dugme: {
     alignSelf: "flex-start",

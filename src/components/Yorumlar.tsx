@@ -317,9 +317,9 @@ export function Yorumlar({ urunId, ozetGeldi }: { urunId: string; ozetGeldi?: (o
 
 const st = StyleSheet.create({
   baslikSatir: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
-  baslik: { fontSize: 18, fontWeight: "800", color: renk.murekkep900, flexShrink: 1 },
+  baslik: { fontSize: 18, fontWeight: "600", color: renk.murekkep900, flexShrink: 1 },
   ozet: { flexDirection: "row", alignItems: "center" },
-  ortalama: { fontSize: 34, fontWeight: "800", color: renk.murekkep900 },
+  ortalama: { fontSize: 34, fontWeight: "600", color: renk.murekkep900 },
   kucuk: { fontSize: 12, color: renk.murekkep500 },
   dagilim: { flexDirection: "row", alignItems: "center", gap: 6 },
   cubuk: { flex: 1, height: 6, borderRadius: 3, backgroundColor: renk.murekkep100, overflow: "hidden" },
