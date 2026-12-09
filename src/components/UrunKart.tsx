@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { gecenSure, para, type Para } from "@/lib/bicim";
+import { para, type Para } from "@/lib/bicim";
 import { resim } from "@/lib/sunucu";
 import { useSepet } from "@/state/Sepet";
 import { useMesaj } from "./Mesaj";
@@ -32,7 +32,7 @@ export interface Urun {
  * yarısına kısa dokunuş değil — uzun basış fotoğrafı değiştiriyor, kısa
  * dokunuş ürünü açıyor (kaydırmayla karışmasın diye).
  */
-export function UrunKart({ urun, zamanGoster, genislik }: { urun: Urun; zamanGoster?: boolean; genislik?: number }) {
+export function UrunKart({ urun, genislik }: { urun: Urun; genislik?: number }) {
   const router = useRouter();
   const sepet = useSepet();
   const mesaj = useMesaj();
@@ -80,7 +80,7 @@ export function UrunKart({ urun, zamanGoster, genislik }: { urun: Urun; zamanGos
       </View>
       <View style={st.govde}>
         <Text style={st.magaza} numberOfLines={1}>
-          {zamanGoster && urun.publishedAt ? gecenSure(urun.publishedAt) : urun.storeName}
+          {urun.storeName}
         </Text>
         <Text style={st.ad} numberOfLines={2}>
           {urun.name}
@@ -131,11 +131,11 @@ const st = StyleSheet.create({
   magaza: { fontSize: 11, color: renk.murekkep500 },
   ad: { fontSize: 14, fontWeight: "600", color: renk.murekkep900, minHeight: 36, lineHeight: 18 },
   alt: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 4 },
-  fiyat: { fontSize: 16, fontWeight: "800", letterSpacing: -0.3, color: renk.murekkep900, flexShrink: 1 },
+  fiyat: { fontSize: 16, fontWeight: "600", letterSpacing: -0.3, color: renk.murekkep900, flexShrink: 1 },
   ekle: {
     width: 36,
     height: 36,
-    borderRadius: kose.s,
+    borderRadius: kose.tam,
     backgroundColor: renk.marka600,
     alignItems: "center",
     justifyContent: "center"
