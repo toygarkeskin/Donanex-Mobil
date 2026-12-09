@@ -17,6 +17,7 @@ import { para, sayi, type Para } from "@/lib/bicim";
 import { resim } from "@/lib/sunucu";
 import { useSepet } from "@/state/Sepet";
 import { useMesaj } from "@/components/Mesaj";
+import { useFavori } from "@/state/Favori";
 import { Bos, Buton, Kart, Yukleniyor } from "@/components/Ui";
 import { YildizPuan } from "@/components/YildizPuan";
 import { OneriSeridi } from "@/components/OneriSeridi";
@@ -54,6 +55,7 @@ export default function UrunSayfasi() {
   const router = useRouter();
   const sepet = useSepet();
   const mesaj = useMesaj();
+  const favori = useFavori();
   const alt = useSafeAreaInsets().bottom;
   const { width } = useWindowDimensions();
   const [urun, setUrun] = useState<UrunDetay | null>(null);
@@ -152,6 +154,20 @@ export default function UrunSayfasi() {
       />
       <ScrollView contentContainerStyle={{ paddingBottom: 110 + alt }}>
         <View style={{ backgroundColor: renk.beyaz }}>
+          <Pressable
+            onPress={() => void favori.degistir(urun.id)}
+            style={st.kalp}
+            accessibilityRole="button"
+            accessibilityLabel={favori.var(urun.id) ? "Favorilerden çıkar" : "Favorilere ekle"}
+            accessibilityState={{ selected: favori.var(urun.id) }}
+            hitSlop={8}
+          >
+            <Ionicons
+              name={favori.var(urun.id) ? "heart" : "heart-outline"}
+              size={22}
+              color={favori.var(urun.id) ? renk.kirmizi : renk.murekkep600}
+            />
+          </Pressable>
           <FlatList
             horizontal
             pagingEnabled
@@ -400,6 +416,20 @@ const st = StyleSheet.create({
   secenekSecili: { borderColor: renk.marka600, backgroundColor: renk.marka50 },
   secenekYazi: { fontSize: 14, color: renk.murekkep800 },
   secenekYaziSecili: { color: renk.marka700, fontWeight: "700" },
+  kalp: {
+    position: "absolute",
+    top: bosluk.m,
+    right: bosluk.m,
+    zIndex: 1,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: renk.beyaz + "E6",
+    borderWidth: 1,
+    borderColor: renk.murekkep100,
+    alignItems: "center",
+    justifyContent: "center"
+  },
   noktalar: {
     flexDirection: "row",
     justifyContent: "center",
