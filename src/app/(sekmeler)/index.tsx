@@ -10,7 +10,7 @@ import { useOturum } from "@/state/Oturum";
 import { AnaSlider, type Banner, type Kategori } from "@/components/AnaSlider";
 import { BolumBasligi, Bos, Buton, Yukleniyor } from "@/components/Ui";
 import { UrunKart, type Urun } from "@/components/UrunKart";
-import { Belir } from "@/components/Belir";
+import { Belir, KaydirmaSaglayici, useKaydirma } from "@/components/Belir";
 import { MarkaLogo } from "@/components/MarkaLogo";
 import { bosluk, golge, kose, renk } from "@/tema";
 
@@ -37,6 +37,7 @@ export default function AnaSayfa() {
   // "Son gelenler" iki sütun; geniş ekranda (tablet) 720 piksellik sütuna sığar.
   const kartGenisligi = (Math.min(useWindowDimensions().width, 720) - bosluk.l * 2 - bosluk.m) / 2;
   const { kullanici } = useOturum();
+  const { durum: kaydirma, onScroll } = useKaydirma();
   const [kategoriler, setKategoriler] = useState<Kategori[]>([]);
   const [sonGelenler, setSonGelenler] = useState<Urun[]>([]);
   const [bannerlar, setBannerlar] = useState<Banner[]>([]);
@@ -92,7 +93,10 @@ export default function AnaSayfa() {
   }
 
   return (
+    <KaydirmaSaglayici value={kaydirma}>
     <ScrollView
+      onScroll={onScroll}
+      scrollEventThrottle={32}
       style={{ flex: 1, backgroundColor: renk.murekkep50 }}
       contentContainerStyle={{ paddingBottom: bosluk.xxl }}
       refreshControl={<RefreshControl refreshing={yenileniyor} onRefresh={yenile} tintColor={renk.marka600} />}
@@ -259,6 +263,7 @@ export default function AnaSayfa() {
         </>
       ) : null}
     </ScrollView>
+    </KaydirmaSaglayici>
   );
 }
 

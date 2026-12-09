@@ -1,21 +1,68 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { AccessibilityInfo, Animated, Easing, type StyleProp, type ViewStyle } from "react-native";
+import { createContext, type ComponentRef, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  AccessibilityInfo,
+  Animated,
+  Easing,
+  useWindowDimensions,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  type StyleProp,
+  type ViewStyle
+} from "react-native";
 
 /**
- * Bölüm belirme animasyonu: içerik hafifçe yukarı kayarak ve soluktan netliğe
- * gelerek görünür. Sıra verilirse öğeler kademeli açılır (en çok 8).
+ * Kaydırınca belirme animasyonu.
  *
- * Yalnızca opacity ve transform kullanır, native sürücüde çalışır (JS iş
- * parçacığını yormaz). Sürekli çalışan bir şey yok: animasyon bir kez oynar.
+ * Bir ekran, kaydırılabilir alanını `KaydirmaSaglayici` ile sarar ve
+ * `useKaydirma().onScroll`'u ScrollView'a bağlar. İçindeki `Belir` öğeleri
+ * ekranın görünür bölgesine girene kadar gizli bekler, girince bir kez
+ * hafifçe yukarı kayarak belirir. Sağlayıcı yoksa (kaydırma izlemeyen
+ * ekranlar) öğe açılışta belirir.
+ *
+ * Maliyet: kaydırma olayı yalnızca henüz belirmemiş öğelere haber verir; her
+ * biri konumunu tek ölçümle sorar. Belirdikten sonra öğe aboneliğini bırakır.
+ * Animasyon yalnızca opacity ve transform kullanır, native sürücüde çalışır.
  * Sistemde "hareketi azalt" açıksa animasyon yok, içerik doğrudan görünür.
  */
-export function Belir({ children, sira = 0, style }: { children: ReactNode; sira?: number; style?: StyleProp<ViewStyle> }) {
-  const [deger] = useState(() => new Animated.Value(0));
+export class KaydirmaDurumu {
+  private aboneler = new Set<() => void>();
+  abone(fn: () => void) {
+    this.aboneler.add(fn);
+    return () => {
+      this.aboneler.delete(fn);
+    };
+  }
+  haberVer() {
+    this.aboneler.forEach((fn) => fn());
+  }
+}
 
-  useEffect(() => {
-    let iptal = false;
+const Baglam = createContext<KaydirmaDurumu | null>(null);
+export const KaydirmaSaglayici = Baglam.Provider;
+
+/** Ekranın kaydırma durumu ve ScrollView'a verilecek `onScroll`. */
+export function useKaydirma() {
+  const [durum] = useState(() => new KaydirmaDurumu());
+  const onScroll = useCallback(
+    (_e: NativeSyntheticEvent<NativeScrollEvent>) => {
+      durum.haberVer();
+    },
+    [durum]
+  );
+  return { durum, onScroll };
+}
+
+export function Belir({ children, sira = 0, style }: { children: ReactNode; sira?: number; style?: StyleProp<ViewStyle> }) {
+  const kaydirma = useContext(Baglam);
+  const { height } = useWindowDimensions();
+  const [deger] = useState(() => new Animated.Value(0));
+  const kap = useRef<ComponentRef<typeof Animated.View>>(null);
+  const oynadi = useRef(false);
+
+  const oyna = useCallback(() => {
+    if (oynadi.current) return;
+    oynadi.current = true;
     void AccessibilityInfo.isReduceMotionEnabled().then((azalt) => {
-      if (iptal) return;
       if (azalt) {
         deger.setValue(1);
         return;
@@ -28,14 +75,39 @@ export function Belir({ children, sira = 0, style }: { children: ReactNode; sira
         useNativeDriver: true
       }).start();
     });
-    return () => {
-      iptal = true;
-      deger.stopAnimation();
-    };
   }, [deger, sira]);
 
+  const kontrol = useCallback(() => {
+    if (oynadi.current) return;
+    const dugum = kap.current;
+    if (!dugum) return;
+    // Ölçüm hiç dönmezse (nadir platform farkı) içerik gizli kalmasın.
+    const emniyet = setTimeout(oyna, 1200);
+    dugum.measureInWindow((_x, y) => {
+      clearTimeout(emniyet);
+      // Üstü ekranın alt kenarının biraz yukarısına gelmişse (ya da çoktan
+      // geçilmişse) görünür say.
+      if (y < height * 0.92) oyna();
+    });
+  }, [height, oyna]);
+
+  useEffect(() => {
+    if (!kaydirma) {
+      oyna();
+      return;
+    }
+    return kaydirma.abone(kontrol);
+  }, [kaydirma, kontrol, oyna]);
+
+  useEffect(() => () => deger.stopAnimation(), [deger]);
+
   return (
-    <Animated.View style={[style, { opacity: deger, transform: [{ translateY: deger.interpolate({ inputRange: [0, 1], outputRange: [18, 0] }) }] }]}>
+    <Animated.View
+      ref={kap}
+      collapsable={false}
+      onLayout={kaydirma ? kontrol : undefined}
+      style={[style, { opacity: deger, transform: [{ translateY: deger.interpolate({ inputRange: [0, 1], outputRange: [28, 0] }) }] }]}
+    >
       {children}
     </Animated.View>
   );
