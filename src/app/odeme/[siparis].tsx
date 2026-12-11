@@ -8,8 +8,9 @@ import { siparisGetir } from "@/lib/siparis";
 import { useOturum } from "@/state/Oturum";
 import { useSepet } from "@/state/Sepet";
 import { useMesaj } from "@/components/Mesaj";
+import { KopyaliDeger } from "@/components/KopyaliDeger";
 import { Buton, Kart, Uyari } from "@/components/Ui";
-import { bosluk, kose, renk } from "@/tema";
+import { bosluk, renk } from "@/tema";
 
 type Sonuc = { status: string; inceleme?: boolean };
 
@@ -118,6 +119,28 @@ export default function OdemeEkrani() {
         options={{ title: kayit ? `Sipariş ${kayit.orderNumber}` : "Ödeme" }}
       />
 
+      {kayit ? (
+        <Kart style={{ gap: bosluk.m }}>
+          <KopyaliDeger
+            etiket="Sipariş numaranız"
+            deger={kayit.orderNumber}
+            dugme="Numarayı kopyala"
+            hata="Numarayı basılı tutup kopyalayabilirsiniz."
+          />
+          {kayit.trackingCode ? (
+            <KopyaliDeger
+              etiket="Sipariş takip kodunuz"
+              deger={kayit.trackingCode}
+            />
+          ) : null}
+          <Text style={st.aciklamaSol}>
+            Bu kodu saklayın. Siparişinizi sipariş takip ekranında sipariş
+            numaranız ve bu kodla sorgulayabilirsiniz
+            {kullanici ? "; kodu siparişlerim ekranında da görürsünüz." : "."}
+          </Text>
+        </Kart>
+      ) : null}
+
       {sonuc ? (
         <Kart
           style={{
@@ -161,20 +184,6 @@ export default function OdemeEkrani() {
               değil ve para hareketi olmaz. Kart bilgisi girmeyin; sonucu
               aşağıdan siz seçersiniz.
             </Uyari>
-          ) : null}
-
-          {kayit?.trackingCode ? (
-            <Kart style={{ gap: bosluk.s }}>
-              <Text style={st.baslik}>Sipariş takip kodunuz</Text>
-              <Text selectable style={st.kod}>
-                {kayit.trackingCode}
-              </Text>
-              <Text style={st.aciklamaSol}>
-                Bu kodu saklayın (basılı tutup kopyalayabilirsiniz). Üye
-                değilseniz siparişinizi görmek için sipariş numarasıyla birlikte
-                gerekir.
-              </Text>
-            </Kart>
           ) : null}
 
           {!kayit && !kullanici ? (
@@ -222,20 +231,6 @@ export default function OdemeEkrani() {
 }
 
 const st = StyleSheet.create({
-  baslik: {
-    fontSize: 13,
-    fontWeight: "700",
-    color: renk.murekkep500,
-    letterSpacing: 0.5,
-  },
-  kod: {
-    fontFamily: "monospace",
-    fontSize: 13,
-    backgroundColor: renk.murekkep100,
-    borderRadius: kose.s,
-    padding: bosluk.m,
-    color: renk.murekkep900,
-  },
   sonuc: { fontSize: 20, fontWeight: "600", color: renk.murekkep900 },
   aciklama: {
     fontSize: 14,

@@ -5,6 +5,9 @@ import { Alan, Buton, Kart, Uyari } from "@/components/Ui";
 import { SiparisDetay, type Siparis } from "@/components/SiparisDetay";
 import { bosluk, renk } from "@/tema";
 
+/** Kod küçük harfli onaltılıktır; kopyalarken gelen boşluk ve büyük harf sorgusu bozmasın (web ile aynı). */
+const kodTemizle = (k: string) => k.replace(/\s+/g, "").toLowerCase();
+
 /** Üye olmadan verilen siparişi sipariş numarası + takip koduyla sorgular. */
 export default function SiparisTakip() {
   const [numara, setNumara] = useState("");
@@ -18,7 +21,7 @@ export default function SiparisTakip() {
     setSiparis(null);
     setAraniyor(true);
     try {
-      setSiparis(await api.post<Siparis>("/orders/track", { orderNumber: numara.trim().toUpperCase(), trackingCode: kod.trim() }));
+      setSiparis(await api.post<Siparis>("/orders/track", { orderNumber: numara.trim().toUpperCase(), trackingCode: kodTemizle(kod) }));
     } catch (e: any) {
       setHata(e.message);
     } finally {

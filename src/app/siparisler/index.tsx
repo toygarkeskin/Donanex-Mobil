@@ -6,6 +6,7 @@ import { api } from "@/lib/api";
 import { SIPARIS_DURUMU, para, tarih } from "@/lib/bicim";
 import { useOturum } from "@/state/Oturum";
 import { Bos, Buton, Rozet, Yukleniyor } from "@/components/Ui";
+import { KopyaliDeger } from "@/components/KopyaliDeger";
 import type { Siparis } from "@/components/SiparisDetay";
 import { bosluk, kose, renk } from "@/tema";
 
@@ -51,19 +52,22 @@ export default function Siparisler() {
         const d = SIPARIS_DURUMU[item.status];
         const urunSayisi = item.packages?.reduce((t, p) => t + p.items.length, 0) ?? 0;
         return (
-          <Pressable style={st.kart} onPress={() => router.push(`/siparisler/${item.orderNumber}`)} accessibilityRole="link">
-            <View style={{ flex: 1, gap: 4 }}>
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-                <Text style={st.numara}>{item.orderNumber}</Text>
-                <Rozet etiket={d?.etiket ?? item.status} ton={d?.ton ?? "bilgi"} />
+          <View style={st.kart}>
+            <Pressable style={st.satir} onPress={() => router.push(`/siparisler/${item.orderNumber}`)} accessibilityRole="link">
+              <View style={{ flex: 1, gap: 4 }}>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                  <Text style={st.numara}>{item.orderNumber}</Text>
+                  <Rozet etiket={d?.etiket ?? item.status} ton={d?.ton ?? "bilgi"} />
+                </View>
+                <Text style={st.kucuk}>
+                  {tarih(item.placedAt)} · {urunSayisi} ürün · {item.packages?.length ?? 0} paket
+                </Text>
+                <Text style={st.tutar}>{para(item.total)}</Text>
               </View>
-              <Text style={st.kucuk}>
-                {tarih(item.placedAt)} · {urunSayisi} ürün · {item.packages?.length ?? 0} paket
-              </Text>
-              <Text style={st.tutar}>{para(item.total)}</Text>
-            </View>
-            <Ionicons name="chevron-forward" size={18} color={renk.murekkep300} />
-          </Pressable>
+              <Ionicons name="chevron-forward" size={18} color={renk.murekkep300} />
+            </Pressable>
+            {item.trackingCode ? <KopyaliDeger etiket="Takip kodu" deger={item.trackingCode} /> : null}
+          </View>
         );
       }}
     />
@@ -71,9 +75,9 @@ export default function Siparisler() {
 }
 
 const st = StyleSheet.create({
+  satir: { flexDirection: "row", alignItems: "center" },
   kart: {
-    flexDirection: "row",
-    alignItems: "center",
+    gap: bosluk.m,
     backgroundColor: renk.beyaz,
     borderRadius: kose.l,
     borderWidth: 1,

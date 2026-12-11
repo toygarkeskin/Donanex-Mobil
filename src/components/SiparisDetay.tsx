@@ -17,6 +17,7 @@ import {
 } from "@/lib/bicim";
 import { resim } from "@/lib/sunucu";
 import { Buton, Kart, Rozet } from "./Ui";
+import { KopyaliDeger } from "./KopyaliDeger";
 import { bosluk, kose, renk } from "@/tema";
 
 export interface Siparis {
@@ -26,6 +27,8 @@ export interface Siparis {
   placedAt: string;
   total: Para;
   note?: string | null;
+  /** Yalnızca hesaptaki siparişte; eski siparişlerde null, misafir takibinde yok. */
+  trackingCode?: string | null;
   shippingAddress?: {
     fullName: string;
     phone: string;
@@ -256,6 +259,18 @@ export function SiparisDetay({
             {siparis.shippingAddress.postalCode ?? ""}
           </Text>
           <Text style={st.kucuk}>{siparis.shippingAddress.phone}</Text>
+        </Kart>
+      ) : null}
+
+      {siparis.trackingCode ? (
+        <Kart style={{ gap: 6 }}>
+          <KopyaliDeger
+            etiket="Sipariş takip kodu"
+            deger={siparis.trackingCode}
+          />
+          <Text style={st.kucuk}>
+            Sipariş takip ekranında sipariş numaranızla birlikte kullanılır.
+          </Text>
         </Kart>
       ) : null}
     </View>
