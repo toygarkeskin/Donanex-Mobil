@@ -24,6 +24,13 @@ export class ApiHatasi extends Error {
   }
 }
 
+/**
+ * "Bulunamadı" ile "yüklenemedi" ayrılır: 404 (ve adresteki kimlik biçimi bozuksa
+ * sunucunun verdiği 400/422) kaynağın olmadığı anlamına gelir; ağ kopması ya da
+ * sunucu hatası geçicidir ve "Tekrar dene" ile çözülür.
+ */
+export const bulunamadi = (e: unknown) => e instanceof ApiHatasi && [400, 404, 422].includes(e.durum);
+
 let erisim: string | null = null;
 let sepetKimligi: string | null = null;
 let yenileyici: (() => Promise<string | null>) | null = null;

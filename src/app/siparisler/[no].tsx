@@ -1,10 +1,10 @@
 import { useCallback, useState } from "react";
 import { Alert, Platform, ScrollView } from "react-native";
 import { Redirect, Stack, useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
-import { api } from "@/lib/api";
+import { api, bulunamadi } from "@/lib/api";
 import { useOturum } from "@/state/Oturum";
 import { useMesaj } from "@/components/Mesaj";
-import { Bos, Buton, Yukleniyor } from "@/components/Ui";
+import { Bos, Buton, Yukleniyor, YuklemeHatasi } from "@/components/Ui";
 import { SiparisDetay, type Siparis } from "@/components/SiparisDetay";
 import { bosluk } from "@/tema";
 
@@ -14,8 +14,24 @@ export default function SiparisSayfasi() {
   const mesaj = useMesaj();
   const { kullanici, hazir } = useOturum();
   const [siparis, setSiparis] = useState<Siparis | null>(null);
-  const [durum, setDurum] = useState<"yukleniyor" | "hazir" | "yok">("yukleniyor");
+  const [durum, setDurum] = useState<"yukleniyor" | "hazir" | "yok" | "hata">("yukleniyor");
+  const [hataMetni, setHataMetni] = useState("");
   const [iptalEdiliyor, setIptalEdiliyor] = useState(false);
+
+  const yukle = useCallback(() => {
+    setHataMetni("");
+    api
+      .get<Siparis>(`/me/orders/${no}`)
+      .then((s) => {
+        setSiparis(s);
+        setDurum("hazir");
+      })
+      .catch((e) => {
+        setHataMetni(e?.message ?? "");
+        // Zaten yüklü sipariş varken gelen geçici hata ekranı boşaltmasın.
+        setDurum((d) => (d === "hazir" ? d : bulunamadi(e) ? "yok" : "hata"));
+      });
+  }, [no]);
 
   /*
    * Oturum diskten geri yüklenmeden istek atılırsa 401 alıp "bulunamadı"
@@ -24,15 +40,8 @@ export default function SiparisSayfasi() {
   // Ekrana her dönüşte yenilenir: iade talebi ekranından geri gelince talep görünsün.
   useFocusEffect(
     useCallback(() => {
-      if (!kullanici) return;
-      api
-        .get<Siparis>(`/me/orders/${no}`)
-        .then((s) => {
-          setSiparis(s);
-          setDurum("hazir");
-        })
-        .catch(() => setDurum("yok"));
-    }, [no, kullanici])
+      if (kullanici) yukle();
+    }, [kullanici, yukle])
   );
 
   async function iptal() {
@@ -59,6 +68,17 @@ export default function SiparisSayfasi() {
 
   if (hazir && !kullanici) return <Redirect href="/giris" />;
   if (durum === "yukleniyor") return <Yukleniyor />;
+  if (durum === "hata")
+    return (
+      <YuklemeHatasi
+        baslik="Sipariş yüklenemedi"
+        mesaj={hataMetni}
+        onTekrar={() => {
+          setDurum("yukleniyor");
+          yukle();
+        }}
+      />
+    );
   if (durum === "yok" || !siparis)
     return (
       <Bos ikon="receipt-outline" baslik="Sipariş bulunamadı">

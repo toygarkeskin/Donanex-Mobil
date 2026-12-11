@@ -1,14 +1,14 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
-import { api } from "@/lib/api";
+import { api, bulunamadi } from "@/lib/api";
 import { garantiAdet, tarih } from "@/lib/bicim";
 import { resim } from "@/lib/sunucu";
 import { useOturum } from "@/state/Oturum";
 import { useMesaj } from "@/components/Mesaj";
-import { Alan, Bos, Buton, Kart, Uyari, Yukleniyor } from "@/components/Ui";
+import { Alan, Bos, Buton, Kart, Uyari, Yukleniyor, YuklemeHatasi } from "@/components/Ui";
 import type { Siparis } from "@/components/SiparisDetay";
 import { bosluk, kose, renk } from "@/tema";
 
@@ -23,19 +23,24 @@ export default function GarantiTalebiEkrani() {
   const mesaj = useMesaj();
   const [siparis, setSiparis] = useState<Siparis | null>(null);
   const [yok, setYok] = useState(false);
+  const [yuklemeHatasi, setYuklemeHatasi] = useState<string | null>(null);
   const [urun, setUrun] = useState("");
   const [adet, setAdet] = useState(1);
   const [aciklama, setAciklama] = useState("");
   const [hata, setHata] = useState("");
   const [gidiyor, setGidiyor] = useState(false);
 
-  useEffect(() => {
-    if (!kullanici) return;
+  const yukle = useCallback(() => {
+    setYuklemeHatasi(null);
     api
       .get<Siparis>(`/me/orders/${no}`)
       .then(setSiparis)
-      .catch(() => setYok(true));
-  }, [no, kullanici]);
+      .catch((e) => (bulunamadi(e) ? setYok(true) : setYuklemeHatasi(e?.message ?? "")));
+  }, [no]);
+
+  useEffect(() => {
+    if (kullanici) yukle();
+  }, [kullanici, yukle]);
 
   const paket = siparis?.packages.find((p) => p.id === paketId) ?? null;
   const kalemler = useMemo(
@@ -48,6 +53,7 @@ export default function GarantiTalebiEkrani() {
   }, [kalemler]);
 
   if (hazir && !kullanici) return <Redirect href="/giris" />;
+  if (yuklemeHatasi !== null) return <YuklemeHatasi baslik="Sipariş yüklenemedi" mesaj={yuklemeHatasi} onTekrar={yukle} />;
   if (yok || (siparis && !paket)) return <Bos ikon="construct-outline" baslik="Paket bulunamadı" />;
   if (!siparis || !paket) return <Yukleniyor />;
 
