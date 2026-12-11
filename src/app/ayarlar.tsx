@@ -15,6 +15,7 @@ import { api } from "@/lib/api";
 import { useOturum } from "@/state/Oturum";
 import { useMesaj } from "@/components/Mesaj";
 import { Alan, Buton, Kart, Uyari } from "@/components/Ui";
+import { BildirimTercihleri } from "@/components/BildirimTercihleri";
 import { bosluk, renk } from "@/tema";
 
 /**
@@ -360,6 +361,8 @@ export default function Ayarlar() {
           ikon="shield-checkmark-outline"
           onPress={() => router.push("/guvenlik")}
         />
+
+        <BildirimTercihleri />
 
         <Kart style={{ gap: bosluk.s }}>
           <Text style={st.baslik}>Verilerim</Text>

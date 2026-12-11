@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
-import { Alert, Platform, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Redirect, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { api } from "@/lib/api";
 import { tarih } from "@/lib/bicim";
+import { onayla } from "@/lib/onay";
+import { PasskeyYonetimi } from "@/components/PasskeyYonetimi";
 import { useOturum } from "@/state/Oturum";
 import { useMesaj } from "@/components/Mesaj";
 import { Buton, Kart, Yukleniyor } from "@/components/Ui";
@@ -57,18 +59,6 @@ function cihaz(o: { userAgent: string | null; clients?: string[] }) {
   return [sistem, tarayici].filter(Boolean).join(" · ") || "Bilinmeyen cihaz";
 }
 
-/** Onay: telefonda sistem penceresi, web önizlemesinde tarayıcı onayı. */
-function sor(baslik: string, mesaj: string, eylem: string, yap: () => void) {
-  if (Platform.OS === "web") {
-    if (globalThis.confirm?.(`${baslik}\n${mesaj}`)) yap();
-    return;
-  }
-  Alert.alert(baslik, mesaj, [
-    { text: "Vazgeç", style: "cancel" },
-    { text: eylem, style: "destructive", onPress: yap }
-  ]);
-}
-
 /**
  * Güvenlik merkezi (web'deki Hesabım > Güvenlik): puan, açık oturumlar,
  * son olaylar. Değiştirilebilen ayarlar (parola, e-posta doğrulama,
@@ -100,7 +90,7 @@ export default function Guvenlik() {
   const seviyeRengi = veri.level === "iyi" ? renk.yesil : veri.level === "orta" ? "#b45309" : renk.kirmizi;
 
   const kapat = (o: Oturum) =>
-    sor("Oturum kapatılsın mı?", `${cihaz(o)} bir sonraki işleminde çıkış yapmış olacak.`, "Kapat", async () => {
+    onayla("Oturum kapatılsın mı?", `${cihaz(o)} bir sonraki işleminde çıkış yapmış olacak.`, "Kapat", async () => {
       try {
         await api.delete(`/me/sessions/${o.id}`);
         mesaj("Oturum kapatıldı.", "basari");
@@ -111,7 +101,7 @@ export default function Guvenlik() {
     });
 
   const digerleri = () =>
-    sor("Diğer oturumlar kapatılsın mı?", "Bu telefon dışındaki bütün oturumlar kapanır.", "Hepsini kapat", async () => {
+    onayla("Diğer oturumlar kapatılsın mı?", "Bu telefon dışındaki bütün oturumlar kapanır.", "Hepsini kapat", async () => {
       try {
         const r = await api.post<{ revoked: number }>("/me/sessions/revoke-others", {});
         mesaj(r.revoked ? `${r.revoked} oturum kapatıldı.` : "Kapatılacak başka oturum yok.", "basari");
@@ -182,6 +172,8 @@ export default function Guvenlik() {
         </Text>
         <Buton baslik="Ayarlar" tur="ikincil" kucuk ikon="settings-outline" onPress={() => router.push("/ayarlar")} />
       </Kart>
+
+      <PasskeyYonetimi onDegisti={yukle} />
 
       <Kart style={{ gap: bosluk.s }}>
         <Text style={st.baslik}>Son güvenlik olayları</Text>
