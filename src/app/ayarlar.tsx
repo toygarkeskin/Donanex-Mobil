@@ -16,6 +16,7 @@ import { useOturum } from "@/state/Oturum";
 import { useMesaj } from "@/components/Mesaj";
 import { Alan, Buton, Kart, Uyari } from "@/components/Ui";
 import { BildirimTercihleri } from "@/components/BildirimTercihleri";
+import { KurtarmaKodlari } from "@/components/KurtarmaKodlari";
 import { bosluk, renk } from "@/tema";
 
 /**
@@ -344,14 +345,13 @@ export default function Ayarlar() {
             </Text>
           ) : null}
           {sayilar ? (
-            <Text style={st.kucuk}>
-              {sayilar.recoveryCodesRemaining
-                ? `${sayilar.recoveryCodesRemaining} kurtarma kodu kaldı.`
-                : "Kurtarma kodu oluşturulmadı."}{" "}
-              E-postanıza erişemezseniz girişte bu kodlardan birini
-              kullanırsınız; kodlar web sitesinde Hesabım › Ayarlar › Kurtarma
-              kodları bölümünde oluşturulur.
-            </Text>
+            <KurtarmaKodlari
+              kalan={sayilar.recoveryCodesRemaining ?? 0}
+              eposta={kullanici?.email}
+              onUretildi={(kalan) =>
+                setSayilar((o) => (o ? { ...o, recoveryCodesRemaining: kalan } : o))
+              }
+            />
           ) : null}
         </Kart>
 
