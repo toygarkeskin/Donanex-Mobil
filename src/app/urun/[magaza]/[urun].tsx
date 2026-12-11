@@ -12,13 +12,13 @@ import { Image } from "expo-image";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
-import { api } from "@/lib/api";
+import { api, bulunamadi } from "@/lib/api";
 import { para, sayi, type Para } from "@/lib/bicim";
 import { resim } from "@/lib/sunucu";
 import { useSepet } from "@/state/Sepet";
 import { useMesaj } from "@/components/Mesaj";
 import { useFavori } from "@/state/Favori";
-import { Bos, Buton, Kart, Yukleniyor } from "@/components/Ui";
+import { Bos, Buton, Kart, Yukleniyor, YuklemeHatasi } from "@/components/Ui";
 import { YildizPuan } from "@/components/YildizPuan";
 import { OneriSeridi } from "@/components/OneriSeridi";
 import { Yorumlar, type YorumOzeti } from "@/components/Yorumlar";
@@ -59,19 +59,18 @@ export default function UrunSayfasi() {
   const alt = useSafeAreaInsets().bottom;
   const { width } = useWindowDimensions();
   const [urun, setUrun] = useState<UrunDetay | null>(null);
-  const [durum, setDurum] = useState<"yukleniyor" | "hazir" | "yok">(
+  const [durum, setDurum] = useState<"yukleniyor" | "hazir" | "yok" | "hata">(
     "yukleniyor",
   );
+  const [hataMetni, setHataMetni] = useState("");
   const [sira, setSira] = useState(0);
   const [adet, setAdet] = useState(1);
   const [ekleniyor, setEkleniyor] = useState(false);
   const [ozet, setOzet] = useState<YorumOzeti | null>(null);
   const [benzerler, setBenzerler] = useState<Urun[]>([]);
 
-  useEffect(() => {
-    setDurum("yukleniyor");
-    setSira(0);
-    setAdet(1);
+  const yukle = useCallback(() => {
+    setHataMetni("");
     api
       .get<UrunDetay>(`/products/${magaza}/${urunSlug}`)
       .then((u) => {
@@ -85,12 +84,34 @@ export default function UrunSayfasi() {
         (r) =>
           r && setBenzerler((r.items ?? []).filter((b) => b.slug !== urunSlug)),
       )
-      .catch(() => setDurum((d) => (d === "hazir" ? d : "yok")));
+      .catch((e) => {
+        setHataMetni(e?.message ?? "");
+        // Ürün geldikten sonra benzer ürünler yüklenemezse sayfa açık kalır.
+        setDurum((d) => (d === "hazir" ? d : bulunamadi(e) ? "yok" : "hata"));
+      });
   }, [magaza, urunSlug]);
+
+  useEffect(() => {
+    setDurum("yukleniyor");
+    setSira(0);
+    setAdet(1);
+    yukle();
+  }, [yukle]);
 
   const ozetGeldi = useCallback((o: YorumOzeti | null) => setOzet(o), []);
 
   if (durum === "yukleniyor") return <Yukleniyor />;
+  if (durum === "hata")
+    return (
+      <YuklemeHatasi
+        baslik="Ürün yüklenemedi"
+        mesaj={hataMetni}
+        onTekrar={() => {
+          setDurum("yukleniyor");
+          yukle();
+        }}
+      />
+    );
   if (durum === "yok" || !urun)
     return (
       <Bos

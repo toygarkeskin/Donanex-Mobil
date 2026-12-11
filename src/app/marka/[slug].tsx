@@ -2,8 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { api, sorgu } from "@/lib/api";
-import { Bos, Rozet, Yukleniyor } from "@/components/Ui";
+import { api, bulunamadi, sorgu } from "@/lib/api";
+import { Bos, Rozet, Yukleniyor, YuklemeHatasi } from "@/components/Ui";
 import { UrunKart, type Urun } from "@/components/UrunKart";
 import { MarkaLogo } from "@/components/MarkaLogo";
 import { bosluk, kose, renk } from "@/tema";
@@ -26,7 +26,8 @@ export default function MarkaSayfasi() {
   const [marka, setMarka] = useState<Marka | null>(null);
   const [urunler, setUrunler] = useState<Urun[]>([]);
   const [sayfa, setSayfa] = useState({ page: 0, pages: 1 });
-  const [durum, setDurum] = useState<"yukleniyor" | "hazir" | "yok">("yukleniyor");
+  const [durum, setDurum] = useState<"yukleniyor" | "hazir" | "yok" | "hata">("yukleniyor");
+  const [hataMetni, setHataMetni] = useState("");
 
   const urunYukle = useCallback(
     async (no: number) => {
@@ -37,7 +38,8 @@ export default function MarkaSayfasi() {
     [slug]
   );
 
-  useEffect(() => {
+  const yukle = useCallback(() => {
+    setHataMetni("");
     api
       .get<Marka>(`/brands/${slug}`)
       .then((m) => {
@@ -45,10 +47,26 @@ export default function MarkaSayfasi() {
         setDurum("hazir");
         return urunYukle(1);
       })
-      .catch(() => setDurum("yok"));
+      .catch((e) => {
+        setHataMetni(e?.message ?? "");
+        setDurum((d) => (d === "hazir" ? d : bulunamadi(e) ? "yok" : "hata"));
+      });
   }, [slug, urunYukle]);
 
+  useEffect(() => yukle(), [yukle]);
+
   if (durum === "yukleniyor") return <Yukleniyor />;
+  if (durum === "hata")
+    return (
+      <YuklemeHatasi
+        baslik="Marka yüklenemedi"
+        mesaj={hataMetni}
+        onTekrar={() => {
+          setDurum("yukleniyor");
+          yukle();
+        }}
+      />
+    );
   if (durum === "yok" || !marka) return <Bos ikon="pricetag-outline" baslik="Marka bulunamadı" aciklama="Aradığınız marka kaldırılmış olabilir." />;
 
   return (

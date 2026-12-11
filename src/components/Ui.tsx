@@ -138,6 +138,23 @@ export function Bos({
   );
 }
 
+/** Ekran verisi yüklenemediğinde (ağ/sunucu hatası): neden + "Tekrar dene". */
+export function YuklemeHatasi({
+  baslik = "Yüklenemedi",
+  mesaj,
+  onTekrar
+}: {
+  baslik?: string;
+  mesaj?: string;
+  onTekrar: () => void;
+}) {
+  return (
+    <Bos ikon="cloud-offline-outline" baslik={baslik} aciklama={mesaj || "Bağlantınızı kontrol edip tekrar deneyin."}>
+      <Buton baslik="Tekrar dene" onPress={onTekrar} />
+    </Bos>
+  );
+}
+
 export function Yukleniyor({ yazi }: { yazi?: string }) {
   return (
     <View style={s.yukleniyor}>

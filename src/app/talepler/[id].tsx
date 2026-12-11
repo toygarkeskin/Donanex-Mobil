@@ -3,13 +3,13 @@ import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
 import { Redirect, Stack, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { api, erisimJetonu } from "@/lib/api";
+import { api, bulunamadi, erisimJetonu } from "@/lib/api";
 import { TALEP_DURUMU, tarih } from "@/lib/bicim";
 import { sunucu } from "@/lib/sunucu";
 import { EK_EN_FAZLA, boyutYaz, ekSec, ekYukle } from "@/lib/talepEki";
 import { useOturum } from "@/state/Oturum";
 import { useMesaj } from "@/components/Mesaj";
-import { Bos, Buton, Kart, Rozet, Yukleniyor } from "@/components/Ui";
+import { Bos, Buton, Kart, Rozet, Yukleniyor, YuklemeHatasi } from "@/components/Ui";
 import { bosluk, kose, renk } from "@/tema";
 
 interface Ek {
@@ -42,15 +42,19 @@ export default function TalepSayfasi() {
   const { kullanici, hazir } = useOturum();
   const mesaj = useMesaj();
   const [talep, setTalep] = useState<TalepDetay | null>(null);
-  const [durum, setDurum] = useState<"yukleniyor" | "hazir" | "yok">("yukleniyor");
+  const [durum, setDurum] = useState<"yukleniyor" | "hazir" | "yok" | "hata">("yukleniyor");
+  const [hataMetni, setHataMetni] = useState("");
   const [yukleniyor, setYukleniyor] = useState(false);
 
   const yukle = useCallback(async () => {
     try {
+      setHataMetni("");
       setTalep(await api.get<TalepDetay>(`/me/tickets/${id}`));
       setDurum("hazir");
-    } catch {
-      setDurum("yok");
+    } catch (e: any) {
+      setHataMetni(e?.message ?? "");
+      // Talep zaten yüklüyken (yenileme) gelen geçici hata ekranı boşaltmasın.
+      setDurum((d) => (d === "hazir" ? d : bulunamadi(e) ? "yok" : "hata"));
     }
   }, [id]);
 
@@ -61,6 +65,17 @@ export default function TalepSayfasi() {
 
   if (hazir && !kullanici) return <Redirect href="/giris" />;
   if (durum === "yukleniyor") return <Yukleniyor />;
+  if (durum === "hata")
+    return (
+      <YuklemeHatasi
+        baslik="Talep yüklenemedi"
+        mesaj={hataMetni}
+        onTekrar={() => {
+          setDurum("yukleniyor");
+          void yukle();
+        }}
+      />
+    );
   if (durum === "yok" || !talep) return <Bos ikon="chatbubbles-outline" baslik="Talep bulunamadı" />;
 
   const d = TALEP_DURUMU[talep.status];

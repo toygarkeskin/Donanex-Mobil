@@ -2,9 +2,9 @@ import { useCallback, useEffect, useState } from "react";
 import { FlatList, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
 import { Stack, useLocalSearchParams } from "expo-router";
-import { api, sorgu } from "@/lib/api";
+import { api, bulunamadi, sorgu } from "@/lib/api";
 import { resim } from "@/lib/sunucu";
-import { Bos, Yukleniyor } from "@/components/Ui";
+import { Bos, Yukleniyor, YuklemeHatasi } from "@/components/Ui";
 import { UrunKart, type Urun } from "@/components/UrunKart";
 import { bosluk, kose, renk } from "@/tema";
 
@@ -22,7 +22,8 @@ export default function MagazaSayfasi() {
   const [magaza, setMagaza] = useState<Magaza | null>(null);
   const [urunler, setUrunler] = useState<Urun[]>([]);
   const [sayfa, setSayfa] = useState({ page: 0, pages: 1 });
-  const [durum, setDurum] = useState<"yukleniyor" | "hazir" | "yok">("yukleniyor");
+  const [durum, setDurum] = useState<"yukleniyor" | "hazir" | "yok" | "hata">("yukleniyor");
+  const [hataMetni, setHataMetni] = useState("");
 
   const urunYukle = useCallback(
     async (no: number) => {
@@ -33,7 +34,8 @@ export default function MagazaSayfasi() {
     [slug]
   );
 
-  useEffect(() => {
+  const yukle = useCallback(() => {
+    setHataMetni("");
     api
       .get<Magaza>(`/storefront/stores/${slug}`)
       .then((m) => {
@@ -41,10 +43,26 @@ export default function MagazaSayfasi() {
         setDurum("hazir");
         return urunYukle(1);
       })
-      .catch(() => setDurum("yok"));
+      .catch((e) => {
+        setHataMetni(e?.message ?? "");
+        setDurum((d) => (d === "hazir" ? d : bulunamadi(e) ? "yok" : "hata"));
+      });
   }, [slug, urunYukle]);
 
+  useEffect(() => yukle(), [yukle]);
+
   if (durum === "yukleniyor") return <Yukleniyor />;
+  if (durum === "hata")
+    return (
+      <YuklemeHatasi
+        baslik="Mağaza yüklenemedi"
+        mesaj={hataMetni}
+        onTekrar={() => {
+          setDurum("yukleniyor");
+          yukle();
+        }}
+      />
+    );
   if (durum === "yok" || !magaza) return <Bos ikon="storefront-outline" baslik="Mağaza bulunamadı" aciklama="Mağaza kapanmış ya da adres değişmiş olabilir." />;
 
   return (
