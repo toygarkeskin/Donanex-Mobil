@@ -4,7 +4,7 @@ import { Redirect, Stack, useFocusEffect, useLocalSearchParams, useRouter } from
 import { api, bulunamadi } from "@/lib/api";
 import { useOturum } from "@/state/Oturum";
 import { useMesaj } from "@/components/Mesaj";
-import { Bos, Buton, Yukleniyor, YuklemeHatasi } from "@/components/Ui";
+import { Bos, Buton, Uyari, Yukleniyor, YuklemeHatasi } from "@/components/Ui";
 import { SiparisDetay, type Siparis } from "@/components/SiparisDetay";
 import { bosluk } from "@/tema";
 
@@ -96,7 +96,11 @@ export default function SiparisSayfasi() {
       />
       {siparis.status === "pending_payment" ? (
         <>
-          <Buton baslik="Ödemeye geç" onPress={() => router.push(`/odeme/${siparis.id}`)} />
+          <Uyari>
+            Ödeme bekleniyor. Bu siparişin ödemesi tamamlanmadı. Ödeme yapılmazsa sipariş bir süre sonra otomatik iptal
+            edilir ve ürünler stoğa geri döner.
+          </Uyari>
+          <Buton baslik="Ödemeye devam et" onPress={() => router.push(`/odeme/${siparis.id}`)} />
           <Buton baslik="Siparişi iptal et" tur="tehlike" yukleniyor={iptalEdiliyor} onPress={iptalSor} />
         </>
       ) : null}
