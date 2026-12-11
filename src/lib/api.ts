@@ -56,7 +56,7 @@ export async function sepetKimligiSil() {
 }
 
 type Secenek = {
-  method?: "GET" | "POST" | "PUT" | "DELETE";
+  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   body?: unknown;
   /** Ham gövde (görsel yükleme): Content-Type çağırandan gelir. */
   ham?: Blob;
@@ -124,6 +124,7 @@ export async function api<T = any>(yol: string, secenek: Secenek = {}): Promise<
 api.get = <T = any>(yol: string, basliklar?: Record<string, string>) => api<T>(yol, { basliklar });
 api.post = <T = any>(yol: string, body: unknown = {}) => api<T>(yol, { method: "POST", body });
 api.put = <T = any>(yol: string, body: unknown = {}) => api<T>(yol, { method: "PUT", body });
+api.patch = <T = any>(yol: string, body: unknown = {}) => api<T>(yol, { method: "PATCH", body });
 api.delete = <T = any>(yol: string) => api<T>(yol, { method: "DELETE" });
 
 /** Sorgu dizesi; boş değerler atlanır. */
