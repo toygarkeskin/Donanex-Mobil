@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { Ionicons } from "@expo/vector-icons";
 import { api } from "@/lib/api";
-import { siparisGetir } from "@/lib/siparis";
+import { siparisGetir, type VerilenSiparis } from "@/lib/siparis";
 import { useOturum } from "@/state/Oturum";
 import { useSepet } from "@/state/Sepet";
 import { useMesaj } from "@/components/Mesaj";
@@ -27,17 +27,52 @@ export default function OdemeEkrani() {
   const { kullanici } = useOturum();
   const sepet = useSepet();
   const mesaj = useMesaj();
-  const kayit = siparisGetir(siparis);
+  const [kayit, setKayit] = useState<VerilenSiparis | null>(() => siparisGetir(siparis));
   const [mod, setMod] = useState<"simulated" | "iyzico" | null>(null);
   const [sonuc, setSonuc] = useState<Sonuc | null>(null);
   const [isleniyor, setIsleniyor] = useState(false);
+  /** Ödeme kipi okunamadı (ağ/sunucu hatası): ödeme düğmeleri yerine hata ve yeniden deneme gösterilir. */
+  const [yontemHatasi, setYontemHatasi] = useState(false);
+  const [yontemYukleniyor, setYontemYukleniyor] = useState(false);
+
+  /*
+   * Ödeme kipini sunucudan öğrenir. Öğrenilemezse kip UYDURULMAZ: eskiden
+   * "benzetim" varsayılıyordu; gerçek ödemede geçici bir ağ hatası müşteriye
+   * "Bu bir ödeme benzetimidir, kart girmeyin" gösterip akışı bozuk gösteriyordu.
+   */
+  const yontemiOgren = useCallback(async () => {
+    setYontemHatasi(false);
+    setYontemYukleniyor(true);
+    try {
+      setMod((await api.get<{ mode: "simulated" | "iyzico" }>("/payments/methods")).mode);
+    } catch {
+      setMod(null);
+      setYontemHatasi(true);
+    } finally {
+      setYontemYukleniyor(false);
+    }
+  }, []);
 
   useEffect(() => {
+    void yontemiOgren();
+  }, [yontemiOgren]);
+
+  /*
+   * Uygulama yenilenmiş / ekran başka yerden (Siparişlerim > Ödemeye geç)
+   * açılmış olabilir: bellekteki kayıt yoktur. Hesap sahibi numarayı ve kodu
+   * sunucudan (şifreli kayıttan) alır; misafirin kodu yalnızca bellektedir.
+   */
+  useEffect(() => {
+    if (kayit || !kullanici) return;
     api
-      .get<{ mode: "simulated" | "iyzico" }>("/payments/methods")
-      .then((r) => setMod(r.mode))
-      .catch(() => setMod("simulated"));
-  }, []);
+      .get<{ orderNumber?: string; trackingCode?: string | null }>(`/me/orders/${siparis}`)
+      .then((o) => {
+        if (o?.orderNumber) setKayit({ orderId: siparis, orderNumber: o.orderNumber, trackingCode: o.trackingCode ?? null });
+      })
+      .catch(() => {
+        /* numara/kod gösterilemez; ödeme akışı hesapla devam eder */
+      });
+  }, [kayit, kullanici, siparis]);
 
   /** Siparişin güncel durumu: hesapla ya da takip koduyla. */
   async function durumSor(): Promise<string | null> {
@@ -178,6 +213,16 @@ export default function OdemeEkrani() {
         </Kart>
       ) : (
         <>
+          {yontemHatasi ? (
+            <Kart style={{ gap: bosluk.s }}>
+              <Uyari ton="kotu">
+                Ödeme yöntemi yüklenemedi. Bağlantı kurulamadı; siparişiniz kayıtlı, ödeme seçenekleri açılınca devam
+                edebilirsiniz.
+              </Uyari>
+              <Buton baslik="Yeniden dene" tur="ikincil" yukleniyor={yontemYukleniyor} onPress={yontemiOgren} />
+            </Kart>
+          ) : null}
+
           {mod === "simulated" ? (
             <Uyari>
               Bu bir ödeme benzetimidir. Gerçek bir ödeme sağlayıcısı bağlı
