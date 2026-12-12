@@ -5,6 +5,7 @@ Etiketler: **DOĞRULANDI** (çalıştırılarak görüldü), **UYGULANDI** (kod 
 | Alan | Durum |
 |---|---|
 | Tip kontrolü, lint, birim testleri, expo-doctor | DOĞRULANDI |
+| iOS ve Android JavaScript paketleri (CI'de de) | DOĞRULANDI |
 | API sözleşmeleri (yerel sunucu) | DOĞRULANDI |
 | Kayıt, giriş, sepet, benzetim siparişi (web önizlemesi) | DOĞRULANDI |
 | Oturum ve jeton yönetimi | UYGULANDI (kurallar testli) |

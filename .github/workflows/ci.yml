@@ -1,5 +1,6 @@
-# Her gönderim ve çekme isteğinde: tip kontrolü, lint, testler ve Expo
-# yapılandırma denetimi. Yetki en az: yalnızca kodu okur.
+# Her gönderim ve çekme isteğinde: tip kontrolü, lint, testler, Expo
+# yapılandırma denetimi ve iOS/Android JavaScript paketlerinin derlenmesi.
+# Yetki en az: yalnızca kodu okur.
 name: CI
 
 on:
@@ -17,7 +18,7 @@ concurrency:
 
 jobs:
   denetim:
-    name: Tip kontrolü, lint, test, expo-doctor
+    name: Tip kontrolü, lint, test, expo-doctor, paket
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -35,3 +36,6 @@ jobs:
       - run: npx expo lint
       - run: npm test -- --ci
       - run: npx expo-doctor
+      # Metro'nun çözemediği bir içe aktarma burada yakalanır. Yerel (Xcode/
+      # Gradle) derleme değildir.
+      - run: npx expo export --platform android --platform ios
