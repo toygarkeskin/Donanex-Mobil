@@ -140,6 +140,8 @@ export default function TalepSayfasi() {
                   source={{ uri: `${sunucu()}/api/me/tickets/${talep.id}/ekler/${ek.id}`, headers: { Authorization: `Bearer ${jeton}` } }}
                   style={st.onizleme}
                   contentFit="cover"
+                  // Korumalı dosya diske yazılmasın.
+                  cachePolicy="memory"
                   accessibilityLabel={ek.originalName}
                 />
               ) : (

@@ -128,5 +128,5 @@ const st = StyleSheet.create({
   nokta: { width: 8, height: 8, borderRadius: 4, backgroundColor: renk.marka600, marginTop: 6 },
   baslik: { fontSize: 15, fontWeight: "600", color: renk.murekkep900 },
   govde: { fontSize: 14, color: renk.murekkep600, lineHeight: 20 },
-  zaman: { fontSize: 12, color: renk.murekkep400 }
+  zaman: { fontSize: 12, color: renk.murekkep500 }
 });

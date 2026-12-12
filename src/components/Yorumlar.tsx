@@ -5,11 +5,12 @@ import { useRouter } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
 import { Ionicons } from "@expo/vector-icons";
 import { api } from "@/lib/api";
+import { birlestir } from "@/lib/birlestir";
 import { sayi, tarih } from "@/lib/bicim";
 import { resim } from "@/lib/sunucu";
 import { useOturum } from "@/state/Oturum";
 import { useMesaj } from "./Mesaj";
-import { Alan, Buton, Kart } from "./Ui";
+import { Alan, Buton, Kart, Uyari } from "./Ui";
 import { YildizPuan, YildizSecici } from "./YildizPuan";
 import { bosluk, kose, renk } from "@/tema";
 
@@ -60,6 +61,7 @@ export function Yorumlar({ urunId, ozetGeldi }: { urunId: string; ozetGeldi?: (o
   const { kullanici } = useOturum();
   const mesaj = useMesaj();
   const [sayfa, setSayfa] = useState<Sayfa | null>(null);
+  const [yukHata, setYukHata] = useState(false);
   const [formAcik, setFormAcik] = useState(false);
   const [puan, setPuan] = useState(0);
   const [metin, setMetin] = useState("");
@@ -90,10 +92,11 @@ export function Yorumlar({ urunId, ozetGeldi }: { urunId: string; ozetGeldi?: (o
     async (no = 1) => {
       try {
         const yeni = await api.get<Sayfa>(`/urunler/${urunId}/yorumlar?page=${no}&pageSize=5`);
-        setSayfa((onceki) => (no === 1 || !onceki ? yeni : { ...yeni, items: [...onceki.items, ...yeni.items] }));
+        setSayfa((onceki) => (no === 1 || !onceki ? yeni : { ...yeni, items: birlestir(onceki.items, yeni.items) }));
+        setYukHata(false);
         ozetGeldi?.(yeni.summary);
       } catch {
-        setSayfa({ items: [], total: 0, page: 1, pages: 1, summary: null });
+        setYukHata(true);
       }
     },
     [urunId, ozetGeldi]
@@ -249,6 +252,13 @@ export function Yorumlar({ urunId, ozetGeldi }: { urunId: string; ozetGeldi?: (o
             <Buton baslik="Vazgeç" tur="hayalet" onPress={() => setFormAcik(false)} />
           </View>
         </Kart>
+      ) : null}
+
+      {yukHata ? (
+        <View style={{ gap: bosluk.s }}>
+          <Uyari ton="kotu">Yorumlar yüklenemedi.</Uyari>
+          <Buton tur="ikincil" kucuk baslik="Tekrar dene" onPress={() => void yukle(sayfa ? sayfa.page + 1 : 1)} />
+        </View>
       ) : null}
 
       {sayfa && !sayfa.items.length ? <Text style={st.bosYazi}>Bu ürün için henüz yorum yok. İlk yorumu siz yazın.</Text> : null}
