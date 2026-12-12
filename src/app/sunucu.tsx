@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { ScrollView, Text } from "react-native";
 import { useRouter } from "expo-router";
-import { sunucu, sunucuDegistir, temizle, varsayilanSunucu } from "@/lib/sunucu";
+import { sunucu, sunucuDegistir, varsayilanSunucu } from "@/lib/sunucu";
+import { adresCozumle } from "@/lib/adres";
+import { onayla } from "@/lib/onay";
 import { useMesaj } from "@/components/Mesaj";
 import { useOturum } from "@/state/Oturum";
 import { useSepet } from "@/state/Sepet";
@@ -17,28 +19,56 @@ import { bosluk, renk } from "@/tema";
 export default function SunucuAyari() {
   const router = useRouter();
   const mesaj = useMesaj();
-  const { kullanici, cikis } = useOturum();
+  const { cikis } = useOturum();
   const sepet = useSepet();
   const [adres, setAdres] = useState(sunucu());
   const [deneniyor, setDeneniyor] = useState(false);
   const [hata, setHata] = useState("");
 
+  /** Sunucu gerçekten Donanex mi? Yanıt vermeyen adres kaydedilmez. */
+  async function donanexMi(hedef: string): Promise<boolean> {
+    const iptal = new AbortController();
+    const zamanlayici = setTimeout(() => iptal.abort(), 8000);
+    try {
+      const yanit = await fetch(`${hedef}/api/health`, { signal: iptal.signal });
+      return yanit.ok && (await yanit.json())?.service === "donanex-api";
+    } catch {
+      return false;
+    } finally {
+      clearTimeout(zamanlayici);
+    }
+  }
+
+  async function uygula(yeni: string | null) {
+    setDeneniyor(true);
+    try {
+      // Jetonlar ve misafir sepeti eski sunucuya ait: oturum kapalı görünse de temizlenir.
+      await cikis();
+      await sepetKimligiSil();
+      await sunucuDegistir(yeni);
+      await sepet.yukle();
+      mesaj("Sunucu adresi kaydedildi.", "basari");
+      router.replace("/");
+    } catch (e: any) {
+      setHata(e.message);
+    } finally {
+      setDeneniyor(false);
+    }
+  }
+
   async function kaydet(yeni: string | null) {
     setHata("");
     setDeneniyor(true);
     try {
-      const hedef = yeni ? temizle(yeni) : varsayilanSunucu();
-      if (!/^https?:\/\/[^\s/]+/i.test(hedef)) throw new Error("Adres http:// ya da https:// ile başlamalı.");
-      // Kaydetmeden önce gerçekten bir Donanex sunucusu mu, bakılıyor.
-      const yanit = await fetch(`${hedef}/api/health`).catch(() => null);
-      if (!yanit || !yanit.ok) throw new Error(`${hedef} adresinde Donanex sunucusu yanıt vermedi.`);
-      // Jetonlar ve misafir sepeti eski sunucuya ait; yenisinde geçmez.
-      if (kullanici) await cikis();
-      await sepetKimligiSil();
-      await sunucuDegistir(yeni);
-      await sepet.yukle();
-      mesaj("Sunucu adresi kaydedildi. Uygulama yeniden yükleniyor…", "basari");
-      router.replace("/");
+      const hedef = yeni ? adresCozumle(yeni) : varsayilanSunucu();
+      if (hedef === sunucu()) throw new Error("Zaten bu sunucuya bağlısınız.");
+      if (!(await donanexMi(hedef))) throw new Error(`${hedef} adresinde Donanex sunucusu yanıt vermedi.`);
+      onayla(
+        "Sunucu değiştirilsin mi?",
+        `Oturumunuz kapatılacak. Bundan sonra parolanız ve bilgileriniz ${hedef} adresine gönderilecek. Yalnızca güvendiğiniz bir sunucuyu kabul edin.`,
+        "Değiştir",
+        () => void uygula(yeni)
+      );
     } catch (e: any) {
       setHata(e.message);
     } finally {
