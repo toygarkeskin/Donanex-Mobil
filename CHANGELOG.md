@@ -14,6 +14,7 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) düzenindedir.
 - Sepet, sayfalama, QR onayı, ödeme dönüşü ve liste hata durumları.
 
 ### Eklenenler
+- CI, iOS ve Android JavaScript paketlerini de derliyor.
 - Birim testleri, CodeQL taraması, `eas.json`, `docs/` altında belgeler.
 - Ana sayfada marka şeridi; marka sayfasında marka logosu.
 

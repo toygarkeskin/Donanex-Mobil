@@ -10,6 +10,7 @@ Bu bir portföy projesidir, ama düzeltme ve öneriler memnuniyetle karşılanı
    npx expo lint
    npm test
    npx expo-doctor
+   npx expo export --platform android --platform ios
    ```
 4. Çekme isteğinde ne değiştiğini ve nasıl denendiğini yazın (şablon açılır).
 
