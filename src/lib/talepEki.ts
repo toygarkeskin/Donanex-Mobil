@@ -22,7 +22,12 @@ export const boyutYaz = (bayt?: number | null) =>
 
 /** Belge seçici; uygun olmayanlar için hata metinleri döner. */
 export async function ekSec(kalanHak: number): Promise<{ ekler: SecilenEk[]; hatalar: string[] }> {
-  const sonuc = await DocumentPicker.getDocumentAsync({ type: EK_TURLERI, multiple: true, copyToCacheDirectory: true });
+  let sonuc: DocumentPicker.DocumentPickerResult;
+  try {
+    sonuc = await DocumentPicker.getDocumentAsync({ type: EK_TURLERI, multiple: true, copyToCacheDirectory: true });
+  } catch {
+    return { ekler: [], hatalar: ["Dosya seçilemedi. Lütfen tekrar deneyin."] };
+  }
   if (sonuc.canceled) return { ekler: [], hatalar: [] };
   const ekler: SecilenEk[] = [];
   const hatalar: string[] = [];

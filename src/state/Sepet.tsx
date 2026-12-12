@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errors";
 import {
   createContext,
   useCallback,
@@ -88,8 +89,8 @@ export function SepetSaglayici({ children }: { children: ReactNode }) {
   const yukle = useCallback(async () => {
     try {
       await istek(() => api.get<SepetVerisi>("/cart"));
-    } catch (e: any) {
-      setHata(e.message);
+    } catch (e) {
+      setHata(errorMessage(e));
       setYuklendi(true);
     }
   }, [istek]);

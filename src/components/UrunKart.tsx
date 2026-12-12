@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errors";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
@@ -50,8 +51,8 @@ export function UrunKart({ urun, genislik }: { urun: Urun; genislik?: number }) 
     try {
       await sepet.ekle(urun.id);
       mesaj(`${urun.name} sepete eklendi.`, "basari");
-    } catch (e: any) {
-      mesaj(e.message, "hata");
+    } catch (e) {
+      mesaj(errorMessage(e), "hata");
     } finally {
       setEkleniyor(false);
     }

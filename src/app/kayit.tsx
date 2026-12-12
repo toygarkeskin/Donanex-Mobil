@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errors";
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text } from "react-native";
 import { useRouter } from "expo-router";
@@ -26,8 +27,8 @@ export default function Kayit() {
       // Doğrudan bu ekrana gelindiyse (bağlantı, web) geri gidilecek ekran yok.
       if (router.canGoBack()) router.back();
       else router.replace("/");
-    } catch (e: any) {
-      setHata(e.message);
+    } catch (e) {
+      setHata(errorMessage(e));
     } finally {
       setGonderiliyor(false);
     }

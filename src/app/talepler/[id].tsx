@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errors";
 import { useCallback, useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
@@ -51,8 +52,8 @@ export default function TalepSayfasi() {
       setHataMetni("");
       setTalep(await api.get<TalepDetay>(`/me/tickets/${id}`));
       setDurum("hazir");
-    } catch (e: any) {
-      setHataMetni(e?.message ?? "");
+    } catch (e) {
+      setHataMetni(errorMessage(e));
       // Talep zaten yüklüyken (yenileme) gelen geçici hata ekranı boşaltmasın.
       setDurum((d) => (d === "hazir" ? d : bulunamadi(e) ? "yok" : "hata"));
     }
@@ -92,8 +93,8 @@ export default function TalepSayfasi() {
       try {
         await ekYukle(talep!.id, ek);
         yuklenen++;
-      } catch (e: any) {
-        mesaj(`${ek.ad}: ${e.message}`, "hata");
+      } catch (e) {
+        mesaj(`${ek.ad}: ${errorMessage(e)}`, "hata");
       }
     }
     setYukleniyor(false);

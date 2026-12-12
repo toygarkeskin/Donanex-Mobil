@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errors";
 import { useEffect, useState } from "react";
 import {
   KeyboardAvoidingView,
@@ -76,9 +77,9 @@ export default function Odeme() {
       );
       setKupon(k);
       setKuponGirdisi(k.code);
-    } catch (e: any) {
+    } catch (e) {
       setKupon(null);
-      setKuponHata(e.message);
+      setKuponHata(errorMessage(e));
     } finally {
       setKuponSoruluyor(false);
     }
@@ -159,7 +160,7 @@ export default function Odeme() {
       });
       sepet.sifirla();
       router.replace(`/odeme/${sonuc.orderId}`);
-    } catch (e: any) {
+    } catch (e) {
       if (e instanceof ApiHatasi && e.ayrinti?.reason === "price_changed") {
         await sepet.yukle().catch(() => {});
         if (kupon) await kuponUygula(kupon.code);
@@ -174,12 +175,12 @@ export default function Odeme() {
       if (e instanceof ApiHatasi && e.ayrinti?.reason === "coupon_invalid") {
         // Kupon artık geçmiyor: kaldırılır, indirimsiz toplam görünür.
         setKupon(null);
-        setKuponHata(e.message);
-        mesaj(e.message, "hata");
+        setKuponHata(errorMessage(e));
+        mesaj(errorMessage(e), "hata");
         return;
       }
-      setHata(e.message);
-      mesaj(e.message, "hata");
+      setHata(errorMessage(e));
+      mesaj(errorMessage(e), "hata");
     } finally {
       setGonderiliyor(false);
     }

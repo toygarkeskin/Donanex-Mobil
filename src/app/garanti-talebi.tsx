@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errors";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
@@ -35,7 +36,7 @@ export default function GarantiTalebiEkrani() {
     api
       .get<Siparis>(`/me/orders/${no}`)
       .then(setSiparis)
-      .catch((e) => (bulunamadi(e) ? setYok(true) : setYuklemeHatasi(e?.message ?? "")));
+      .catch((e) => (bulunamadi(e) ? setYok(true) : setYuklemeHatasi(errorMessage(e))));
   }, [no]);
 
   useEffect(() => {
@@ -73,8 +74,8 @@ export default function GarantiTalebiEkrani() {
       });
       mesaj(r.message, "basari");
       router.back();
-    } catch (e: any) {
-      setHata(e.message);
+    } catch (e) {
+      setHata(errorMessage(e));
     } finally {
       setGidiyor(false);
     }

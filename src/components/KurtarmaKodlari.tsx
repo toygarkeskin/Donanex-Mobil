@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errors";
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import * as Clipboard from "expo-clipboard";
@@ -39,8 +40,8 @@ export function KurtarmaKodlari({
       setParola("");
       onUretildi(r.remaining);
       mesaj(r.message ?? "Yeni kurtarma kodları oluşturuldu.", "basari");
-    } catch (e: any) {
-      setHata(e.message);
+    } catch (e) {
+      setHata(errorMessage(e));
     } finally {
       setUretiliyor(false);
     }

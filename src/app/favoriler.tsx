@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errors";
 import { useCallback, useState } from "react";
 import { FlatList, RefreshControl, View } from "react-native";
 import { Redirect, useFocusEffect } from "expo-router";
@@ -20,8 +21,8 @@ export default function Favoriler() {
       const r = await api.get<{ items: Urun[] }>("/me/favorites");
       setListe(r.items ?? []);
       setHata("");
-    } catch (e: any) {
-      setHata(e.message);
+    } catch (e) {
+      setHata(errorMessage(e));
       setListe((o) => o ?? []);
     }
   }, []);

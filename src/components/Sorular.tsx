@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errors";
 import { useCallback, useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
@@ -69,8 +70,8 @@ export function Sorular({ urunId }: { urunId: string }) {
       setSayfa((s) => (s ? { ...s, items: [soru, ...s.items], total: s.total + 1 } : s));
       setMetin("");
       mesaj("Sorunuz satıcıya iletildi. Yanıtlanınca haber vereceğiz.", "basari");
-    } catch (e: any) {
-      mesaj(e.message, "hata");
+    } catch (e) {
+      mesaj(errorMessage(e), "hata");
     } finally {
       setGonderiliyor(false);
     }

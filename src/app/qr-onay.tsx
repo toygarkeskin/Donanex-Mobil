@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errors";
 import { useRef, useState } from "react";
 import {
   KeyboardAvoidingView,
@@ -62,9 +63,9 @@ export default function QrOnay() {
     try {
       setIstek(await api.post<Istek>("/me/qr/inspect", { scanToken: t }));
       setBelirtec(t);
-    } catch (e: any) {
+    } catch (e) {
       reddedilen.current = t;
-      setHata(e.message);
+      setHata(errorMessage(e));
     } finally {
       kilit.current = false;
       setIsleniyor(false);
@@ -82,10 +83,10 @@ export default function QrOnay() {
       );
       mesaj(r.message, "basari");
       router.back();
-    } catch (e: any) {
-      setHata(e.message);
+    } catch (e) {
+      setHata(errorMessage(e));
       setSayi("");
-      if (/iptal|süresi doldu|kullanıldı/i.test(e.message)) {
+      if (/iptal|süresi doldu|kullanıldı/i.test(errorMessage(e))) {
         setIstek(null);
         setBelirtec(null);
       }

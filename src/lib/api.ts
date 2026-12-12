@@ -59,6 +59,9 @@ export async function sepetKimligiSil() {
   await ayar.del(ANAHTAR.sepet);
 }
 
+/** Sunucunun (REST ve OAuth) hata gövdesi. */
+type HataGovdesi = { message?: string; error_description?: string; error?: string; details?: Record<string, unknown> };
+
 type Secenek = {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   body?: unknown;
@@ -70,7 +73,7 @@ type Secenek = {
   yeniden?: boolean;
 };
 
-export async function api<T = any>(yol: string, secenek: Secenek = {}): Promise<T> {
+export async function api<T = unknown>(yol: string, secenek: Secenek = {}): Promise<T> {
   const { method = "GET", body, ham, turu, form, basliklar = {}, yeniden = false } = secenek;
   // Yalnızca göreli yol: jeton hiçbir zaman başka bir ana makineye gitmesin.
   if (!yol.startsWith("/") || yol.startsWith("//")) throw new ApiHatasi("Geçersiz istek yolu.", 0);
@@ -130,25 +133,26 @@ export async function api<T = any>(yol: string, secenek: Secenek = {}): Promise<
     oturumDustu();
   }
 
-  let veri: any = null;
+  let veri: unknown = null;
   try {
-    veri = metin ? JSON.parse(metin) : null;
+    veri = metin ? (JSON.parse(metin) as unknown) : null;
   } catch {
     veri = null;
   }
 
   if (!yanit.ok) {
-    const mesaj = veri?.message || veri?.error_description || `İstek başarısız (${yanit.status}).`;
-    throw new ApiHatasi(mesaj, yanit.status, veri?.error, veri?.details);
+    const hata = (veri ?? {}) as HataGovdesi;
+    const mesaj = hata.message || hata.error_description || `İstek başarısız (${yanit.status}).`;
+    throw new ApiHatasi(mesaj, yanit.status, hata.error, hata.details);
   }
   return veri as T;
 }
 
-api.get = <T = any>(yol: string, basliklar?: Record<string, string>) => api<T>(yol, { basliklar });
-api.post = <T = any>(yol: string, body: unknown = {}) => api<T>(yol, { method: "POST", body });
-api.put = <T = any>(yol: string, body: unknown = {}) => api<T>(yol, { method: "PUT", body });
-api.patch = <T = any>(yol: string, body: unknown = {}) => api<T>(yol, { method: "PATCH", body });
-api.delete = <T = any>(yol: string) => api<T>(yol, { method: "DELETE" });
+api.get = <T = unknown>(yol: string, basliklar?: Record<string, string>) => api<T>(yol, { basliklar });
+api.post = <T = unknown>(yol: string, body: unknown = {}) => api<T>(yol, { method: "POST", body });
+api.put = <T = unknown>(yol: string, body: unknown = {}) => api<T>(yol, { method: "PUT", body });
+api.patch = <T = unknown>(yol: string, body: unknown = {}) => api<T>(yol, { method: "PATCH", body });
+api.delete = <T = unknown>(yol: string) => api<T>(yol, { method: "DELETE" });
 
 /** Sorgu dizesi; boş değerler atlanır. */
 export function sorgu(degerler: Record<string, string | number | null | undefined>) {

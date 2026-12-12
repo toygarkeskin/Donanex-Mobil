@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errors";
 import { useState } from "react";
 import { ScrollView, Text } from "react-native";
 import { api } from "@/lib/api";
@@ -22,8 +23,8 @@ export default function SiparisTakip() {
     setAraniyor(true);
     try {
       setSiparis(await api.post<Siparis>("/orders/track", { orderNumber: numara.trim().toUpperCase(), trackingCode: kodTemizle(kod) }));
-    } catch (e: any) {
-      setHata(e.message);
+    } catch (e) {
+      setHata(errorMessage(e));
     } finally {
       setAraniyor(false);
     }

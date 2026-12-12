@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errors";
 import { useState } from "react";
 import { KeyboardAvoidingView, Linking, Platform, ScrollView, StyleSheet, Text } from "react-native";
 import { Redirect } from "expo-router";
@@ -41,8 +42,8 @@ export default function MagazaBasvurusu() {
       });
       setSonuc(r.message);
       await yenile();
-    } catch (e: any) {
-      setHata(e.message);
+    } catch (e) {
+      setHata(errorMessage(e));
     } finally {
       setGonderiliyor(false);
     }

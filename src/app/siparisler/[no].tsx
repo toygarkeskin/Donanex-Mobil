@@ -1,5 +1,7 @@
+import { onayla } from "@/lib/onay";
+import { errorMessage } from "@/lib/errors";
 import { useCallback, useState } from "react";
-import { Alert, Platform, ScrollView } from "react-native";
+import { ScrollView } from "react-native";
 import { Redirect, Stack, useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { api, bulunamadi } from "@/lib/api";
 import { useOturum } from "@/state/Oturum";
@@ -27,7 +29,7 @@ export default function SiparisSayfasi() {
         setDurum("hazir");
       })
       .catch((e) => {
-        setHataMetni(e?.message ?? "");
+        setHataMetni(errorMessage(e));
         // Zaten yüklü sipariş varken gelen geçici hata ekranı boşaltmasın.
         setDurum((d) => (d === "hazir" ? d : bulunamadi(e) ? "yok" : "hata"));
       });
@@ -51,19 +53,20 @@ export default function SiparisSayfasi() {
       await api.post(`/me/orders/${siparis.id}/cancel`);
       setSiparis(await api.get<Siparis>(`/me/orders/${no}`));
       mesaj("Sipariş iptal edildi, stok iade edildi.", "basari");
-    } catch (e: any) {
-      mesaj(e.message, "hata");
+    } catch (e) {
+      mesaj(errorMessage(e), "hata");
     } finally {
       setIptalEdiliyor(false);
     }
   }
 
   function iptalSor() {
-    if (Platform.OS === "web") return void iptal();
-    Alert.alert("Siparişi iptal et", `${siparis?.orderNumber} numaralı sipariş iptal edilecek. Bu işlem geri alınamaz.`, [
-      { text: "Vazgeç", style: "cancel" },
-      { text: "İptal et", style: "destructive", onPress: () => void iptal() }
-    ]);
+    onayla(
+      "Siparişi iptal et",
+      `${siparis?.orderNumber} numaralı sipariş iptal edilecek. Bu işlem geri alınamaz.`,
+      "İptal et",
+      () => void iptal()
+    );
   }
 
   if (hazir && !kullanici) return <Redirect href="/giris" />;

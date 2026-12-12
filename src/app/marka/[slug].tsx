@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errors";
 import { useCallback, useEffect, useState } from "react";
 import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
@@ -44,7 +45,7 @@ export default function MarkaSayfasi() {
         return urunleriYenile();
       })
       .catch((e) => {
-        setHataMetni(e?.message ?? "");
+        setHataMetni(errorMessage(e));
         setDurum((d) => (d === "hazir" ? d : bulunamadi(e) ? "yok" : "hata"));
       });
   }, [slug, urunleriYenile]);

@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errors";
 import { useCallback, useEffect, useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Redirect, useRouter } from "expo-router";
@@ -75,8 +76,8 @@ export default function Guvenlik() {
   const yukle = useCallback(async () => {
     try {
       setVeri(await api.get<Bakis>("/me/security"));
-    } catch (e: any) {
-      mesaj(e.message, "hata");
+    } catch (e) {
+      mesaj(errorMessage(e), "hata");
     }
   }, [mesaj]);
 
@@ -95,8 +96,8 @@ export default function Guvenlik() {
         await api.delete(`/me/sessions/${o.id}`);
         mesaj("Oturum kapatıldı.", "basari");
         await yukle();
-      } catch (e: any) {
-        mesaj(e.message, "hata");
+      } catch (e) {
+        mesaj(errorMessage(e), "hata");
       }
     });
 
@@ -106,8 +107,8 @@ export default function Guvenlik() {
         const r = await api.post<{ revoked: number }>("/me/sessions/revoke-others", {});
         mesaj(r.revoked ? `${r.revoked} oturum kapatıldı.` : "Kapatılacak başka oturum yok.", "basari");
         await yukle();
-      } catch (e: any) {
-        mesaj(e.message, "hata");
+      } catch (e) {
+        mesaj(errorMessage(e), "hata");
       }
     });
 

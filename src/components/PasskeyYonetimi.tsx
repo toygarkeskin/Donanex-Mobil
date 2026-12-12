@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errors";
 import { useCallback, useEffect, useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 import { api } from "@/lib/api";
@@ -32,8 +33,8 @@ export function PasskeyYonetimi({ onDegisti }: { onDegisti?: () => void }) {
     setHata("");
     try {
       setListe((await api.get<{ items: Passkey[] }>("/me/passkeys")).items);
-    } catch (e: any) {
-      setHata(e?.message ?? "Yüklenemedi.");
+    } catch (e) {
+      setHata(errorMessage(e, "Yüklenemedi."));
     }
   }, []);
 
@@ -46,8 +47,8 @@ export function PasskeyYonetimi({ onDegisti }: { onDegisti?: () => void }) {
       await api.patch(`/me/passkeys/${p.id}`, { name: yeniAd.trim() });
       setDuzenlenen(null);
       await yukle();
-    } catch (e: any) {
-      mesaj(e.message, "hata");
+    } catch (e) {
+      mesaj(errorMessage(e), "hata");
     }
   }
 
@@ -58,8 +59,8 @@ export function PasskeyYonetimi({ onDegisti }: { onDegisti?: () => void }) {
         mesaj("Passkey silindi.", "basari");
         await yukle();
         onDegisti?.();
-      } catch (e: any) {
-        mesaj(e.message, "hata");
+      } catch (e) {
+        mesaj(errorMessage(e), "hata");
       }
     });
 

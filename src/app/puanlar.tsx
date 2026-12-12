@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errors";
 import { useCallback, useState } from "react";
 import { FlatList, StyleSheet, Text, View } from "react-native";
 import { Redirect, useFocusEffect } from "expo-router";
@@ -36,8 +37,8 @@ export default function Puanlar() {
           setVeri({ balance: r.balance ?? 0, items: r.items ?? [] });
           setHata("");
         })
-        .catch((e: any) => {
-          setHata(e.message);
+        .catch((e) => {
+          setHata(errorMessage(e));
           setVeri((o) => o ?? { balance: 0, items: [] });
         });
     }, [kullanici])

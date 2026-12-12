@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errors";
 import { useCallback, useEffect, useState } from "react";
 import {
   KeyboardAvoidingView,
@@ -87,8 +88,8 @@ export default function Ayarlar() {
       });
       await yenile();
       mesaj(r.message ?? "Bilgileriniz güncellendi.", "basari");
-    } catch (e: any) {
-      mesaj(e.message, "hata");
+    } catch (e) {
+      mesaj(errorMessage(e), "hata");
     } finally {
       setProfilKaydediliyor(false);
     }
@@ -104,8 +105,8 @@ export default function Ayarlar() {
       if (r.alreadyVerified) await yenile();
       else setDogrulamaGitti(true);
       mesaj(r.message, "basari");
-    } catch (e: any) {
-      mesaj(e.message, "hata");
+    } catch (e) {
+      mesaj(errorMessage(e), "hata");
     } finally {
       setDogrulamaGidiyor(false);
     }
@@ -131,8 +132,8 @@ export default function Ayarlar() {
       await cikis();
       mesaj("Parolanız değiştirildi. Yeni parolanızla giriş yapın.", "basari");
       router.replace("/giris");
-    } catch (e: any) {
-      setParolaHatasi(e.message);
+    } catch (e) {
+      setParolaHatasi(errorMessage(e));
     } finally {
       setParolaKaydediliyor(false);
     }
@@ -143,8 +144,8 @@ export default function Ayarlar() {
       const r = await api.delete<{ message?: string }>("/me/trusted-devices");
       mesaj(r?.message ?? "Hatırlanan cihazlar unutuldu.", "basari");
       await sayilariYukle();
-    } catch (e: any) {
-      mesaj(e.message, "hata");
+    } catch (e) {
+      mesaj(errorMessage(e), "hata");
     }
   }
 
@@ -169,8 +170,8 @@ export default function Ayarlar() {
           "bilgi",
         );
       }
-    } catch (e: any) {
-      mesaj(e.message, "hata");
+    } catch (e) {
+      mesaj(errorMessage(e), "hata");
     } finally {
       setVeriIniyor(false);
     }
@@ -189,8 +190,8 @@ export default function Ayarlar() {
       await cikis().catch(() => {});
       mesaj("Hesabınız silindi.", "basari");
       router.replace("/");
-    } catch (e: any) {
-      setSilmeHatasi(e.message);
+    } catch (e) {
+      setSilmeHatasi(errorMessage(e));
     } finally {
       setSiliniyor(false);
     }

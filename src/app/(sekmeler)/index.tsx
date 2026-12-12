@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errors";
 import { useCallback, useEffect, useState } from "react";
 import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
@@ -68,8 +69,8 @@ export default function AnaSayfa() {
       setBannerlar(b.items ?? []);
       setMarkalar([...(r.items ?? [])].sort((x, y) => y.productCount - x.productCount));
       setDurum("hazir");
-    } catch (e: any) {
-      setHata(e.message);
+    } catch (e) {
+      setHata(errorMessage(e));
       setDurum("hata");
     }
   }, []);

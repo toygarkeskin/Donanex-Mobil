@@ -1,5 +1,7 @@
+import { onayla } from "@/lib/onay";
+import { errorMessage } from "@/lib/errors";
 import { useCallback, useEffect, useState } from "react";
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Redirect } from "expo-router";
 import { api } from "@/lib/api";
 import { useOturum } from "@/state/Oturum";
@@ -33,8 +35,8 @@ export default function Adresler() {
   const yukle = useCallback(async () => {
     try {
       setListe((await api.get<{ items: Adres[] }>("/me/addresses")).items);
-    } catch (e: any) {
-      mesaj(e.message, "hata");
+    } catch (e) {
+      mesaj(errorMessage(e), "hata");
       setListe((o) => o ?? []);
     }
   }, [mesaj]);
@@ -62,8 +64,8 @@ export default function Adresler() {
       mesaj("Adresiniz kaydedildi.", "basari");
       setDuzenlenen(null);
       await yukle();
-    } catch (e: any) {
-      mesaj(e.message, "hata");
+    } catch (e) {
+      mesaj(errorMessage(e), "hata");
     } finally {
       setKaydediliyor(false);
     }
@@ -75,19 +77,11 @@ export default function Adresler() {
         await api.delete(`/me/addresses/${adres.id}`);
         mesaj("Adres silindi.", "bilgi");
         await yukle();
-      } catch (e: any) {
-        mesaj(e.message, "hata");
+      } catch (e) {
+        mesaj(errorMessage(e), "hata");
       }
     };
-    // Web önizlemesinde Alert düğmeleri yok; tarayıcının onayı kullanılıyor.
-    if (Platform.OS === "web") {
-      if (globalThis.confirm?.(`"${adres.title || adres.line}" adresi silinsin mi?`)) void yap();
-      return;
-    }
-    Alert.alert("Adres silinsin mi?", adres.title || adres.line, [
-      { text: "Vazgeç", style: "cancel" },
-      { text: "Sil", style: "destructive", onPress: () => void yap() }
-    ]);
+    onayla("Adres silinsin mi?", adres.title || adres.line, "Sil", () => void yap());
   }
 
   if (duzenlenen) {

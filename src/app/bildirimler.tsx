@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errors";
 import { useCallback, useEffect, useState } from "react";
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { Redirect, Stack, useRouter } from "expo-router";
@@ -44,8 +45,8 @@ export default function Bildirimler() {
       const r = await api.get<{ items: Bildirim[]; unread: number }>("/me/notifications");
       setListe(r.items ?? []);
       setOkunmamis(r.unread ?? 0);
-    } catch (e: any) {
-      mesaj(e.message, "hata");
+    } catch (e) {
+      mesaj(errorMessage(e), "hata");
       setListe((o) => o ?? []);
     }
   }, [mesaj]);
@@ -68,8 +69,8 @@ export default function Bildirimler() {
     try {
       await api.post("/me/notifications/read-all");
       await yukle();
-    } catch (e: any) {
-      mesaj(e.message, "hata");
+    } catch (e) {
+      mesaj(errorMessage(e), "hata");
     }
   }
 

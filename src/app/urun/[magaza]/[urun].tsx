@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errors";
 import { useCallback, useEffect, useState } from "react";
 import {
   FlatList,
@@ -85,7 +86,7 @@ export default function UrunSayfasi() {
           r && setBenzerler((r.items ?? []).filter((b) => b.slug !== urunSlug)),
       )
       .catch((e) => {
-        setHataMetni(e?.message ?? "");
+        setHataMetni(errorMessage(e));
         // Ürün geldikten sonra benzer ürünler yüklenemezse sayfa açık kalır.
         setDurum((d) => (d === "hazir" ? d : bulunamadi(e) ? "yok" : "hata"));
       });
@@ -161,8 +162,8 @@ export default function UrunSayfasi() {
     try {
       await sepet.ekle(urun.id, adet);
       mesaj(`${adet} adet sepete eklendi.`, "basari");
-    } catch (e: any) {
-      mesaj(e.message, "hata");
+    } catch (e) {
+      mesaj(errorMessage(e), "hata");
     } finally {
       setEkleniyor(false);
     }

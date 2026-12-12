@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errors";
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text } from "react-native";
 import { useRouter } from "expo-router";
@@ -23,8 +24,8 @@ export default function ParolaUnuttum() {
     try {
       const r = await api.post<{ message: string }>("/auth/password/forgot", { email: email.trim() });
       setSonuc(r.message);
-    } catch (e: any) {
-      setHata(e.message);
+    } catch (e) {
+      setHata(errorMessage(e));
     } finally {
       setGonderiliyor(false);
     }

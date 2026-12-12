@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errors";
 import { useCallback, useEffect, useState } from "react";
 import { AppState, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
@@ -138,8 +139,8 @@ export default function OdemeEkrani() {
       } else {
         mesaj("Ödeme sonucu öğrenilemedi. Tekrar ödemeden önce siparişinizin durumunu kontrol edin.", "hata");
       }
-    } catch (e: any) {
-      mesaj(e.message, "hata");
+    } catch (e) {
+      mesaj(errorMessage(e), "hata");
     } finally {
       setIsleniyor(false);
     }
@@ -160,8 +161,8 @@ export default function OdemeEkrani() {
           : "Ödeme başarısız sayıldı, stok iade edildi.",
         outcome === "success" ? "basari" : "bilgi",
       );
-    } catch (e: any) {
-      mesaj(e.message, "hata");
+    } catch (e) {
+      mesaj(errorMessage(e), "hata");
     } finally {
       setIsleniyor(false);
     }

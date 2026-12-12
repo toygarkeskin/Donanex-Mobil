@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errors";
 import { useEffect, useRef, useState, type ComponentRef } from "react";
 import {
   KeyboardAvoidingView,
@@ -63,8 +64,8 @@ export default function Giris() {
       setKod("");
       setBekleme(30);
       setTimeout(() => kodAlani.current?.focus(), 250);
-    } catch (e: any) {
-      setHata(e.message);
+    } catch (e) {
+      setHata(errorMessage(e));
     } finally {
       setGonderiliyor(false);
     }
@@ -82,12 +83,12 @@ export default function Giris() {
         kurtarma,
       );
       bitti();
-    } catch (e: any) {
-      setHata(e.message);
+    } catch (e) {
+      setHata(errorMessage(e));
       setKod("");
       setKurtarmaKodu("");
       // Kod öldüyse (süre ya da deneme sınırı) parola adımına dönülüyor.
-      if (/yeniden giriş/i.test(e.message)) setBekleyen(null);
+      if (/yeniden giriş/i.test(errorMessage(e))) setBekleyen(null);
       else kodAlani.current?.focus();
     } finally {
       setGonderiliyor(false);
@@ -100,9 +101,9 @@ export default function Giris() {
     try {
       setBekleme(await oturum.koduYenidenGonder(bekleyen.challengeId));
       mesaj("Yeni kod gönderildi.", "basari");
-    } catch (e: any) {
-      setHata(e.message);
-      if (/yeniden giriş/i.test(e.message)) setBekleyen(null);
+    } catch (e) {
+      setHata(errorMessage(e));
+      if (/yeniden giriş/i.test(errorMessage(e))) setBekleyen(null);
     }
   }
 

@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errors";
 import { useCallback, useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
@@ -107,12 +108,18 @@ export function Yorumlar({ urunId, ozetGeldi }: { urunId: string; ozetGeldi?: (o
   }, [yukle]);
 
   async function fotoSec() {
-    const sonuc = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ["images"],
-      allowsMultipleSelection: true,
-      selectionLimit: EN_FAZLA_FOTO - fotolar.length,
-      quality: 0.8
-    });
+    let sonuc: ImagePicker.ImagePickerResult;
+    try {
+      sonuc = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        allowsMultipleSelection: true,
+        selectionLimit: EN_FAZLA_FOTO - fotolar.length,
+        quality: 0.8
+      });
+    } catch {
+      mesaj("Fotoğraf seçilemedi. Lütfen tekrar deneyin.", "hata");
+      return;
+    }
     if (sonuc.canceled) return;
     const uygun: ImagePicker.ImagePickerAsset[] = [];
     for (const f of sonuc.assets) {
@@ -136,8 +143,8 @@ export function Yorumlar({ urunId, ozetGeldi }: { urunId: string; ozetGeldi?: (o
       mesaj("Bildiriminiz alındı. Yorum incelenecek, teşekkürler.", "basari");
       setRaporAcik(null);
       await yukle(1);
-    } catch (e: any) {
-      mesaj(e.message, "hata");
+    } catch (e) {
+      mesaj(errorMessage(e), "hata");
     }
   }
 
@@ -168,8 +175,8 @@ export function Yorumlar({ urunId, ozetGeldi }: { urunId: string; ozetGeldi?: (o
       setFotolar([]);
       await yukle(1);
       await hakOku();
-    } catch (e: any) {
-      mesaj(e.message, "hata");
+    } catch (e) {
+      mesaj(errorMessage(e), "hata");
     } finally {
       setGonderiliyor(false);
     }

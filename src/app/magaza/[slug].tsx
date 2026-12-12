@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errors";
 import { useCallback, useEffect, useState } from "react";
 import { FlatList, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
@@ -40,7 +41,7 @@ export default function MagazaSayfasi() {
         return urunleriYenile();
       })
       .catch((e) => {
-        setHataMetni(e?.message ?? "");
+        setHataMetni(errorMessage(e));
         setDurum((d) => (d === "hazir" ? d : bulunamadi(e) ? "yok" : "hata"));
       });
   }, [slug, urunleriYenile]);

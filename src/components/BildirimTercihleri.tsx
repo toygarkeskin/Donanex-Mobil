@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errors";
 import { useCallback, useEffect, useState } from "react";
 import { StyleSheet, Switch, Text, View } from "react-native";
 import { api } from "@/lib/api";
@@ -34,8 +35,8 @@ export function BildirimTercihleri() {
     try {
       setKonular((await api.get<{ topics: Konu[] }>("/me/notification-preferences")).topics);
       setDegisti(false);
-    } catch (e: any) {
-      setHata(e?.message ?? "Yüklenemedi.");
+    } catch (e) {
+      setHata(errorMessage(e, "Yüklenemedi."));
     }
   }, []);
 
@@ -55,8 +56,8 @@ export function BildirimTercihleri() {
       const r = await api.put<{ message?: string }>("/me/notification-preferences", { topics: konular });
       mesaj(r.message || "Bildirim tercihleriniz kaydedildi.", "basari");
       setDegisti(false);
-    } catch (e: any) {
-      mesaj(e.message, "hata");
+    } catch (e) {
+      mesaj(errorMessage(e), "hata");
     } finally {
       setKaydediliyor(false);
     }

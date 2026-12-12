@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errors";
 import { useEffect, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
@@ -55,16 +56,16 @@ export default function Destek() {
       for (const ek of ekler) {
         try {
           await ekYukle(talep.id, ek);
-        } catch (e: any) {
-          yuklenemeyen.push(`${ek.ad} (${e.message})`);
+        } catch (e) {
+          yuklenemeyen.push(`${ek.ad} (${errorMessage(e)})`);
         }
       }
       setGonderildi({ ...talep, ekSayisi: ekler.length - yuklenemeyen.length, yuklenemeyen });
       setKonu("");
       setMetin("");
       setEkler([]);
-    } catch (e: any) {
-      setHata(e.message);
+    } catch (e) {
+      setHata(errorMessage(e));
     } finally {
       setGonderiliyor(false);
     }

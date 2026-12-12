@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errors";
 import { useCallback, useRef, useState } from "react";
 import { View } from "react-native";
 import { birlestir } from "@/lib/birlestir";
@@ -33,8 +34,8 @@ export function useSayfaliListe<T extends { id: string }>(getir: (no: number) =>
     try {
       const r = await getir(1);
       if (n === nesil.current) setVeri({ ...r, kaynak: getir });
-    } catch (e: any) {
-      if (n === nesil.current) setSorun({ kaynak: getir, mesaj: e.message });
+    } catch (e) {
+      if (n === nesil.current) setSorun({ kaynak: getir, mesaj: errorMessage(e) });
     }
   }, [getir]);
 
@@ -47,8 +48,8 @@ export function useSayfaliListe<T extends { id: string }>(getir: (no: number) =>
     try {
       const r = await getir(guncel.page + 1);
       if (n === nesil.current) setVeri({ ...r, items: birlestir(guncel.items, r.items), kaynak: getir });
-    } catch (e: any) {
-      if (n === nesil.current) setSorun({ kaynak: getir, mesaj: e.message, ek: true });
+    } catch (e) {
+      if (n === nesil.current) setSorun({ kaynak: getir, mesaj: errorMessage(e), ek: true });
     } finally {
       if (surenEk.current === n) surenEk.current = null;
       if (n === nesil.current) setEkYukleniyor(false);

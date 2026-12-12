@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errors";
 import { useState } from "react";
 import {
   Pressable,
@@ -29,8 +30,8 @@ export default function Sepet() {
     setMesgul(urunId);
     try {
       await fn();
-    } catch (e: any) {
-      mesaj(e.message, "hata");
+    } catch (e) {
+      mesaj(errorMessage(e), "hata");
     } finally {
       setMesgul(null);
     }

@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errors";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useRouter } from "expo-router";
 import { api } from "@/lib/api";
@@ -61,8 +62,8 @@ export function FavoriSaglayici({ children }: { children: ReactNode }) {
           setIds((x) => [...x, id]);
           mesaj("Favorilere eklendi.", "basari");
         }
-      } catch (e: any) {
-        mesaj(e.message, "hata");
+      } catch (e) {
+        mesaj(errorMessage(e), "hata");
       } finally {
         setMesgul((m) => m.filter((y) => y !== id));
       }

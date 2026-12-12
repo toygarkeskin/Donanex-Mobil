@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errors";
 import { useState } from "react";
 import { ScrollView, Text } from "react-native";
 import { useRouter } from "expo-router";
@@ -49,8 +50,8 @@ export default function SunucuAyari() {
       await sepet.yukle();
       mesaj("Sunucu adresi kaydedildi.", "basari");
       router.replace("/");
-    } catch (e: any) {
-      setHata(e.message);
+    } catch (e) {
+      setHata(errorMessage(e));
     } finally {
       setDeneniyor(false);
     }
@@ -69,8 +70,8 @@ export default function SunucuAyari() {
         "Değiştir",
         () => void uygula(yeni)
       );
-    } catch (e: any) {
-      setHata(e.message);
+    } catch (e) {
+      setHata(errorMessage(e));
     } finally {
       setDeneniyor(false);
     }

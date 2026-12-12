@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errors";
 import { useEffect, useState } from "react";
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { Image } from "expo-image";
@@ -34,7 +35,7 @@ export default function Magazalar() {
           setHata("");
         })
         .catch((e) => {
-          setHata(e.message);
+          setHata(errorMessage(e));
           setListe((o) => o ?? []);
         });
     }, 250);

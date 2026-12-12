@@ -1,5 +1,6 @@
+import { onayla } from "@/lib/onay";
 import { useCallback, useState } from "react";
-import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { api } from "@/lib/api";
@@ -72,12 +73,7 @@ export default function Hesap() {
       await cikis();
       mesaj("Çıkış yapıldı.", "bilgi");
     };
-    // Web önizlemesinde Alert düğmeleri yok; doğrudan çıkılıyor.
-    if (Platform.OS === "web") return void yap();
-    Alert.alert("Çıkış yap", "Hesabınızdan çıkmak istiyor musunuz?", [
-      { text: "Vazgeç", style: "cancel" },
-      { text: "Çıkış yap", style: "destructive", onPress: () => void yap() }
-    ]);
+    onayla("Çıkış yap", "Hesabınızdan çıkmak istiyor musunuz?", "Çıkış yap", () => void yap());
   }
 
   return (
