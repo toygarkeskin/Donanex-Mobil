@@ -11,6 +11,10 @@ npx expo start
 
 Sunucu adresi kurallarını [bütünleşme belgesi](../api/BACKEND-INTEGRATION.md) anlatır.
 
+## Web önizlemesi
+
+`npx expo start` + **w** arayüzü açar ama veri gelmez: uygulama web'de API'yi sayfanın kendi adresinden ister ve Donanex sunucusu başka kökene CORS izni vermez. Web'de denemek için `/api` ile `/oauth` yollarını 8090'a ileten bir vekil gerekir; depoda böyle bir vekil yok.
+
 ## Denetimler
 
 ```bash

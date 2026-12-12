@@ -7,7 +7,7 @@
 | iOS yerel derleme | Hiç alınmadı |
 | Android yerel derleme | Hiç alınmadı |
 | iPad | `supportsTablet: true`, tablet düzeni yok ve denenmedi |
-| Web | Yalnızca geliştirme önizlemesi |
+| Web | Geliştirme önizlemesi; temel akışlar denendi |
 
 - Yön yalnızca dikey; tema yalnızca açık.
 - Asgari işletim sistemi sürümleri Expo SDK 58 varsayılanlarıdır.

@@ -5,7 +5,8 @@ Etiketler: **DOĞRULANDI** (çalıştırılarak görüldü), **UYGULANDI** (kod 
 | Alan | Durum |
 |---|---|
 | Tip kontrolü, lint, birim testleri, expo-doctor | DOĞRULANDI |
-| Anonim API sözleşmeleri (yerel sunucu) | DOĞRULANDI |
+| API sözleşmeleri (yerel sunucu) | DOĞRULANDI |
+| Kayıt, giriş, sepet, benzetim siparişi (web önizlemesi) | DOĞRULANDI |
 | Oturum ve jeton yönetimi | UYGULANDI (kurallar testli) |
 | Sunucu adresi güvenliği | UYGULANDI (denetim testli) |
 | Sepet, sipariş, benzetim ödemesi | UYGULANDI |

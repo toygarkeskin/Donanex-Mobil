@@ -15,7 +15,7 @@
 | Konu | Açıklama |
 |---|---|
 | Test kapsamı | Yalnızca birim; ekranlar ve `Oturum`/`Sepet` sağlayıcıları testsiz |
-| Cihaz doğrulaması | Hiçbir değişiklik cihazda görülmedi |
+| Cihaz doğrulaması | Temel akışlar yalnızca web önizlemesinde görüldü; cihazda değil |
 | Tipler | API yanıtlarının bir bölümü `any`; çalışma anında şema doğrulaması yok |
 | Büyük dosyalar | Ürün, ayarlar ve giriş ekranları tek dosyada uzun |
 | Gözlemlenebilirlik | Çökme ya da hata raporlama yok |

@@ -56,7 +56,8 @@ bulup `http://<bilgisayar>:8090` adresine bağlanır.
   ister. Telefonda Expo Go → Profile → Log in; bilgisayarda `npx expo login`.
 - **Windows PowerShell** "running scripts is disabled" derse komutları `npx.cmd` / `npm.cmd` ile
   çalıştırın (ayar değiştirmeye gerek yok).
-- Telefonsuz bakmak için `npx expo start` açıkken **w**: tarayıcıda açılır.
+- Tarayıcı önizlemesi (**w**) veri için API vekili ister:
+  [yerel geliştirme](docs/development/LOCAL-DEVELOPMENT.md#web-önizlemesi).
 
 Telefon bilgisayara aynı Wi-Fi'dan ulaşamıyorsa (güvenlik duvarı, misafir ağı):
 

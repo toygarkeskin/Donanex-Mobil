@@ -2,7 +2,7 @@
 
 Uygulamanın kendi sunucusu yoktur; web ile aynı API'yi kullanır. Sözleşmeler [toygarkeskin/Donanex](https://github.com/toygarkeskin/Donanex) deposunun `7f441d8` işlemesine karşı **kaynak kod okunarak** doğrulandı. Sunucu deposunda değişiklik yapılmadı.
 
-Ayrıca yerelde çalışan bir Donanex sunucusuna karşı şu uçlar istekle denendi: sağlık, ürünler, kategoriler, ödeme kipi, misafir sepeti (`X-Sepet` ile ekle, oku, sil), PKCE ile `authorize`, geçersiz yenileme jetonu (401 `invalid_grant`) ve jetonsuz `/me` (401). Giriş yapılarak yapılan akışlar canlı denenmedi.
+Ayrıca yerelde çalışan bir Donanex sunucusuna karşı şu uçlar istekle denendi: sağlık, ürünler, kategoriler, ödeme kipi, misafir sepeti (`X-Sepet` ile ekle, oku, sil), PKCE ile `authorize`, geçersiz yenileme jetonu (401 `invalid_grant`) ve jetonsuz `/me` (401). Kayıt, giriş, sepet, sipariş ve benzetim ödemesi ayrıca [web önizlemesinde](../audit/TEST-RESULTS.md#web-önizlemesinde-elle-deneme) denendi.
 
 ## Sunucu adresi seçimi (`src/lib/sunucu.ts`)
 

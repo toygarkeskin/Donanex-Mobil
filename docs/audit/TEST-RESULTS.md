@@ -20,12 +20,27 @@ Geliştirme araçları dahil kurulumda npm 20 "moderate" uyarı bildirdi; `--for
 
 Sunucu ve ödeme adresi denetimi, jeton yenileme kuralları, sunucuya bağlı jeton kaydı, API istemcisi (401 tekrarı, zaman aşımı, yol denetimi), OAuth `state`, QR ve bildirim bağlantısı ayrıştırma, istek sırası, sayfa birleştirme, para ve tarih biçimi.
 
+## Web önizlemesinde elle deneme
+
+Web paketi (`npx expo export --platform web`), API'yi aynı adresten veren geçici bir vekille yerel Donanex sunucusuna karşı çalıştırıldı. Test hesabı ve test siparişi kullanıldı.
+
+| Akış | Sonuç |
+|---|---|
+| Misafir sepetine ekleme, sayfa yenilenince sepetin durması | Geçti |
+| Kayıt; yenileme sonrası oturumun geri gelmesi; sepetin hesaba taşınması | Geçti |
+| Sipariş ve benzetim ödemesi; sonrasında sepetin yüklenmesi | Geçti |
+| Internet `http` adresinin reddedilmesi | Geçti |
+| Çıkışta jetonun silinmesi; parola + e-posta koduyla giriş | Geçti |
+| Sunucu 503 verirken açılış: jeton durur, sepet hata gösterir; sunucu dönünce oturum açık | Geçti |
+
+Web'de jeton `localStorage`'dadır; bu deneme cihaz denemesinin yerini tutmaz.
+
 ## Çalıştırılmayanlar
 
 | Test | Neden |
 |---|---|
 | Ekran (bileşen) ve uçtan uca testler | Yazılmadı |
 | iOS / Android cihaz ya da benzetici | Bu çalışmada cihaz kullanılmadı |
-| Giriş, sipariş ve ödeme akışlarının canlı denemesi | Yapılmadı; yalnızca [anonim uçlar](../api/BACKEND-INTEGRATION.md) denendi |
+| Sunucu değiştirme onayı, QR, destek ekleri, yorum, iyzico | Denenmedi |
 | CI ve CodeQL | Dal henüz gönderilmedi |
 | Temiz `npm ci` (yeni kilit dosyasıyla) | CI'de doğrulanacak; kilit dosyasında mevcut paketlerin sürümü değişmedi |
