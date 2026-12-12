@@ -1,13 +1,13 @@
-import { onayla } from "@/lib/onay";
+import { confirmAction } from "@/lib/confirm";
 import { errorMessage } from "@/lib/errors";
 import { useCallback, useEffect, useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Redirect } from "expo-router";
 import { api } from "@/lib/api";
-import { useOturum } from "@/state/Oturum";
-import { useMesaj } from "@/components/Mesaj";
-import { Alan, Bos, Buton, Kart, Yukleniyor } from "@/components/Ui";
-import { bosluk, renk } from "@/tema";
+import { useSession } from "@/features/auth/session";
+import { useToast } from "@/components/toast";
+import { Field, EmptyState, Button, Card, Loading } from "@/components/ui";
+import { spacing, colors } from "@/theme";
 
 interface Adres {
   id: string;
@@ -25,8 +25,8 @@ const BOS: Form = { title: "", fullName: "", phone: "", city: "", district: "", 
 
 /** Kayıtlı adresler: ekle, düzenle, sil (web'deki Hesabım > Adreslerim). Ödemede hazır gelir. */
 export default function Adresler() {
-  const { kullanici, hazir } = useOturum();
-  const mesaj = useMesaj();
+  const { kullanici, hazir } = useSession();
+  const mesaj = useToast();
   const [liste, setListe] = useState<Adres[] | null>(null);
   const [duzenlenen, setDuzenlenen] = useState<string | "yeni" | null>(null);
   const [form, setForm] = useState<Form>(BOS);
@@ -46,7 +46,7 @@ export default function Adresler() {
   }, [kullanici, yukle]);
 
   if (hazir && !kullanici) return <Redirect href="/giris" />;
-  if (!liste) return <Yukleniyor />;
+  if (!liste) return <Loading />;
 
   const alan = (ad: keyof Form) => (deger: string) => setForm((f) => ({ ...f, [ad]: deger }));
 
@@ -81,43 +81,43 @@ export default function Adresler() {
         mesaj(errorMessage(e), "hata");
       }
     };
-    onayla("Adres silinsin mi?", adres.title || adres.line, "Sil", () => void yap());
+    confirmAction("Adres silinsin mi?", adres.title || adres.line, "Sil", () => void yap());
   }
 
   if (duzenlenen) {
     const tamam = form.fullName.trim() && form.phone.trim() && form.city.trim() && form.district.trim() && form.line.trim();
     return (
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <ScrollView contentContainerStyle={{ padding: bosluk.l, gap: bosluk.m }} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={{ padding: spacing.l, gap: spacing.m }} keyboardShouldPersistTaps="handled">
           <Text style={st.baslik}>{duzenlenen === "yeni" ? "Yeni adres" : "Adresi düzenle"}</Text>
-          <Alan etiket="Adres başlığı" ipucu="Örn. Ev, İş" value={form.title ?? ""} onChangeText={alan("title")} maxLength={60} />
-          <Alan etiket="Ad Soyad *" value={form.fullName} onChangeText={alan("fullName")} autoComplete="name" maxLength={150} />
-          <Alan etiket="Telefon *" value={form.phone} onChangeText={alan("phone")} keyboardType="phone-pad" autoComplete="tel" maxLength={30} />
-          <View style={{ flexDirection: "row", gap: bosluk.m }}>
+          <Field etiket="Adres başlığı" ipucu="Örn. Ev, İş" value={form.title ?? ""} onChangeText={alan("title")} maxLength={60} />
+          <Field etiket="Ad Soyad *" value={form.fullName} onChangeText={alan("fullName")} autoComplete="name" maxLength={150} />
+          <Field etiket="Telefon *" value={form.phone} onChangeText={alan("phone")} keyboardType="phone-pad" autoComplete="tel" maxLength={30} />
+          <View style={{ flexDirection: "row", gap: spacing.m }}>
             <View style={{ flex: 1 }}>
-              <Alan etiket="İl *" value={form.city} onChangeText={alan("city")} maxLength={80} />
+              <Field etiket="İl *" value={form.city} onChangeText={alan("city")} maxLength={80} />
             </View>
             <View style={{ flex: 1 }}>
-              <Alan etiket="İlçe *" value={form.district} onChangeText={alan("district")} maxLength={80} />
+              <Field etiket="İlçe *" value={form.district} onChangeText={alan("district")} maxLength={80} />
             </View>
           </View>
-          <Alan etiket="Posta kodu" value={form.postalCode ?? ""} onChangeText={alan("postalCode")} keyboardType="number-pad" maxLength={10} />
-          <Alan etiket="Açık adres *" value={form.line} onChangeText={alan("line")} multiline maxLength={500} />
-          <Buton baslik="Kaydet" yukleniyor={kaydediliyor} disabled={!tamam} onPress={kaydet} />
-          <Buton baslik="Vazgeç" tur="ikincil" onPress={() => setDuzenlenen(null)} />
+          <Field etiket="Posta kodu" value={form.postalCode ?? ""} onChangeText={alan("postalCode")} keyboardType="number-pad" maxLength={10} />
+          <Field etiket="Açık adres *" value={form.line} onChangeText={alan("line")} multiline maxLength={500} />
+          <Button baslik="Kaydet" yukleniyor={kaydediliyor} disabled={!tamam} onPress={kaydet} />
+          <Button baslik="Vazgeç" tur="ikincil" onPress={() => setDuzenlenen(null)} />
         </ScrollView>
       </KeyboardAvoidingView>
     );
   }
 
   return (
-    <ScrollView contentContainerStyle={{ padding: bosluk.l, gap: bosluk.m }}>
-      <Buton baslik="Yeni adres" ikon="add" onPress={() => ac()} />
+    <ScrollView contentContainerStyle={{ padding: spacing.l, gap: spacing.m }}>
+      <Button baslik="Yeni adres" ikon="add" onPress={() => ac()} />
       {liste.length === 0 ? (
-        <Bos ikon="location-outline" baslik="Kayıtlı adresiniz yok" aciklama="Eklediğiniz adresler ödeme adımında hazır gelir." />
+        <EmptyState ikon="location-outline" baslik="Kayıtlı adresiniz yok" aciklama="Eklediğiniz adresler ödeme adımında hazır gelir." />
       ) : (
         liste.map((a) => (
-          <Kart key={a.id} style={{ gap: 4 }}>
+          <Card key={a.id} style={{ gap: 4 }}>
             {a.title ? <Text style={st.adresBaslik}>{a.title}</Text> : null}
             <Text style={st.satir}>
               {a.fullName} · {a.phone}
@@ -127,11 +127,11 @@ export default function Adresler() {
               {a.district} / {a.city}
               {a.postalCode ? ` · ${a.postalCode}` : ""}
             </Text>
-            <View style={{ flexDirection: "row", gap: bosluk.s, marginTop: bosluk.s }}>
-              <Buton baslik="Düzenle" tur="ikincil" kucuk onPress={() => ac(a)} style={{ flex: 1 }} />
-              <Buton baslik="Sil" tur="hayalet" kucuk onPress={() => sil(a)} style={{ flex: 1 }} />
+            <View style={{ flexDirection: "row", gap: spacing.s, marginTop: spacing.s }}>
+              <Button baslik="Düzenle" tur="ikincil" kucuk onPress={() => ac(a)} style={{ flex: 1 }} />
+              <Button baslik="Sil" tur="hayalet" kucuk onPress={() => sil(a)} style={{ flex: 1 }} />
             </View>
-          </Kart>
+          </Card>
         ))
       )}
     </ScrollView>
@@ -139,7 +139,7 @@ export default function Adresler() {
 }
 
 const st = StyleSheet.create({
-  baslik: { fontSize: 20, fontWeight: "600", color: renk.murekkep900 },
-  adresBaslik: { fontSize: 15, fontWeight: "600", color: renk.murekkep900 },
-  satir: { fontSize: 14, color: renk.murekkep700, lineHeight: 20 }
+  baslik: { fontSize: 20, fontWeight: "600", color: colors.murekkep900 },
+  adresBaslik: { fontSize: 15, fontWeight: "600", color: colors.murekkep900 },
+  satir: { fontSize: 14, color: colors.murekkep700, lineHeight: 20 }
 });

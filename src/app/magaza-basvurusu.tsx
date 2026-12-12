@@ -3,10 +3,10 @@ import { useState } from "react";
 import { KeyboardAvoidingView, Linking, Platform, ScrollView, StyleSheet, Text } from "react-native";
 import { Redirect } from "expo-router";
 import { api } from "@/lib/api";
-import { sunucu } from "@/lib/sunucu";
-import { useOturum } from "@/state/Oturum";
-import { Alan, Buton, Kart, Uyari } from "@/components/Ui";
-import { bosluk, renk } from "@/tema";
+import { getServerUrl } from "@/lib/server";
+import { useSession } from "@/features/auth/session";
+import { Field, Button, Card, Notice } from "@/components/ui";
+import { spacing, colors } from "@/theme";
 
 /**
  * Mağaza başvurusu (web'deki Hesabım > Mağaza aç). Başvuru yönetici
@@ -14,7 +14,7 @@ import { bosluk, renk } from "@/tema";
  * formları ve tablolar telefon ekranına göre değil.
  */
 export default function MagazaBasvurusu() {
-  const { kullanici, hazir, yenile } = useOturum();
+  const { kullanici, hazir, yenile } = useSession();
   const [ad, setAd] = useState("");
   const [aciklama, setAciklama] = useState("");
   const [eposta, setEposta] = useState("");
@@ -27,7 +27,7 @@ export default function MagazaBasvurusu() {
   if (hazir && !kullanici) return <Redirect href="/giris" />;
 
   const magazalar = kullanici?.stores ?? [];
-  const paneliAc = (slug?: string) => void Linking.openURL(`${sunucu()}/magaza${slug ? `/${slug}` : ""}`);
+  const paneliAc = (slug?: string) => void Linking.openURL(`${getServerUrl()}/magaza${slug ? `/${slug}` : ""}`);
 
   async function gonder() {
     setHata("");
@@ -51,10 +51,10 @@ export default function MagazaBasvurusu() {
 
   if (magazalar.length) {
     return (
-      <ScrollView contentContainerStyle={{ padding: bosluk.l, gap: bosluk.m }}>
-        <Uyari ton="iyi">Mağazanız var. Mağaza paneli (ürünler, siparişler, ekip) web sitesinde.</Uyari>
+      <ScrollView contentContainerStyle={{ padding: spacing.l, gap: spacing.m }}>
+        <Notice ton="iyi">Mağazanız var. Mağaza paneli (ürünler, siparişler, ekip) web sitesinde.</Notice>
         {magazalar.map((m) => (
-          <Buton key={m.id} baslik={`${m.name} paneli`} ikon="open-outline" tur="ikincil" onPress={() => paneliAc(m.slug)} />
+          <Button key={m.id} baslik={`${m.name} paneli`} ikon="open-outline" tur="ikincil" onPress={() => paneliAc(m.slug)} />
         ))}
       </ScrollView>
     );
@@ -64,16 +64,16 @@ export default function MagazaBasvurusu() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <ScrollView contentContainerStyle={{ padding: bosluk.l, gap: bosluk.m }} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={{ padding: spacing.l, gap: spacing.m }} keyboardShouldPersistTaps="handled">
         <Text style={st.alt}>{"Donanex’te satış yapmak için başvurun. Yönetici onayından sonra web sitesindeki mağaza panelinden ürün ekleyebilirsiniz."}</Text>
         {sonuc ? (
-          <Uyari ton="iyi">{sonuc}</Uyari>
+          <Notice ton="iyi">{sonuc}</Notice>
         ) : (
-          <Kart style={{ gap: bosluk.m }}>
-            {hata ? <Uyari ton="kotu">{hata}</Uyari> : null}
-            <Alan etiket="Mağaza adı *" ipucu="Müşterilerin göreceği ad." value={ad} onChangeText={setAd} maxLength={120} />
-            <Alan etiket="Mağaza açıklaması *" ipucu="Ne sattığınızı kısaca anlatın." value={aciklama} onChangeText={setAciklama} multiline maxLength={2000} />
-            <Alan
+          <Card style={{ gap: spacing.m }}>
+            {hata ? <Notice ton="kotu">{hata}</Notice> : null}
+            <Field etiket="Mağaza adı *" ipucu="Müşterilerin göreceği ad." value={ad} onChangeText={setAd} maxLength={120} />
+            <Field etiket="Mağaza açıklaması *" ipucu="Ne sattığınızı kısaca anlatın." value={aciklama} onChangeText={setAciklama} multiline maxLength={2000} />
+            <Field
               etiket="İletişim e-postası *"
               value={eposta}
               onChangeText={setEposta}
@@ -82,10 +82,10 @@ export default function MagazaBasvurusu() {
               autoComplete="email"
               maxLength={254}
             />
-            <Alan etiket="Telefon *" value={telefon} onChangeText={setTelefon} keyboardType="phone-pad" autoComplete="tel" maxLength={30} />
-            <Alan etiket="Vergi numarası" value={vergiNo} onChangeText={setVergiNo} keyboardType="number-pad" maxLength={30} />
-            <Buton baslik="Başvuruyu gönder" yukleniyor={gonderiliyor} disabled={!tamam} onPress={gonder} />
-          </Kart>
+            <Field etiket="Telefon *" value={telefon} onChangeText={setTelefon} keyboardType="phone-pad" autoComplete="tel" maxLength={30} />
+            <Field etiket="Vergi numarası" value={vergiNo} onChangeText={setVergiNo} keyboardType="number-pad" maxLength={30} />
+            <Button baslik="Başvuruyu gönder" yukleniyor={gonderiliyor} disabled={!tamam} onPress={gonder} />
+          </Card>
         )}
       </ScrollView>
     </KeyboardAvoidingView>
@@ -93,5 +93,5 @@ export default function MagazaBasvurusu() {
 }
 
 const st = StyleSheet.create({
-  alt: { fontSize: 14, color: renk.murekkep600, lineHeight: 20 }
+  alt: { fontSize: 14, color: colors.murekkep600, lineHeight: 20 }
 });

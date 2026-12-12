@@ -1,6 +1,6 @@
-import { ANAHTAR, ayar } from "./depo";
-import { sunucu } from "./sunucu";
-import type { YenilemeSonucu } from "./yenileme";
+import { STORAGE_KEYS, settingsStore } from "@/lib/storage";
+import { getServerUrl } from "@/lib/server";
+import type { RefreshResult } from "@/features/auth/token-refresh";
 
 /*
  * Tek HTTP istemcisi — web sitesindeki lib/api.js'in telefon karşılığı.
@@ -11,7 +11,7 @@ import type { YenilemeSonucu } from "./yenileme";
  *  - Misafir sepet kimliği çerezle değil X-Sepet başlığıyla taşınıyor;
  *    sunucu yeni sepet açınca kimliği aynı başlıkla geri veriyor.
  */
-export class ApiHatasi extends Error {
+export class ApiError extends Error {
   durum: number;
   kod?: string;
   /** Sunucunun hata ayrıntısı (ör. { reason: "auth_request_expired" }). */
@@ -30,7 +30,7 @@ export class ApiHatasi extends Error {
  * sunucunun verdiği 400/422) kaynağın olmadığı anlamına gelir; ağ kopması ya da
  * sunucu hatası geçicidir ve "Tekrar dene" ile çözülür.
  */
-export const bulunamadi = (e: unknown) => e instanceof ApiHatasi && [400, 404, 422].includes(e.durum);
+export const isNotFound = (e: unknown) => e instanceof ApiError && [400, 404, 422].includes(e.durum);
 
 /** Yanıt gelmezse ekran sonsuza kadar "yükleniyor" kalmasın. */
 const ZAMAN_ASIMI_MS = 20_000;
@@ -38,25 +38,25 @@ const YUKLEME_ZAMAN_ASIMI_MS = 90_000;
 
 let erisim: string | null = null;
 let sepetKimligi: string | null = null;
-let yenileyici: (() => Promise<YenilemeSonucu>) | null = null;
+let yenileyici: (() => Promise<RefreshResult>) | null = null;
 let oturumDustu: () => void = () => {};
 
-export const erisimAyarla = (jeton: string | null) => {
+export const setAccessToken = (jeton: string | null) => {
   erisim = jeton;
 };
 /** Korumalı dosyayı (talep eki) görsel bileşeninde göstermek için. */
-export const erisimJetonu = () => erisim;
-export const yenileyiciBagla = (fn: () => Promise<YenilemeSonucu>, dustu: () => void) => {
+export const getAccessToken = () => erisim;
+export const bindRefresher = (fn: () => Promise<RefreshResult>, dustu: () => void) => {
   yenileyici = fn;
   oturumDustu = dustu;
 };
 
-export async function sepetKimligiYukle() {
-  sepetKimligi = await ayar.get(ANAHTAR.sepet);
+export async function loadGuestCartId() {
+  sepetKimligi = await settingsStore.get(STORAGE_KEYS.sepet);
 }
-export async function sepetKimligiSil() {
+export async function clearGuestCartId() {
   sepetKimligi = null;
-  await ayar.del(ANAHTAR.sepet);
+  await settingsStore.del(STORAGE_KEYS.sepet);
 }
 
 /** Sunucunun (REST ve OAuth) hata gövdesi. */
@@ -76,8 +76,8 @@ type Secenek = {
 export async function api<T = unknown>(yol: string, secenek: Secenek = {}): Promise<T> {
   const { method = "GET", body, ham, turu, form, basliklar = {}, yeniden = false } = secenek;
   // Yalnızca göreli yol: jeton hiçbir zaman başka bir ana makineye gitmesin.
-  if (!yol.startsWith("/") || yol.startsWith("//")) throw new ApiHatasi("Geçersiz istek yolu.", 0);
-  const adres = `${sunucu()}${yol.startsWith("/oauth") ? "" : "/api"}${yol}`;
+  if (!yol.startsWith("/") || yol.startsWith("//")) throw new ApiError("Geçersiz istek yolu.", 0);
+  const adres = `${getServerUrl()}${yol.startsWith("/oauth") ? "" : "/api"}${yol}`;
 
   const headers: Record<string, string> = { Accept: "application/json", ...basliklar };
   let govde: BodyInit | undefined;
@@ -105,10 +105,10 @@ export async function api<T = unknown>(yol: string, secenek: Secenek = {}): Prom
     yanit = await fetch(adres, { method, headers, body: govde, signal: iptal.signal });
     metin = await yanit.text();
   } catch {
-    throw new ApiHatasi(
+    throw new ApiError(
       iptal.signal.aborted
         ? "Sunucu zamanında yanıt vermedi. Bağlantınızı kontrol edip tekrar deneyin."
-        : `Sunucuya ulaşılamadı (${sunucu()}). Bağlantınızı ya da Hesap > Sunucu adresi ayarını kontrol edin.`,
+        : `Sunucuya ulaşılamadı (${getServerUrl()}). Bağlantınızı ya da Hesap > Sunucu adresi ayarını kontrol edin.`,
       0
     );
   } finally {
@@ -118,7 +118,7 @@ export async function api<T = unknown>(yol: string, secenek: Secenek = {}): Prom
   const yeniSepet = yanit.headers.get("x-sepet");
   if (yeniSepet && !erisim) {
     sepetKimligi = yeniSepet;
-    void ayar.set(ANAHTAR.sepet, yeniSepet);
+    void settingsStore.set(STORAGE_KEYS.sepet, yeniSepet);
   }
 
   /*
@@ -129,7 +129,7 @@ export async function api<T = unknown>(yol: string, secenek: Secenek = {}): Prom
     if (erisim && erisim !== kullanilanErisim) return api<T>(yol, { ...secenek, yeniden: true });
     const sonuc = await yenileyici();
     if (sonuc.tur === "tamam") return api<T>(yol, { ...secenek, yeniden: true });
-    if (sonuc.tur === "gecici") throw new ApiHatasi("Oturum yenilenemedi. Bağlantınızı kontrol edip tekrar deneyin.", 0);
+    if (sonuc.tur === "gecici") throw new ApiError("Oturum yenilenemedi. Bağlantınızı kontrol edip tekrar deneyin.", 0);
     oturumDustu();
   }
 
@@ -143,7 +143,7 @@ export async function api<T = unknown>(yol: string, secenek: Secenek = {}): Prom
   if (!yanit.ok) {
     const hata = (veri ?? {}) as HataGovdesi;
     const mesaj = hata.message || hata.error_description || `İstek başarısız (${yanit.status}).`;
-    throw new ApiHatasi(mesaj, yanit.status, hata.error, hata.details);
+    throw new ApiError(mesaj, yanit.status, hata.error, hata.details);
   }
   return veri as T;
 }
@@ -155,7 +155,7 @@ api.patch = <T = unknown>(yol: string, body: unknown = {}) => api<T>(yol, { meth
 api.delete = <T = unknown>(yol: string) => api<T>(yol, { method: "DELETE" });
 
 /** Sorgu dizesi; boş değerler atlanır. */
-export function sorgu(degerler: Record<string, string | number | null | undefined>) {
+export function queryString(degerler: Record<string, string | number | null | undefined>) {
   const parca = Object.entries(degerler)
     .filter(([, v]) => v !== null && v !== undefined && v !== "")
     .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`);

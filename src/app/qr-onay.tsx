@@ -11,12 +11,12 @@ import {
 import { Redirect, useRouter } from "expo-router";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { api } from "@/lib/api";
-import { tarih } from "@/lib/bicim";
-import { belirtecAl } from "@/lib/qr";
-import { useOturum } from "@/state/Oturum";
-import { useMesaj } from "@/components/Mesaj";
-import { Alan, Buton, Kart, Uyari, Yukleniyor } from "@/components/Ui";
-import { bosluk, kose, renk } from "@/tema";
+import { formatDate } from "@/lib/format";
+import { parsePairingToken } from "@/features/auth/pairing-qr";
+import { useSession } from "@/features/auth/session";
+import { useToast } from "@/components/toast";
+import { Field, Button, Card, Notice, Loading } from "@/components/ui";
+import { spacing, radius, colors } from "@/theme";
 
 interface Istek {
   device: string;
@@ -31,9 +31,9 @@ interface Istek {
  * oturum isteği açan cihaza verilir, bu telefona değil.
  */
 export default function QrOnay() {
-  const { kullanici, hazir } = useOturum();
+  const { kullanici, hazir } = useSession();
   const router = useRouter();
-  const mesaj = useMesaj();
+  const mesaj = useToast();
   const [izin, izinIste] = useCameraPermissions();
   const [belirtec, setBelirtec] = useState<string | null>(null);
   const [istek, setIstek] = useState<Istek | null>(null);
@@ -50,7 +50,7 @@ export default function QrOnay() {
 
   async function okundu(veri: string, elle = false) {
     if (kilit.current || belirtec) return;
-    const t = belirtecAl(veri);
+    const t = parsePairingToken(veri);
     if (!t) {
       setHata("Bu bir Donanex giriş QR kodu değil.");
       return;
@@ -101,10 +101,10 @@ export default function QrOnay() {
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <ScrollView
-        contentContainerStyle={{ padding: bosluk.l, gap: bosluk.l }}
+        contentContainerStyle={{ padding: spacing.l, gap: spacing.l }}
         keyboardShouldPersistTaps="handled"
       >
-        {hata ? <Uyari ton="kotu">{hata}</Uyari> : null}
+        {hata ? <Notice ton="kotu">{hata}</Notice> : null}
 
         {!istek ? (
           <>
@@ -112,7 +112,7 @@ export default function QrOnay() {
               Yeni cihazda giriş ekranında &quot;Telefonla QR okutarak giriş
               yap&quot;ı seçin ve çıkan QR kodunu okutun.
             </Text>
-            {isleniyor ? <Yukleniyor yazi="İstek kontrol ediliyor…" /> : null}
+            {isleniyor ? <Loading yazi="İstek kontrol ediliyor…" /> : null}
             {Platform.OS !== "web" && izin?.granted && !isleniyor ? (
               <View style={st.kameraCerceve}>
                 <CameraView
@@ -124,52 +124,52 @@ export default function QrOnay() {
               </View>
             ) : null}
             {Platform.OS !== "web" && izin && !izin.granted ? (
-              <Kart style={{ gap: bosluk.s }}>
+              <Card style={{ gap: spacing.s }}>
                 <Text style={st.metin}>
                   QR kodunu okutmak için kamera izni gerekiyor.
                 </Text>
-                <Buton
+                <Button
                   baslik="Kameraya izin ver"
                   ikon="camera-outline"
                   onPress={() => void izinIste()}
                 />
-              </Kart>
+              </Card>
             ) : null}
-            <Kart style={{ gap: bosluk.s }}>
+            <Card style={{ gap: spacing.s }}>
               <Text style={st.kucuk}>
                 Kamera kullanamıyorsanız QR bağlantısını yapıştırın:
               </Text>
-              <Alan
+              <Field
                 etiket="QR bağlantısı"
                 value={yapistirilan}
                 onChangeText={setYapistirilan}
                 autoCapitalize="none"
                 autoCorrect={false}
               />
-              <Buton
+              <Button
                 baslik="Bağlantıyı kontrol et"
                 tur="ikincil"
                 disabled={!yapistirilan.trim() || isleniyor}
                 onPress={() => void okundu(yapistirilan, true)}
               />
-            </Kart>
+            </Card>
           </>
         ) : (
           <>
-            <Kart style={{ gap: 6 }}>
+            <Card style={{ gap: 6 }}>
               <Text style={st.baslik}>
                 Bu cihaz hesabınıza giriş yapmak istiyor
               </Text>
               <Text style={st.metin}>Cihaz: {istek.device}</Text>
               <Text style={st.metin}>IP: {istek.ip ?? "—"}</Text>
-              <Text style={st.kucuk}>{tarih(istek.createdAt)}</Text>
-            </Kart>
-            <Uyari ton="uyari">
+              <Text style={st.kucuk}>{formatDate(istek.createdAt)}</Text>
+            </Card>
+            <Notice ton="uyari">
               Yalnızca şu an kendi önünüzdeki cihazda giriş yapıyorsanız
               onaylayın. Biri size QR gönderip &quot;okut&quot; dediyse
               reddedin.
-            </Uyari>
-            <Alan
+            </Notice>
+            <Field
               etiket="Yeni cihazda görünen sayı"
               value={sayi}
               onChangeText={(t) => setSayi(t.replace(/\D/g, "").slice(0, 2))}
@@ -177,13 +177,13 @@ export default function QrOnay() {
               maxLength={2}
               style={st.sayi}
             />
-            <Buton
+            <Button
               baslik="Onayla ve giriş yap"
               yukleniyor={isleniyor}
               disabled={sayi.length !== 2}
               onPress={() => void karar(true)}
             />
-            <Buton
+            <Button
               baslik="Bu ben değilim, reddet"
               tur="tehlike"
               disabled={isleniyor}
@@ -197,12 +197,12 @@ export default function QrOnay() {
 }
 
 const st = StyleSheet.create({
-  baslik: { fontSize: 16, fontWeight: "600", color: renk.murekkep900 },
-  metin: { fontSize: 14, color: renk.murekkep700, lineHeight: 20 },
-  kucuk: { fontSize: 12, color: renk.murekkep500 },
+  baslik: { fontSize: 16, fontWeight: "600", color: colors.murekkep900 },
+  metin: { fontSize: 14, color: colors.murekkep700, lineHeight: 20 },
+  kucuk: { fontSize: 12, color: colors.murekkep500 },
   kameraCerceve: {
     height: 300,
-    borderRadius: kose.m,
+    borderRadius: radius.m,
     overflow: "hidden",
     backgroundColor: "#000",
   },

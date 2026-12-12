@@ -2,16 +2,16 @@ import { errorMessage } from "@/lib/errors";
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text } from "react-native";
 import { useRouter } from "expo-router";
-import { useOturum } from "@/state/Oturum";
-import { useMesaj } from "@/components/Mesaj";
-import { Alan, Buton, Uyari } from "@/components/Ui";
-import { bosluk, renk } from "@/tema";
+import { useSession } from "@/features/auth/session";
+import { useToast } from "@/components/toast";
+import { Field, Button, Notice } from "@/components/ui";
+import { spacing, colors } from "@/theme";
 
 /** Kayıt: hesap açılınca oturum da açılıyor; misafir sepeti hesaba taşınıyor. */
 export default function Kayit() {
   const router = useRouter();
-  const { kayitOl } = useOturum();
-  const mesaj = useMesaj();
+  const { kayitOl } = useSession();
+  const mesaj = useToast();
   const [ad, setAd] = useState("");
   const [email, setEmail] = useState("");
   const [parola, setParola] = useState("");
@@ -39,9 +39,9 @@ export default function Kayit() {
       <ScrollView contentContainerStyle={st.kap} keyboardShouldPersistTaps="handled">
         <Text style={st.baslik}>Hesap oluşturun</Text>
         <Text style={st.alt}>Sepetiniz korunur, siparişlerinizi takip kodu olmadan görürsünüz.</Text>
-        {hata ? <Uyari ton="kotu">{hata}</Uyari> : null}
-        <Alan etiket="Ad soyad" value={ad} onChangeText={setAd} autoComplete="name" textContentType="name" maxLength={120} />
-        <Alan
+        {hata ? <Notice ton="kotu">{hata}</Notice> : null}
+        <Field etiket="Ad soyad" value={ad} onChangeText={setAd} autoComplete="name" textContentType="name" maxLength={120} />
+        <Field
           etiket="E-posta"
           value={email}
           onChangeText={setEmail}
@@ -51,7 +51,7 @@ export default function Kayit() {
           textContentType="emailAddress"
           maxLength={254}
         />
-        <Alan
+        <Field
           etiket="Parola"
           value={parola}
           onChangeText={setParola}
@@ -61,7 +61,7 @@ export default function Kayit() {
           ipucu="En az 10 karakter; harf ve rakam içersin."
           maxLength={200}
         />
-        <Buton baslik="Kayıt ol" yukleniyor={gonderiliyor} disabled={!ad || !email || !parola} onPress={gonder} />
+        <Button baslik="Kayıt ol" yukleniyor={gonderiliyor} disabled={!ad || !email || !parola} onPress={gonder} />
         <Pressable onPress={() => router.replace("/giris")} style={{ alignSelf: "center", padding: 8 }} accessibilityRole="link">
           <Text style={st.link}>Zaten hesabınız var mı? Giriş yapın</Text>
         </Pressable>
@@ -71,8 +71,8 @@ export default function Kayit() {
 }
 
 const st = StyleSheet.create({
-  kap: { padding: bosluk.xl, gap: bosluk.l },
-  baslik: { fontSize: 24, fontWeight: "600", color: renk.murekkep900 },
-  alt: { fontSize: 15, color: renk.murekkep500, lineHeight: 22 },
-  link: { color: renk.marka600, fontWeight: "700", fontSize: 14 }
+  kap: { padding: spacing.xl, gap: spacing.l },
+  baslik: { fontSize: 24, fontWeight: "600", color: colors.murekkep900 },
+  alt: { fontSize: 15, color: colors.murekkep500, lineHeight: 22 },
+  link: { color: colors.marka600, fontWeight: "700", fontSize: 14 }
 });

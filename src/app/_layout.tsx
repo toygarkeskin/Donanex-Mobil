@@ -3,21 +3,21 @@ import { View } from "react-native";
 import { Stack, type ErrorBoundaryProps } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { sunucuYukle } from "@/lib/sunucu";
-import { sepetKimligiYukle } from "@/lib/api";
-import { OturumSaglayici } from "@/state/Oturum";
-import { SepetSaglayici } from "@/state/Sepet";
-import { FavoriSaglayici } from "@/state/Favori";
-import { MesajSaglayici } from "@/components/Mesaj";
-import { Yukleniyor, YuklemeHatasi } from "@/components/Ui";
-import { veriDosyalariniSil } from "@/lib/veriDosyasi";
-import { renk } from "@/tema";
+import { loadServerUrl } from "@/lib/server";
+import { loadGuestCartId } from "@/lib/api";
+import { SessionProvider } from "@/features/auth/session";
+import { CartProvider } from "@/features/cart/cart";
+import { FavoritesProvider } from "@/features/catalog/favorites";
+import { ToastProvider } from "@/components/toast";
+import { Loading, LoadError } from "@/components/ui";
+import { deleteDataExports } from "@/features/account/data-export";
+import { colors } from "@/theme";
 
 /** Beklenmeyen çizim hatasında boş ekran yerine yeniden deneme. */
 export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
   return (
-    <View style={{ flex: 1, justifyContent: "center", backgroundColor: renk.murekkep50 }}>
-      <YuklemeHatasi baslik="Bir şeyler ters gitti" mesaj="Ekran gösterilemedi." onTekrar={() => void retry()} />
+    <View style={{ flex: 1, justifyContent: "center", backgroundColor: colors.murekkep50 }}>
+      <LoadError baslik="Bir şeyler ters gitti" mesaj="Ekran gösterilemedi." onTekrar={() => void retry()} />
     </View>
   );
 }
@@ -31,25 +31,25 @@ export default function KokDuzen() {
   const [basladi, setBasladi] = useState(false);
 
   useEffect(() => {
-    veriDosyalariniSil();
-    Promise.all([sunucuYukle(), sepetKimligiYukle()]).finally(() => setBasladi(true));
+    deleteDataExports();
+    Promise.all([loadServerUrl(), loadGuestCartId()]).finally(() => setBasladi(true));
   }, []);
 
   return (
     <SafeAreaProvider>
       <StatusBar style="dark" />
       {basladi ? (
-        <MesajSaglayici>
-          <OturumSaglayici>
-            <SepetSaglayici>
-              <FavoriSaglayici>
+        <ToastProvider>
+          <SessionProvider>
+            <CartProvider>
+              <FavoritesProvider>
               <Stack
                 screenOptions={{
                   headerTransparent: false,
-                  headerTintColor: renk.marka600,
-                  headerTitleStyle: { color: renk.murekkep900, fontWeight: "700" },
+                  headerTintColor: colors.marka600,
+                  headerTitleStyle: { color: colors.murekkep900, fontWeight: "700" },
                   headerBackTitle: "Geri",
-                  contentStyle: { backgroundColor: renk.murekkep50 }
+                  contentStyle: { backgroundColor: colors.murekkep50 }
                 }}
               >
                 <Stack.Screen name="(sekmeler)" options={{ headerShown: false, title: "Donanex" }} />
@@ -82,12 +82,12 @@ export default function KokDuzen() {
                 <Stack.Screen name="bilgi/index" options={{ title: "Yardım ve bilgiler" }} />
                 <Stack.Screen name="bilgi/[anahtar]" options={{ title: "Bilgi" }} />
               </Stack>
-              </FavoriSaglayici>
-            </SepetSaglayici>
-          </OturumSaglayici>
-        </MesajSaglayici>
+              </FavoritesProvider>
+            </CartProvider>
+          </SessionProvider>
+        </ToastProvider>
       ) : (
-        <Yukleniyor />
+        <Loading />
       )}
     </SafeAreaProvider>
   );
