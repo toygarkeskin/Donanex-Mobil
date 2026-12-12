@@ -14,7 +14,7 @@ import { para, SEPET_SORUNU } from "@/lib/bicim";
 import { resim } from "@/lib/sunucu";
 import { useSepet, type SepetSatiri } from "@/state/Sepet";
 import { useMesaj } from "@/components/Mesaj";
-import { Bos, Buton, Kart, Yukleniyor } from "@/components/Ui";
+import { Bos, Buton, Kart, Uyari, Yukleniyor, YuklemeHatasi } from "@/components/Ui";
 import { OneriSeridi } from "@/components/OneriSeridi";
 import { bosluk, kose, renk } from "@/tema";
 
@@ -58,7 +58,20 @@ export default function Sepet() {
     >
       {!sepet.yuklendi ? <Yukleniyor /> : null}
 
-      {sepet.yuklendi && !sepet.items.length ? (
+      {sepet.yuklendi && sepet.hata && !sepet.items.length ? (
+        <YuklemeHatasi
+          baslik="Sepet yüklenemedi"
+          mesaj={sepet.hata}
+          onTekrar={() => void sepet.yukle()}
+        />
+      ) : null}
+      {sepet.hata && sepet.items.length ? (
+        <View style={{ paddingHorizontal: bosluk.l, marginBottom: bosluk.m }}>
+          <Uyari ton="kotu">{sepet.hata} Gösterilen sepet güncel olmayabilir.</Uyari>
+        </View>
+      ) : null}
+
+      {sepet.yuklendi && !sepet.hata && !sepet.items.length ? (
         <>
           <Bos
             ikon="cart-outline"
@@ -203,6 +216,7 @@ function Satir({
               <Pressable
                 onPress={azalt}
                 disabled={mesgul || satir.quantity <= 1}
+                hitSlop={{ top: 6, bottom: 6, left: 6 }}
                 style={[
                   st.adetDugme,
                   (mesgul || satir.quantity <= 1) && { opacity: 0.4 },
@@ -221,6 +235,7 @@ function Satir({
               <Pressable
                 onPress={artir}
                 disabled={mesgul || satir.quantity >= satir.stock}
+                hitSlop={{ top: 6, bottom: 6, right: 6 }}
                 style={[
                   st.adetDugme,
                   (mesgul || satir.quantity >= satir.stock) && { opacity: 0.4 },

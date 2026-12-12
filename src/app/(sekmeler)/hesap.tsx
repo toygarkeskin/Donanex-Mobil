@@ -176,5 +176,5 @@ const st = StyleSheet.create({
   satirAlt: { fontSize: 12, color: renk.murekkep500 },
   rozet: { backgroundColor: renk.kirmizi, borderRadius: 10, minWidth: 20, height: 20, paddingHorizontal: 5, alignItems: "center", justifyContent: "center" },
   rozetYazi: { color: renk.beyaz, fontSize: 11, fontWeight: "600" },
-  surum: { textAlign: "center", fontSize: 12, color: renk.murekkep400 }
+  surum: { textAlign: "center", fontSize: 12, color: renk.murekkep500 }
 });

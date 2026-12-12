@@ -12,6 +12,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
 import { api } from "@/lib/api";
+import { VERI_DOSYASI_ONEKI } from "@/lib/veriDosyasi";
 import { useOturum } from "@/state/Oturum";
 import { useMesaj } from "@/components/Mesaj";
 import { Alan, Buton, Kart, Uyari } from "@/components/Ui";
@@ -154,7 +155,7 @@ export default function Ayarlar() {
       const veri = await api.get<{ generatedAt: string }>("/me/data-export");
       const dosya = new File(
         Paths.cache,
-        `donanex-verilerim-${String(veri.generatedAt).slice(0, 10)}.json`,
+        `${VERI_DOSYASI_ONEKI}${String(veri.generatedAt).slice(0, 10)}.json`,
       );
       await dosya.write(JSON.stringify(veri, null, 2));
       if (await Sharing.isAvailableAsync()) {

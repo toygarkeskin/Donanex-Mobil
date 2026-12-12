@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect } from "react";
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { Redirect, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { api } from "@/lib/api";
 import { SIPARIS_DURUMU, para, tarih } from "@/lib/bicim";
 import { useOturum } from "@/state/Oturum";
-import { Bos, Buton, Rozet, Yukleniyor } from "@/components/Ui";
+import { Bos, Buton, Rozet, Yukleniyor, YuklemeHatasi } from "@/components/Ui";
+import { ListeSonu, useSayfaliListe, type SayfaYaniti } from "@/components/useSayfaliListe";
 import { KopyaliDeger } from "@/components/KopyaliDeger";
 import type { Siparis } from "@/components/SiparisDetay";
 import { bosluk, kose, renk } from "@/tema";
@@ -13,36 +14,25 @@ import { bosluk, kose, renk } from "@/tema";
 export default function Siparisler() {
   const router = useRouter();
   const { kullanici, hazir } = useOturum();
-  const [liste, setListe] = useState<Siparis[] | null>(null);
-  const [sayfa, setSayfa] = useState({ page: 0, pages: 1 });
-  const [hata, setHata] = useState("");
-
-  const yukle = useCallback(async (no = 1) => {
-    try {
-      const r = await api.get<{ items: Siparis[]; page: number; pages: number }>(`/me/orders?page=${no}&pageSize=10`);
-      setListe((o) => (no === 1 || !o ? r.items : [...o, ...r.items]));
-      setSayfa({ page: r.page, pages: r.pages });
-    } catch (e: any) {
-      setHata(e.message);
-      setListe((o) => o ?? []);
-    }
-  }, []);
+  const getir = useCallback((no: number) => api.get<SayfaYaniti<Siparis>>(`/me/orders?page=${no}&pageSize=10`), []);
+  const { liste, hata, ekYukleniyor, yenile, devami, tekrarDene } = useSayfaliListe(getir);
 
   useEffect(() => {
-    if (kullanici) void yukle(1);
-  }, [kullanici, yukle]);
+    if (kullanici) void yenile();
+  }, [kullanici, yenile]);
 
   if (hazir && !kullanici) return <Redirect href="/giris" />;
-  if (!liste) return <Yukleniyor />;
+  if (!liste)
+    return hata ? <YuklemeHatasi baslik="Liste yüklenemedi" mesaj={hata} onTekrar={() => void yenile()} /> : <Yukleniyor />;
 
   return (
     <FlatList
       data={liste}
       keyExtractor={(s) => s.id}
       contentContainerStyle={{ padding: bosluk.l, gap: bosluk.m }}
-      refreshControl={<RefreshControl refreshing={false} onRefresh={() => yukle(1)} tintColor={renk.marka600} />}
-      onEndReached={() => sayfa.page < sayfa.pages && yukle(sayfa.page + 1)}
-      ListHeaderComponent={hata ? <Text style={{ color: renk.kirmizi }}>{hata}</Text> : undefined}
+      refreshControl={<RefreshControl refreshing={false} onRefresh={() => void yenile()} tintColor={renk.marka600} />}
+      onEndReached={() => void devami()}
+      ListFooterComponent={<ListeSonu yukleniyor={ekYukleniyor} hata={hata} onTekrar={tekrarDene} />}
       ListEmptyComponent={
         <Bos ikon="receipt-outline" baslik="Henüz siparişiniz yok" aciklama="Verdiğiniz siparişler burada görünür.">
           <Buton baslik="Alışverişe başla" onPress={() => router.replace("/urunler")} />

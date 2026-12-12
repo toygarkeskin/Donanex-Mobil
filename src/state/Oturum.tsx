@@ -1,7 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { AppState } from "react-native";
 import { api, ApiHatasi, erisimAyarla, sepetKimligiSil, yenileyiciBagla } from "@/lib/api";
-import { ANAHTAR, gizli } from "@/lib/depo";
 import { girisBaslat, jetonYenile, kodDegistir, koduAl, type GirisIstegi, type Jetonlar } from "@/lib/giris";
+import { ilkKurulumTemizligi, jetonOku, jetonSil, jetonYaz } from "@/lib/jetonDeposu";
+import { sunucu } from "@/lib/sunucu";
+import { veriDosyalariniSil } from "@/lib/veriDosyasi";
+import { yenilemeKoordinatoru } from "@/lib/yenileme";
 
 export interface Kullanici {
   id: string;
@@ -34,66 +38,79 @@ interface OturumDegeri {
 
 const Baglam = createContext<OturumDegeri | null>(null);
 
+const iptalEt = (jeton: string) => api("/oauth/revoke", { method: "POST", form: { token: jeton } });
+
+/* Modül düzeyinde: "aynı anda tek yenileme" kuralı sağlayıcı yeniden kurulsa da geçerli. */
+const koordinator = yenilemeKoordinatoru({
+  oku: () => jetonOku(sunucu()),
+  yaz: (jeton) => jetonYaz(sunucu(), jeton),
+  sil: jetonSil,
+  yenile: jetonYenile,
+  iptalEt,
+  erisimAyarla
+});
+
 export function OturumSaglayici({ children, onDegisti }: { children: ReactNode; onDegisti?: () => void }) {
   const [hazir, setHazir] = useState(false);
   const [kullanici, setKullanici] = useState<Kullanici | null>(null);
   const istek = useRef<GirisIstegi | null>(null);
-  const yenileniyor = useRef<Promise<string | null> | null>(null);
   const degisti = useRef(onDegisti);
-  degisti.current = onDegisti;
+  const girisli = useRef(false);
+  useEffect(() => {
+    degisti.current = onDegisti;
+    girisli.current = Boolean(kullanici);
+  }, [onDegisti, kullanici]);
 
   const temizle = useCallback(async () => {
+    koordinator.gecersizKil();
     erisimAyarla(null);
     setKullanici(null);
-    await gizli.del(ANAHTAR.yenileme);
+    await jetonSil();
   }, []);
 
-  /*
-   * Yenileme aynı anda bir kez: sunucu döndürülen yenileme jetonunun ikinci
-   * kullanımını hırsızlık sayıp tüm zinciri kapatıyor (web'deki kuralın aynısı).
-   */
-  const sessizYenile = useCallback((): Promise<string | null> => {
-    if (yenileniyor.current) return yenileniyor.current;
-    yenileniyor.current = (async () => {
-      try {
-        const eski = await gizli.get(ANAHTAR.yenileme);
-        if (!eski) return null;
-        const jeton = await jetonYenile(eski);
-        await jetonlariYaz(jeton);
-        return jeton.access_token;
-      } catch {
-        await temizle();
-        return null;
-      } finally {
-        yenileniyor.current = null;
-      }
-    })();
-    return yenileniyor.current;
-  }, [temizle]);
-
   async function jetonlariYaz(jeton: Jetonlar) {
+    // Yeni giriş: yolda kalmış eski bir yenileme bunun üstüne yazamaz.
+    koordinator.gecersizKil();
     erisimAyarla(jeton.access_token);
-    if (jeton.refresh_token) await gizli.set(ANAHTAR.yenileme, jeton.refresh_token);
+    if (jeton.refresh_token) await jetonYaz(sunucu(), jeton.refresh_token);
   }
 
   const kullaniciYukle = useCallback(async () => {
     try {
       setKullanici(await api.get<Kullanici>("/me"));
-    } catch {
-      setKullanici(null);
+    } catch (e) {
+      // Ağ hatası oturumu kapatmaz; yalnızca sunucu reddederse kullanıcı düşer.
+      if (e instanceof ApiHatasi && (e.durum === 401 || e.durum === 403)) setKullanici(null);
     }
   }, []);
 
+  /** Saklı jetonla oturumu geri yükler (açılışta ve uygulama öne gelince). */
+  const geriYukle = useCallback(async () => {
+    const sonuc = await koordinator.yenile();
+    if (sonuc.tur === "tamam") await kullaniciYukle();
+  }, [kullaniciYukle]);
+
   useEffect(() => {
-    yenileyiciBagla(sessizYenile, () => {
+    yenileyiciBagla(koordinator.yenile, () => {
       void temizle();
     });
-    (async () => {
-      const jeton = await sessizYenile();
-      if (jeton) await kullaniciYukle();
-      setHazir(true);
+    void (async () => {
+      try {
+        await ilkKurulumTemizligi();
+        await geriYukle();
+      } finally {
+        setHazir(true);
+      }
     })();
-  }, [sessizYenile, kullaniciYukle, temizle]);
+  }, [geriYukle, temizle]);
+
+  // Açılışta ağ yoktuysa: uygulama öne gelince oturum yeniden denenir.
+  useEffect(() => {
+    const abone = AppState.addEventListener("change", (durum) => {
+      if (durum === "active" && !girisli.current) void geriYukle();
+    });
+    return () => abone.remove();
+  }, [geriYukle]);
 
   /** Kod ya da kayıt sonrası: dönüş adresinden kodu al, jetona çevir. */
   async function tamamla(redirectTo: string) {
@@ -176,14 +193,17 @@ export function OturumSaglayici({ children, onDegisti }: { children: ReactNode; 
     },
 
     async cikis() {
-      const yenileme = await gizli.get(ANAHTAR.yenileme);
+      await koordinator.bekle();
       await api.post("/auth/sign-out", {}).catch(() => {});
-      if (yenileme) await api("/oauth/revoke", { method: "POST", form: { token: yenileme } }).catch(() => {});
+      // Çıkış isteği jetonu yenilemiş olabilir: en güncel olanı iptal et.
+      const yenileme = await jetonOku(sunucu()).catch(() => null);
+      if (yenileme) await iptalEt(yenileme).catch(() => {});
       await temizle();
+      veriDosyalariniSil();
       degisti.current?.();
     },
 
-    yenile: kullaniciYukle
+    yenile: () => (girisli.current ? kullaniciYukle() : geriYukle())
   };
 
   return <Baglam.Provider value={deger}>{children}</Baglam.Provider>;

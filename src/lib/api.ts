@@ -1,5 +1,6 @@
 import { ANAHTAR, ayar } from "./depo";
 import { sunucu } from "./sunucu";
+import type { YenilemeSonucu } from "./yenileme";
 
 /*
  * Tek HTTP istemcisi — web sitesindeki lib/api.js'in telefon karşılığı.
@@ -31,18 +32,21 @@ export class ApiHatasi extends Error {
  */
 export const bulunamadi = (e: unknown) => e instanceof ApiHatasi && [400, 404, 422].includes(e.durum);
 
+/** Yanıt gelmezse ekran sonsuza kadar "yükleniyor" kalmasın. */
+const ZAMAN_ASIMI_MS = 20_000;
+const YUKLEME_ZAMAN_ASIMI_MS = 90_000;
+
 let erisim: string | null = null;
 let sepetKimligi: string | null = null;
-let yenileyici: (() => Promise<string | null>) | null = null;
+let yenileyici: (() => Promise<YenilemeSonucu>) | null = null;
 let oturumDustu: () => void = () => {};
 
 export const erisimAyarla = (jeton: string | null) => {
   erisim = jeton;
 };
-export const erisimVar = () => Boolean(erisim);
 /** Korumalı dosyayı (talep eki) görsel bileşeninde göstermek için. */
 export const erisimJetonu = () => erisim;
-export const yenileyiciBagla = (fn: () => Promise<string | null>, dustu: () => void) => {
+export const yenileyiciBagla = (fn: () => Promise<YenilemeSonucu>, dustu: () => void) => {
   yenileyici = fn;
   oturumDustu = dustu;
 };
@@ -68,7 +72,9 @@ type Secenek = {
 
 export async function api<T = any>(yol: string, secenek: Secenek = {}): Promise<T> {
   const { method = "GET", body, ham, turu, form, basliklar = {}, yeniden = false } = secenek;
-  const adres = yol.startsWith("http") ? yol : `${sunucu()}${yol.startsWith("/oauth") ? "" : "/api"}${yol}`;
+  // Yalnızca göreli yol: jeton hiçbir zaman başka bir ana makineye gitmesin.
+  if (!yol.startsWith("/") || yol.startsWith("//")) throw new ApiHatasi("Geçersiz istek yolu.", 0);
+  const adres = `${sunucu()}${yol.startsWith("/oauth") ? "" : "/api"}${yol}`;
 
   const headers: Record<string, string> = { Accept: "application/json", ...basliklar };
   let govde: BodyInit | undefined;
@@ -84,14 +90,26 @@ export async function api<T = any>(yol: string, secenek: Secenek = {}): Promise<
     headers["Content-Type"] = "application/json";
     govde = JSON.stringify(body);
   }
-  if (erisim) headers.Authorization = `Bearer ${erisim}`;
+  const kullanilanErisim = erisim;
+  if (kullanilanErisim) headers.Authorization = `Bearer ${kullanilanErisim}`;
   else if (sepetKimligi) headers["X-Sepet"] = sepetKimligi;
 
+  const iptal = new AbortController();
+  const zamanlayici = setTimeout(() => iptal.abort(), ham ? YUKLEME_ZAMAN_ASIMI_MS : ZAMAN_ASIMI_MS);
   let yanit: Response;
+  let metin: string;
   try {
-    yanit = await fetch(adres, { method, headers, body: govde });
+    yanit = await fetch(adres, { method, headers, body: govde, signal: iptal.signal });
+    metin = await yanit.text();
   } catch {
-    throw new ApiHatasi(`Sunucuya ulaşılamadı (${sunucu()}). Bağlantınızı ya da Hesap > Sunucu adresi ayarını kontrol edin.`, 0);
+    throw new ApiHatasi(
+      iptal.signal.aborted
+        ? "Sunucu zamanında yanıt vermedi. Bağlantınızı kontrol edip tekrar deneyin."
+        : `Sunucuya ulaşılamadı (${sunucu()}). Bağlantınızı ya da Hesap > Sunucu adresi ayarını kontrol edin.`,
+      0
+    );
+  } finally {
+    clearTimeout(zamanlayici);
   }
 
   const yeniSepet = yanit.headers.get("x-sepet");
@@ -100,13 +118,18 @@ export async function api<T = any>(yol: string, secenek: Secenek = {}): Promise<
     void ayar.set(ANAHTAR.sepet, yeniSepet);
   }
 
-  if (yanit.status === 401 && erisim && !yeniden && yenileyici && !yol.startsWith("/oauth")) {
-    const yeni = await yenileyici();
-    if (yeni) return api<T>(yol, { ...secenek, yeniden: true });
+  /*
+   * 401: sunucu isteği işlemeden reddetti, bir kez yeniden göndermek güvenli.
+   * Başka bir istek jetonu çoktan yenilemişse yeniden yenilenmez.
+   */
+  if (yanit.status === 401 && kullanilanErisim && !yeniden && yenileyici && !yol.startsWith("/oauth")) {
+    if (erisim && erisim !== kullanilanErisim) return api<T>(yol, { ...secenek, yeniden: true });
+    const sonuc = await yenileyici();
+    if (sonuc.tur === "tamam") return api<T>(yol, { ...secenek, yeniden: true });
+    if (sonuc.tur === "gecici") throw new ApiHatasi("Oturum yenilenemedi. Bağlantınızı kontrol edip tekrar deneyin.", 0);
     oturumDustu();
   }
 
-  const metin = await yanit.text();
   let veri: any = null;
   try {
     veri = metin ? JSON.parse(metin) : null;

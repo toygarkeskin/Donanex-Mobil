@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { AppState, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { Ionicons } from "@expo/vector-icons";
 import { api } from "@/lib/api";
+import { odemeAdresiGuvenli } from "@/lib/adres";
+import { sunucu } from "@/lib/sunucu";
 import { siparisGetir, type VerilenSiparis } from "@/lib/siparis";
 import { useOturum } from "@/state/Oturum";
 import { useSepet } from "@/state/Sepet";
@@ -13,6 +15,20 @@ import { Buton, Kart, Uyari } from "@/components/Ui";
 import { bosluk, renk } from "@/tema";
 
 type Sonuc = { status: string; inceleme?: boolean };
+
+/** Android'de tarayıcı açılır açılmaz söz çözülür: kullanıcının uygulamaya dönmesi beklenir. */
+function uygulamayaDonus(): Promise<void> {
+  return new Promise((bitir) => {
+    let ayrildi = false;
+    const abone = AppState.addEventListener("change", (durum) => {
+      if (durum !== "active") ayrildi = true;
+      else if (ayrildi) {
+        abone.remove();
+        bitir();
+      }
+    });
+  });
+}
 
 /**
  * Ödeme. Sunucu hangi yolun açık olduğunu söyler:
@@ -103,7 +119,10 @@ export default function OdemeEkrani() {
           trackingCode: kayit?.trackingCode ?? null,
         },
       );
+      if (!odemeAdresiGuvenli(r.paymentPageUrl, sunucu())) throw new Error("Ödeme sayfasının adresi güvenli değil.");
+      const donus = Platform.OS === "android" ? uygulamayaDonus() : null;
       await WebBrowser.openBrowserAsync(r.paymentPageUrl);
+      await donus;
       // Tarayıcı kapandı: sonuç sunucuya sorulur (iyzico geri dönüşü işlemiş olur).
       const durum = await durumSor();
       if (durum === "paid" || durum === "completed") {
@@ -116,6 +135,8 @@ export default function OdemeEkrani() {
         );
       } else if (durum) {
         setSonuc({ status: durum });
+      } else {
+        mesaj("Ödeme sonucu öğrenilemedi. Tekrar ödemeden önce siparişinizin durumunu kontrol edin.", "hata");
       }
     } catch (e: any) {
       mesaj(e.message, "hata");

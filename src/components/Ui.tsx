@@ -87,7 +87,11 @@ export function Rozet({ etiket, ton = "bilgi" }: { etiket: string; ton?: Ton }) 
 
 export function Uyari({ children, ton = "uyari" }: { children: ReactNode; ton?: Ton }) {
   return (
-    <View style={[s.uyari, { backgroundColor: TONLAR[ton].arka, borderColor: TONLAR[ton].yazi + "33" }]}>
+    <View
+      style={[s.uyari, { backgroundColor: TONLAR[ton].arka, borderColor: TONLAR[ton].yazi + "33" }]}
+      accessibilityRole={ton === "kotu" ? "alert" : undefined}
+      accessibilityLiveRegion={ton === "kotu" ? "polite" : "none"}
+    >
       <Text style={{ color: TONLAR[ton].yazi, fontSize: 14, lineHeight: 20 }}>{children}</Text>
     </View>
   );
@@ -175,6 +179,7 @@ export const Alan = forwardRef<ComponentRef<typeof TextInput>, TextInputProps & 
         ref={ref}
         placeholderTextColor={renk.murekkep400}
         accessibilityLabel={etiket}
+        accessibilityHint={ipucu}
         style={[s.alan, rest.multiline && { minHeight: 96, textAlignVertical: "top" }, style]}
         {...rest}
       />

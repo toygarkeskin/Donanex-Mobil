@@ -101,6 +101,8 @@ export default function Odeme() {
     }));
   }
 
+  // Yalnızca hesap değişince doldurulur: profil yenilenince yazılanın üstüne yazılmasın.
+  const kullaniciId = kullanici?.id;
   useEffect(() => {
     if (!kullanici) return;
     setForm((f) => ({
@@ -116,7 +118,8 @@ export default function Odeme() {
         if (r.items?.length) adresKullan(r.items[0]);
       })
       .catch(() => {});
-  }, [kullanici]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [kullaniciId]);
 
   async function gonder() {
     setHata("");

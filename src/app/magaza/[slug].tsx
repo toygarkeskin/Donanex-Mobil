@@ -6,6 +6,7 @@ import { api, bulunamadi, sorgu } from "@/lib/api";
 import { resim } from "@/lib/sunucu";
 import { Bos, Yukleniyor, YuklemeHatasi } from "@/components/Ui";
 import { UrunKart, type Urun } from "@/components/UrunKart";
+import { ListeSonu, useSayfaliListe, type SayfaYaniti } from "@/components/useSayfaliListe";
 import { bosluk, kose, renk } from "@/tema";
 
 interface Magaza {
@@ -20,19 +21,14 @@ interface Magaza {
 export default function MagazaSayfasi() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const [magaza, setMagaza] = useState<Magaza | null>(null);
-  const [urunler, setUrunler] = useState<Urun[]>([]);
-  const [sayfa, setSayfa] = useState({ page: 0, pages: 1 });
   const [durum, setDurum] = useState<"yukleniyor" | "hazir" | "yok" | "hata">("yukleniyor");
   const [hataMetni, setHataMetni] = useState("");
 
-  const urunYukle = useCallback(
-    async (no: number) => {
-      const r = await api.get<{ items: Urun[]; page: number; pages: number }>(`/products${sorgu({ store: slug, page: no, pageSize: 20 })}`);
-      setUrunler((o) => (no === 1 ? r.items : [...o, ...r.items]));
-      setSayfa({ page: r.page, pages: r.pages });
-    },
+  const getir = useCallback(
+    (no: number) => api.get<SayfaYaniti<Urun>>(`/products${sorgu({ store: slug, page: no, pageSize: 20 })}`),
     [slug]
   );
+  const { liste: urunler, hata: urunHatasi, ekYukleniyor, yenile: urunleriYenile, devami, tekrarDene } = useSayfaliListe(getir);
 
   const yukle = useCallback(() => {
     setHataMetni("");
@@ -41,13 +37,13 @@ export default function MagazaSayfasi() {
       .then((m) => {
         setMagaza(m);
         setDurum("hazir");
-        return urunYukle(1);
+        return urunleriYenile();
       })
       .catch((e) => {
         setHataMetni(e?.message ?? "");
         setDurum((d) => (d === "hazir" ? d : bulunamadi(e) ? "yok" : "hata"));
       });
-  }, [slug, urunYukle]);
+  }, [slug, urunleriYenile]);
 
   useEffect(() => yukle(), [yukle]);
 
@@ -69,12 +65,19 @@ export default function MagazaSayfasi() {
     <>
       <Stack.Screen options={{ title: magaza.name }} />
       <FlatList
-        data={urunler}
+        data={urunler ?? []}
         keyExtractor={(u) => u.id}
         numColumns={2}
         columnWrapperStyle={{ gap: bosluk.m }}
         contentContainerStyle={{ padding: bosluk.l, gap: bosluk.m }}
-        onEndReached={() => sayfa.page < sayfa.pages && urunYukle(sayfa.page + 1)}
+        onEndReached={() => void devami()}
+        ListFooterComponent={
+          <ListeSonu
+            yukleniyor={ekYukleniyor || (!urunler && !urunHatasi)}
+            hata={urunHatasi}
+            onTekrar={tekrarDene}
+          />
+        }
         onEndReachedThreshold={0.5}
         ListHeaderComponent={
           <View style={st.ust}>
@@ -91,7 +94,7 @@ export default function MagazaSayfasi() {
             <UrunKart urun={item} />
           </View>
         )}
-        ListEmptyComponent={<Bos baslik="Bu mağazada henüz ürün yok" />}
+        ListEmptyComponent={urunler ? <Bos baslik="Bu mağazada henüz ürün yok" /> : undefined}
       />
     </>
   );
