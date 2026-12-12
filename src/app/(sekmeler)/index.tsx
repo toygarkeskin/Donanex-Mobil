@@ -310,7 +310,7 @@ const st = StyleSheet.create({
     gap: 8,
     paddingHorizontal: bosluk.m
   },
-  aramaYazi: { color: renk.murekkep400, fontSize: 15 },
+  aramaYazi: { color: renk.murekkep500, fontSize: 15 },
   kategoriKart: {
     backgroundColor: renk.urun,
     borderRadius: kose.xl,

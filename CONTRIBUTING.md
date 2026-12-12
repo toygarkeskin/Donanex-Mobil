@@ -4,10 +4,11 @@ Bu bir portföy projesidir, ama düzeltme ve öneriler memnuniyetle karşılanı
 
 1. Büyük bir değişiklikten önce bir issue açıp konuşun.
 2. Depoyu çatallayın, `master`'dan dal açın.
-3. Değişikliği yapın ve üç denetimin de temiz olduğunu görün:
+3. Değişikliği yapın ve denetimlerin temiz olduğunu görün:
    ```bash
    npx tsc --noEmit
    npx expo lint
+   npm test
    npx expo-doctor
    ```
 4. Çekme isteğinde ne değiştiğini ve nasıl denendiğini yazın (şablon açılır).

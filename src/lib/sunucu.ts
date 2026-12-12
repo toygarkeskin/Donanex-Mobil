@@ -1,5 +1,6 @@
 import { Platform } from "react-native";
 import Constants from "expo-constants";
+import { adresCozumle } from "./adres";
 import { ANAHTAR, ayar } from "./depo";
 
 /*
@@ -7,7 +8,7 @@ import { ANAHTAR, ayar } from "./depo";
  *
  * Sıra:
  *  1. Kullanıcının "Sunucu adresi" ekranında girdiği adres (ör. tünel adresi).
- *  2. EXPO_PUBLIC_API_URL ortam değişkeni.
+ *  2. EXPO_PUBLIC_API_URL ortam değişkeni (bağımsız derlemelerde zorunlu).
  *  3. Web önizlemesi: sayfanın kendi adresi (önizleme vekili API'yi aynı
  *     adresten veriyor).
  *  4. Telefonda Expo Go: geliştirme sunucusunun (Metro) çalıştığı bilgisayar.
@@ -28,15 +29,25 @@ export const temizle = (adres: string) => adres.trim().replace(/\/+$/, "");
 
 export async function sunucuYukle(): Promise<string> {
   const kayitli = await ayar.get(ANAHTAR.sunucu);
-  taban = kayitli ? temizle(kayitli) : varsayilan();
+  taban = "";
+  if (kayitli) {
+    try {
+      taban = adresCozumle(kayitli);
+    } catch {
+      // Eski sürümün kaydettiği, artık kabul edilmeyen adres: varsayılana dönülür.
+      await ayar.del(ANAHTAR.sunucu);
+    }
+  }
+  if (!taban) taban = varsayilan();
   return taban;
 }
 
 export const sunucu = () => taban || varsayilan();
 export const varsayilanSunucu = varsayilan;
 
+/** `null` kayıtlı adresi siler (varsayılana döner). Geçersiz adres hata atar. */
 export async function sunucuDegistir(adres: string | null): Promise<string> {
-  if (adres && adres.trim()) await ayar.set(ANAHTAR.sunucu, temizle(adres));
+  if (adres && adres.trim()) await ayar.set(ANAHTAR.sunucu, adresCozumle(adres));
   else await ayar.del(ANAHTAR.sunucu);
   return sunucuYukle();
 }

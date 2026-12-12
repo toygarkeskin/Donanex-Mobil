@@ -1,11 +1,12 @@
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { Redirect, useFocusEffect, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { api } from "@/lib/api";
 import { TALEP_DURUMU, tarih } from "@/lib/bicim";
 import { useOturum } from "@/state/Oturum";
-import { Bos, Buton, Rozet, Yukleniyor } from "@/components/Ui";
+import { Bos, Buton, Rozet, Yukleniyor, YuklemeHatasi } from "@/components/Ui";
+import { ListeSonu, useSayfaliListe, type SayfaYaniti } from "@/components/useSayfaliListe";
 import { bosluk, kose, renk } from "@/tema";
 
 interface Talep {
@@ -20,44 +21,30 @@ interface Talep {
 export default function Talepler() {
   const router = useRouter();
   const { kullanici, hazir } = useOturum();
-  const [liste, setListe] = useState<Talep[] | null>(null);
-  const [sayfa, setSayfa] = useState({ page: 0, pages: 1 });
-  const [hata, setHata] = useState("");
-
-  const yukle = useCallback(async (no = 1) => {
-    try {
-      const r = await api.get<{ items: Talep[]; page: number; pages: number }>(`/me/tickets?page=${no}`);
-      setListe((o) => (no === 1 || !o ? r.items : [...o, ...r.items]));
-      setSayfa({ page: r.page, pages: r.pages });
-      setHata("");
-    } catch (e: any) {
-      setHata(e.message);
-      setListe((o) => o ?? []);
-    }
-  }, []);
+  const getir = useCallback((no: number) => api.get<SayfaYaniti<Talep>>(`/me/tickets?page=${no}`), []);
+  const { liste, hata, ekYukleniyor, yenile, devami, tekrarDene } = useSayfaliListe(getir);
 
   // Yeni talep açıp dönüldüğünde liste tazelensin.
   useFocusEffect(
     useCallback(() => {
-      if (kullanici) void yukle(1);
-    }, [kullanici, yukle])
+      if (kullanici) void yenile();
+    }, [kullanici, yenile])
   );
 
   if (hazir && !kullanici) return <Redirect href="/giris" />;
-  if (!liste) return <Yukleniyor />;
+  if (!liste)
+    return hata ? <YuklemeHatasi baslik="Liste yüklenemedi" mesaj={hata} onTekrar={() => void yenile()} /> : <Yukleniyor />;
 
   return (
     <FlatList
       data={liste}
       keyExtractor={(t) => t.id}
       contentContainerStyle={{ padding: bosluk.l, gap: bosluk.m }}
-      refreshControl={<RefreshControl refreshing={false} onRefresh={() => yukle(1)} tintColor={renk.marka600} />}
-      onEndReached={() => sayfa.page < sayfa.pages && yukle(sayfa.page + 1)}
+      refreshControl={<RefreshControl refreshing={false} onRefresh={() => void yenile()} tintColor={renk.marka600} />}
+      onEndReached={() => void devami()}
+      ListFooterComponent={<ListeSonu yukleniyor={ekYukleniyor} hata={hata} onTekrar={tekrarDene} />}
       ListHeaderComponent={
-        <View style={{ gap: bosluk.s }}>
-          <Buton baslik="Yeni talep" ikon="add" onPress={() => router.push("/destek")} />
-          {hata ? <Text style={{ color: renk.kirmizi }}>{hata}</Text> : null}
-        </View>
+        <Buton baslik="Yeni talep" ikon="add" onPress={() => router.push("/destek")} />
       }
       ListEmptyComponent={
         <Bos ikon="chatbubbles-outline" baslik="Henüz destek talebiniz yok" aciklama="Bir sorun yaşarsanız destek ekibimize yazabilirsiniz." />

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
@@ -11,6 +11,7 @@ import { Redirect, useRouter } from "expo-router";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { api } from "@/lib/api";
 import { tarih } from "@/lib/bicim";
+import { belirtecAl } from "@/lib/qr";
 import { useOturum } from "@/state/Oturum";
 import { useMesaj } from "@/components/Mesaj";
 import { Alan, Buton, Kart, Uyari, Yukleniyor } from "@/components/Ui";
@@ -20,12 +21,6 @@ interface Istek {
   device: string;
   ip: string | null;
   createdAt: string;
-}
-
-/** QR içeriğinden (…/eslestir#t=<64 hane>) belirteci çıkarır; başka her şey reddedilir. */
-function belirtecAl(veri: string): string | null {
-  const eslesme = /[#&]t=([a-f0-9]{64})(?:$|&)/.exec(veri.trim());
-  return eslesme ? eslesme[1] : null;
 }
 
 /**
@@ -46,24 +41,32 @@ export default function QrOnay() {
   const [hata, setHata] = useState("");
   const [isleniyor, setIsleniyor] = useState(false);
 
+  // Kamera aynı karede art arda tetikler: kilit ve reddedilen belirteç ref'te.
+  const kilit = useRef(false);
+  const reddedilen = useRef<string | null>(null);
+
   if (hazir && !kullanici) return <Redirect href="/giris" />;
 
-  async function okundu(veri: string) {
-    if (belirtec || isleniyor) return;
+  async function okundu(veri: string, elle = false) {
+    if (kilit.current || belirtec) return;
     const t = belirtecAl(veri);
     if (!t) {
       setHata("Bu bir Donanex giriş QR kodu değil.");
       return;
     }
-    setBelirtec(t);
+    // Sunucunun kabul etmediği kod kamerada durdukça yeniden gönderilmesin.
+    if (!elle && reddedilen.current === t) return;
+    kilit.current = true;
     setHata("");
     setIsleniyor(true);
     try {
       setIstek(await api.post<Istek>("/me/qr/inspect", { scanToken: t }));
+      setBelirtec(t);
     } catch (e: any) {
+      reddedilen.current = t;
       setHata(e.message);
-      setBelirtec(null);
     } finally {
+      kilit.current = false;
       setIsleniyor(false);
     }
   }
@@ -146,7 +149,7 @@ export default function QrOnay() {
                 baslik="Bağlantıyı kontrol et"
                 tur="ikincil"
                 disabled={!yapistirilan.trim() || isleniyor}
-                onPress={() => void okundu(yapistirilan)}
+                onPress={() => void okundu(yapistirilan, true)}
               />
             </Kart>
           </>

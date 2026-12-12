@@ -3,10 +3,11 @@ import { StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { api } from "@/lib/api";
+import { birlestir } from "@/lib/birlestir";
 import { tarih } from "@/lib/bicim";
 import { useOturum } from "@/state/Oturum";
 import { useMesaj } from "./Mesaj";
-import { Alan, Buton, Kart } from "./Ui";
+import { Alan, Buton, Kart, Uyari } from "./Ui";
 import { bosluk, renk } from "@/tema";
 
 interface Yanit {
@@ -39,6 +40,7 @@ export function Sorular({ urunId }: { urunId: string }) {
   const { kullanici } = useOturum();
   const mesaj = useMesaj();
   const [sayfa, setSayfa] = useState<Sayfa | null>(null);
+  const [yukHata, setYukHata] = useState(false);
   const [metin, setMetin] = useState("");
   const [gonderiliyor, setGonderiliyor] = useState(false);
 
@@ -46,9 +48,10 @@ export function Sorular({ urunId }: { urunId: string }) {
     async (no = 1) => {
       try {
         const yeni = await api.get<Sayfa>(`/urunler/${urunId}/sorular?page=${no}&pageSize=5`);
-        setSayfa((onceki) => (no === 1 || !onceki ? yeni : { ...yeni, items: [...onceki.items, ...yeni.items] }));
+        setSayfa((onceki) => (no === 1 || !onceki ? yeni : { ...yeni, items: birlestir(onceki.items, yeni.items) }));
+        setYukHata(false);
       } catch {
-        setSayfa({ items: [], total: 0, page: 1, pages: 1 });
+        setYukHata(true);
       }
     },
     [urunId]
@@ -90,6 +93,13 @@ export function Sorular({ urunId }: { urunId: string }) {
           <Buton kucuk tur="ikincil" baslik="Giriş yap" onPress={() => router.push("/giris")} />
         </Kart>
       )}
+
+      {yukHata ? (
+        <View style={{ gap: bosluk.s }}>
+          <Uyari ton="kotu">Sorular yüklenemedi.</Uyari>
+          <Buton tur="ikincil" kucuk baslik="Tekrar dene" onPress={() => void yukle(sayfa ? sayfa.page + 1 : 1)} />
+        </View>
+      ) : null}
 
       {sayfa && !sayfa.items.length ? <Text style={st.bos}>Bu ürün hakkında henüz soru sorulmadı.</Text> : null}
 
@@ -142,5 +152,5 @@ const st = StyleSheet.create({
   soru: { fontSize: 14, fontWeight: "600", color: renk.murekkep800 },
   yanit: { borderTopWidth: 1, borderTopColor: renk.murekkep100, paddingTop: 10, paddingLeft: 8 },
   yanitYazi: { fontSize: 14, color: renk.murekkep700, lineHeight: 20 },
-  kucuk: { fontSize: 12, color: renk.murekkep400, marginTop: 2 }
+  kucuk: { fontSize: 12, color: renk.murekkep500, marginTop: 2 }
 });

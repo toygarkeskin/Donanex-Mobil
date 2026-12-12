@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Stack } from "expo-router";
+import { View } from "react-native";
+import { Stack, type ErrorBoundaryProps } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { sunucuYukle } from "@/lib/sunucu";
@@ -8,8 +9,18 @@ import { OturumSaglayici } from "@/state/Oturum";
 import { SepetSaglayici } from "@/state/Sepet";
 import { FavoriSaglayici } from "@/state/Favori";
 import { MesajSaglayici } from "@/components/Mesaj";
-import { Yukleniyor } from "@/components/Ui";
+import { Yukleniyor, YuklemeHatasi } from "@/components/Ui";
+import { veriDosyalariniSil } from "@/lib/veriDosyasi";
 import { renk } from "@/tema";
+
+/** Beklenmeyen çizim hatasında boş ekran yerine yeniden deneme. */
+export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
+  return (
+    <View style={{ flex: 1, justifyContent: "center", backgroundColor: renk.murekkep50 }}>
+      <YuklemeHatasi baslik="Bir şeyler ters gitti" mesaj="Ekran gösterilemedi." onTekrar={() => void retry()} />
+    </View>
+  );
+}
 
 /*
  * Kök düzen. Sunucu adresi ve misafir sepet kimliği diskten okunmadan hiçbir
@@ -20,6 +31,7 @@ export default function KokDuzen() {
   const [basladi, setBasladi] = useState(false);
 
   useEffect(() => {
+    veriDosyalariniSil();
     Promise.all([sunucuYukle(), sepetKimligiYukle()]).finally(() => setBasladi(true));
   }, []);
 

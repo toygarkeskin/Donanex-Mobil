@@ -3,7 +3,8 @@ import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, Text
 import { useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { api, sorgu } from "@/lib/api";
-import { Bos, Yukleniyor } from "@/components/Ui";
+import { Bos, Yukleniyor, YuklemeHatasi } from "@/components/Ui";
+import { ListeSonu, useSayfaliListe, type SayfaYaniti } from "@/components/useSayfaliListe";
 import { UrunKart, type Urun } from "@/components/UrunKart";
 import type { Kategori } from "@/components/AnaSlider";
 import { bosluk, kose, renk } from "@/tema";
@@ -27,13 +28,6 @@ function Cip({ secili, etiket, onPress }: { secili: boolean; etiket: string; onP
   );
 }
 
-interface Sayfa {
-  items: Urun[];
-  total: number;
-  page: number;
-  pages: number;
-}
-
 export default function Urunler() {
   const params = useLocalSearchParams<{ kategori?: string; siralama?: string; ara?: string; q?: string }>();
   const [aranan, setAranan] = useState(params.q ?? "");
@@ -41,9 +35,6 @@ export default function Urunler() {
   const [kategori, setKategori] = useState<string | null>(params.kategori ?? null);
   const [siralama, setSiralama] = useState<string>(params.siralama ?? "newest");
   const [kategoriler, setKategoriler] = useState<Kategori[]>([]);
-  const [sayfa, setSayfa] = useState<Sayfa | null>(null);
-  const [ekYukleniyor, setEkYukleniyor] = useState(false);
-  const [hata, setHata] = useState("");
   const aramaKutusu = useRef<ComponentRef<typeof TextInput>>(null);
 
   // Ana sayfadan gelen kategori / sıralama / arama isteği.
@@ -63,32 +54,16 @@ export default function Urunler() {
     return () => clearTimeout(t);
   }, [aranan]);
 
-  const yukle = useCallback(
-    async (no = 1) => {
-      setHata("");
-      try {
-        const yeni = await api.get<Sayfa>(
-          `/products${sorgu({ q: arama || null, category: kategori, sort: siralama, page: no, pageSize: 20 })}`
-        );
-        setSayfa((onceki) => (no === 1 || !onceki ? yeni : { ...yeni, items: [...onceki.items, ...yeni.items] }));
-      } catch (e: any) {
-        setHata(e.message);
-      }
-    },
+  const getir = useCallback(
+    (no: number) =>
+      api.get<SayfaYaniti<Urun>>(`/products${sorgu({ q: arama || null, category: kategori, sort: siralama, page: no, pageSize: 20 })}`),
     [arama, kategori, siralama]
   );
+  const { liste, toplam, hata, ekYukleniyor, yenile, devami, tekrarDene } = useSayfaliListe(getir);
 
   useEffect(() => {
-    setSayfa(null);
-    void yukle(1);
-  }, [yukle]);
-
-  async function devami() {
-    if (!sayfa || ekYukleniyor || sayfa.page >= sayfa.pages) return;
-    setEkYukleniyor(true);
-    await yukle(sayfa.page + 1);
-    setEkYukleniyor(false);
-  }
+    void yenile();
+  }, [yenile]);
 
   return (
     <View style={{ flex: 1 }}>
@@ -122,16 +97,16 @@ export default function Urunler() {
           {SIRALAR.map((s) => (
             <Cip key={s.deger} secili={siralama === s.deger} etiket={s.etiket} onPress={() => setSiralama(s.deger)} />
           ))}
-          {sayfa ? <Text style={st.sayi}>{sayfa.total} ürün</Text> : null}
+          {liste ? <Text style={st.sayi}>{toplam} ürün</Text> : null}
         </ScrollView>
       </View>
 
-      {!sayfa && !hata ? <Yukleniyor /> : null}
-      {hata && !sayfa ? <Bos ikon="cloud-offline-outline" baslik="Ürünler yüklenemedi" aciklama={hata} /> : null}
+      {!liste && !hata ? <Yukleniyor /> : null}
+      {hata && !liste ? <YuklemeHatasi baslik="Ürünler yüklenemedi" mesaj={hata} onTekrar={() => void yenile()} /> : null}
 
-      {sayfa ? (
+      {liste ? (
         <FlatList
-          data={sayfa.items}
+          data={liste}
           keyExtractor={(u) => u.id}
           numColumns={2}
           columnWrapperStyle={{ gap: bosluk.m }}
@@ -143,7 +118,7 @@ export default function Urunler() {
           )}
           onEndReached={devami}
           onEndReachedThreshold={0.5}
-          refreshControl={<RefreshControl refreshing={false} onRefresh={() => yukle(1)} tintColor={renk.marka600} />}
+          refreshControl={<RefreshControl refreshing={false} onRefresh={() => void yenile()} tintColor={renk.marka600} />}
           ListEmptyComponent={
             <Bos
               ikon="search-outline"
@@ -151,7 +126,7 @@ export default function Urunler() {
               aciklama={arama ? `"${arama}" için ürün yok. Başka bir kelime deneyin.` : "Bu kategoride henüz ürün yok."}
             />
           }
-          ListFooterComponent={ekYukleniyor ? <Yukleniyor /> : undefined}
+          ListFooterComponent={<ListeSonu yukleniyor={ekYukleniyor} hata={hata} onTekrar={tekrarDene} />}
         />
       ) : null}
     </View>

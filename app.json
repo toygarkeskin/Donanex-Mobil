@@ -27,11 +27,17 @@
     "plugins": [
       "expo-router",
       "expo-status-bar",
-      "expo-secure-store",
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": false
+        }
+      ],
       "expo-image",
       [
         "expo-image-picker",
         {
+          "microphonePermission": false,
           "photosPermission": "Yorumunuza fotoğraf eklemek için galerinize erişim gerekiyor."
         }
       ],

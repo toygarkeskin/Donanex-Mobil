@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from "react";
-import { Animated, Platform, StyleSheet, Text, View } from "react-native";
+import { AccessibilityInfo, Animated, Platform, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { kose, renk } from "@/tema";
@@ -23,6 +23,8 @@ export function MesajSaglayici({ children }: { children: ReactNode }) {
     (metin: string, tur: Tur = "bilgi") => {
       if (zaman.current) clearTimeout(zaman.current);
       setMesaj({ metin, tur });
+      // accessibilityLiveRegion yalnızca Android'de; VoiceOver için ayrıca duyurulur.
+      if (Platform.OS === "ios") AccessibilityInfo.announceForAccessibility(metin);
       Animated.timing(opaklik, { toValue: 1, duration: 150, useNativeDriver: YEREL_SURUCU }).start();
       zaman.current = setTimeout(() => {
         Animated.timing(opaklik, { toValue: 0, duration: 200, useNativeDriver: YEREL_SURUCU }).start(() => setMesaj(null));

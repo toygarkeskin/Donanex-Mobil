@@ -3,11 +3,13 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
 import { api } from "@/lib/api";
 import type { Para } from "@/lib/bicim";
+import { siraliCalistirici } from "@/lib/sira";
 import { useOturum } from "./Oturum";
 
 export interface SepetSatiri {
@@ -37,6 +39,8 @@ interface SepetVerisi {
 
 interface SepetDegeri extends SepetVerisi {
   yuklendi: boolean;
+  /** Son yükleme başarısızsa mesajı; "sepet boş" ile karışmasın. */
+  hata: string;
   yukle(): Promise<void>;
   ekle(urunId: string, adet?: number): Promise<void>;
   adetDegistir(urunId: string, adet: number): Promise<void>;
@@ -63,18 +67,32 @@ export function SepetSaglayici({ children }: { children: ReactNode }) {
   const [veri, setVeri] = useState<SepetVerisi>(BOS);
   const [yuklendi, setYuklendi] = useState(false);
 
-  const uygula = (s: SepetVerisi) => {
-    setVeri({ ...BOS, ...s });
-    setYuklendi(true);
-  };
+  const [hata, setHata] = useState("");
+  /*
+   * Sepet istekleri sırayla gider: art arda basılan "+" düğmelerinde ya da geç
+   * gelen bir okumada eski yanıt yeni halin üstüne yazamaz.
+   */
+  const sira = useRef(siraliCalistirici());
+
+  const istek = useCallback(
+    (cagri: () => Promise<SepetVerisi>) =>
+      sira.current(async () => {
+        const s = await cagri();
+        setVeri({ ...BOS, ...s });
+        setYuklendi(true);
+        setHata("");
+      }),
+    [],
+  );
 
   const yukle = useCallback(async () => {
     try {
-      uygula(await api.get<SepetVerisi>("/cart"));
-    } catch {
+      await istek(() => api.get<SepetVerisi>("/cart"));
+    } catch (e: any) {
+      setHata(e.message);
       setYuklendi(true);
     }
-  }, []);
+  }, [istek]);
 
   // Giriş ya da çıkışta sepet değişiyor (misafir sepeti kullanıcınınkiyle birleşiyor).
   useEffect(() => {
@@ -84,26 +102,26 @@ export function SepetSaglayici({ children }: { children: ReactNode }) {
   const deger: SepetDegeri = {
     ...veri,
     yuklendi,
+    hata,
     yukle,
-    async ekle(urunId, adet = 1) {
-      uygula(
-        await api.post<SepetVerisi>("/cart/items", {
+    ekle: (urunId, adet = 1) =>
+      istek(() =>
+        api.post<SepetVerisi>("/cart/items", {
           productId: urunId,
           quantity: adet,
         }),
-      );
-    },
-    async adetDegistir(urunId, adet) {
-      uygula(
-        await api.put<SepetVerisi>(`/cart/items/${urunId}`, { quantity: adet }),
-      );
-    },
-    async cikar(urunId) {
-      uygula(await api.delete<SepetVerisi>(`/cart/items/${urunId}`));
-    },
+      ),
+    adetDegistir: (urunId, adet) =>
+      istek(() =>
+        api.put<SepetVerisi>(`/cart/items/${urunId}`, { quantity: adet }),
+      ),
+    cikar: (urunId) =>
+      istek(() => api.delete<SepetVerisi>(`/cart/items/${urunId}`)),
+    // Sipariş sonrası: hemen boşalt, ardından sunucudaki hali oku.
     sifirla() {
       setVeri(BOS);
       setYuklendi(false);
+      void yukle();
     },
   };
 

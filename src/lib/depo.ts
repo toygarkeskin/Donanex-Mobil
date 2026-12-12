@@ -33,9 +33,15 @@ const webGizli = {
   }
 };
 
+/*
+ * iOS: jeton yalnızca cihaz kilidi açıkken okunur ve yedekle başka cihaza
+ * taşınmaz. Android bu seçeneği yok sayar (anahtar zaten Keystore'da).
+ */
+const secenek = () => ({ keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY });
+
 export const gizli = {
   get: (k: string) => (Platform.OS === "web" ? webGizli.get(k) : SecureStore.getItemAsync(k)),
-  set: (k: string, v: string) => (Platform.OS === "web" ? webGizli.set(k, v) : SecureStore.setItemAsync(k, v)),
+  set: (k: string, v: string) => (Platform.OS === "web" ? webGizli.set(k, v) : SecureStore.setItemAsync(k, v, secenek())),
   del: (k: string) => (Platform.OS === "web" ? webGizli.del(k) : SecureStore.deleteItemAsync(k))
 };
 
@@ -66,5 +72,6 @@ export const ayar = {
 export const ANAHTAR = {
   yenileme: "donanex.yenileme",
   sunucu: "donanex.sunucu",
-  sepet: "donanex.sepet"
+  sepet: "donanex.sepet",
+  kurulum: "donanex.kurulum"
 } as const;
