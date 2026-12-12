@@ -18,7 +18,8 @@
 Donanex çok satıcılı teknoloji pazaryerinin telefon uygulaması. Web sitesiyle **aynı API'yi** kullanır;
 ayrı bir sunucu yoktur. Sunucu ve web sitesi: [toygarkeskin/Donanex](https://github.com/toygarkeskin/Donanex).
 
-> **Proje durumu:** portföy ve okul projesidir; gerçek satış yapılmaz, ödeme benzetimdir.
+> **Proje durumu:** portföy ve okul projesidir; gerçek satış yapılmaz, ödeme benzetimdir. Mağazalarda
+> yayımlanmadı ve yerel (standalone) derlemesi henüz alınmadı. Ayrıntı: [yayın durumu](docs/audit/RELEASE-READINESS.md).
 
 ## Ekranlar
 
@@ -69,17 +70,10 @@ Demo hesaplarının e-postaları (giriş kodu dahil) gerçek kutuya değil Mailp
 > Bu bilgisayarda 8081 portunu McAfee (macmnsvc) tutuyor; Expo başka port isterse
 > `npx expo start --port 8099` kullanın.
 
-> **Proje OneDrive içindeyse:** OneDrive `node_modules`'teki dosyaları eşitleyip bulut yer
-> tutucusuna çeviriyor; Metro bunları okuyamıyor (`readlink EINVAL`, `TreeFS` hataları,
-> "Unable to resolve expo-asset"). Bu makinede `node_modules` OneDrive dışında
-> (`%LOCALAPPDATA%\DonanexMobil\node_modules`) duruyor, proje içinden ona bir dizin bağlantısı
-> (junction) var. Başka makinede aynısı:
->
-> ```powershell
-> mkdir "$env:LOCALAPPDATA\DonanexMobil\node_modules"
-> cmd /c mklink /J node_modules "$env:LOCALAPPDATA\DonanexMobil\node_modules"
-> npm ci
-> ```
+> Proje OneDrive içindeyse ve Metro modül bulamıyorsa:
+> [yerel geliştirme](docs/development/LOCAL-DEVELOPMENT.md#windows-ve-onedrive).
+
+Derleme ve mağaza hazırlığı: [yayın hazırlığı](docs/release/RELEASE.md).
 
 ## Mimari
 
@@ -87,7 +81,7 @@ Demo hesaplarının e-postaları (giriş kodu dahil) gerçek kutuya değil Mailp
 src/
   app/          Expo Router ekranları ((sekmeler) = alt sekme çubuğu)
   components/   Ortak arayüz parçaları (UrunKart, OneriSeridi, Yorumlar, Sorular, …)
-  lib/          api (HTTP istemcisi), giris (OAuth+PKCE), sunucu, depo, bicim
+  lib/          api (HTTP istemcisi), giris (OAuth+PKCE), yenileme, sunucu, depo, bicim
   state/        Oturum ve Sepet (React context)
   tema.ts       Web sitesiyle aynı renk belirteçleri
 ```
@@ -105,22 +99,41 @@ Web sitesiyle aynı OAuth 2.1 yetkilendirme kodu + PKCE akışı, istemci `donan
    bu ayrım sunucuda istemci kimliğine bağlı.
 
 Yenileme aynı anda bir kez yapılır: sunucu döndürülen yenileme jetonunun ikinci kullanımını
-hırsızlık sayıp bütün zinciri kapatır.
+hırsızlık sayıp bütün zinciri kapatır. Ağ hatası oturumu kapatmaz; jeton yalnızca onu veren sunucuya
+gönderilir. Ayrıntı: [kimlik doğrulama](docs/security/AUTHENTICATION-FLOW.md).
 
 ### Misafir sepeti
 
-Telefonda tarayıcı çerezi yok; sepet kimliği `X-Sepet` başlığıyla taşınır, sunucu yeni sepet
-açınca aynı başlıkla geri verir. Girişte sepet kullanıcının sepetiyle birleşir.
+Misafir sepet kimliği `X-Sepet` başlığıyla taşınır; sunucu yeni sepet açınca aynı başlıkla geri
+verir. Girişte sepet kullanıcının sepetiyle birleşir.
+
+## Güvenlik
+
+Yenileme jetonu Keychain / Keystore'da, erişim jetonu bellekte tutulur. İnternetteki sunucu için
+https zorunludur. Sertifika sabitleme yoktur. Ayrıntı ve kalan riskler:
+[mobil güvenlik](docs/security/MOBILE-SECURITY.md); açık bildirmek için [SECURITY.md](SECURITY.md).
 
 ## Denetim
 
 ```bash
 npx tsc --noEmit     # tip kontrolü
 npx expo lint        # ESLint (expo yapılandırması)
+npm test             # birim testleri (Jest)
 npx expo-doctor      # bağımlılık ve yapılandırma denetimi
 ```
 
-Üçü de temiz. `react-hooks/set-state-in-effect` kuralı kapalı; gerekçesi `eslint.config.js`'te.
+Güncel sonuçlar: [test sonuçları](docs/audit/TEST-RESULTS.md). `react-hooks/set-state-in-effect` kuralı
+kapalı; gerekçesi `eslint.config.js`'te.
+
+## Bilinen sınırlar
+
+- Testler birim düzeyinde; ekran ve uçtan uca test yok.
+- Push bildirimi yok; bildirimler uygulama içi listedir.
+- Passkey ekleme, PDF ek indirme ve mağaza/yönetim paneli web'de.
+- Ödemede sadakat puanı kullanılamıyor.
+- Yalnızca dikey yön ve açık tema; arayüz dili Türkçe.
+
+Tüm belgeler: [docs/](docs/README.md). Katkı: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Lisans
 

@@ -4,7 +4,17 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) düzenindedir.
 
 ## [Yayımlanmadı]
 
+### Güvenlik
+- Yenileme jetonu yalnızca onu veren sunucuya gönderiliyor. **Güncelleme sonrası bir kez yeniden giriş gerekir.**
+- Sunucu adresi denetimi ve onayı; internette https zorunlu.
+- API istemcisi yalnızca göreli yol kabul ediyor.
+
+### Düzeltilenler
+- Ağ hatası oturumu artık kapatmıyor; isteklerde zaman aşımı var.
+- Sepet, sayfalama, QR onayı, ödeme dönüşü ve liste hata durumları.
+
 ### Eklenenler
+- Birim testleri, CodeQL taraması, `eas.json`, `docs/` altında belgeler.
 - Ana sayfada marka şeridi; marka sayfasında marka logosu.
 
 ### Değişenler
