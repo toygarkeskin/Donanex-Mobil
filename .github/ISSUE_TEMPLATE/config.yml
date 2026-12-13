@@ -3,3 +3,6 @@ contact_links:
   - name: Report a security vulnerability
     url: https://github.com/toygarkeskin/Donanex-Mobil/security/advisories/new
     about: Please report vulnerabilities privately here, never in a public issue.
+  - name: Documentation
+    url: https://github.com/toygarkeskin/Donanex-Mobil/tree/master/docs
+    about: How the app is built and what has been checked.

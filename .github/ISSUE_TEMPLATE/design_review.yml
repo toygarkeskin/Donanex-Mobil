@@ -1,0 +1,23 @@
+name: Design review
+description: Question a decision in the documents, an architecture record or a security rule
+title: "[Design]: "
+labels: ["design"]
+body:
+  - type: input
+    id: document
+    attributes:
+      label: Document
+      description: Which file or decision record?
+      placeholder: docs/adr/0001-token-storage-and-refresh.md
+    validations:
+      required: true
+  - type: textarea
+    id: concern
+    attributes:
+      label: What is wrong or missing
+    validations:
+      required: true
+  - type: textarea
+    id: alternative
+    attributes:
+      label: What you would do instead
