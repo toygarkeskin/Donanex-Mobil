@@ -1,14 +1,16 @@
-# Cihaz uyumluluğu
+# Device compatibility
 
-| Ortam | Durum |
-|---|---|
-| iPhone, Expo Go | Bu dalda denenmedi |
-| Android, Expo Go | Bu dalda denenmedi |
-| iOS yerel derleme | Hiç alınmadı |
-| Android yerel derleme | Hiç alınmadı |
-| iPad | `supportsTablet: true`, tablet düzeni yok ve denenmedi |
-| Web | Geliştirme önizlemesi; temel akışlar denendi |
+| Target | Compiles | Run and verified |
+|---|---|---|
+| Android (native debug) | Yes, debug APK in CI | Not run on a device or emulator |
+| iOS Simulator | Yes, in CI | The CI app was built, not launched |
+| Expo Go, iPhone or Android | — | Opening the app on a phone was confirmed by the owner for an earlier state of `master`; no feature results were recorded |
+| iPad | `supportsTablet: true` | No tablet layout, not tried |
+| Web | Exported for development | Main flows tried before the restructure |
 
-- Yön yalnızca dikey; tema yalnızca açık.
-- Asgari işletim sistemi sürümleri Expo SDK 58 varsayılanlarıdır.
-- Cihazda özellikle denenmesi gerekenler: güvenli depo geçişi, çıkış sonrası sunucu oturumu, Android'de ödeme tarayıcısından dönüş, kamera ve galeri izinleri, klavye davranışı.
+- Portrait only, light theme only.
+- Minimum versions are the Expo SDK 58 defaults: Android 7, iOS 16.4.
+
+To check on real devices: secure storage, the server session after sign-out,
+returning from the payment browser on Android, camera and photo permissions,
+keyboard behaviour.

@@ -1,27 +1,58 @@
-# Kalite raporu
+# Quality report
 
-## Güçlü yanlar
+State of the repository after the restructure. "Verified" means a command or a
+workflow was run and passed; it does not mean the feature was tried on a device.
+Numbers are in [test results](test-results.md).
 
-- `strict` TypeScript, tek API istemcisi, fiyat ve yetki sunucuda.
-- OAuth 2.1 + PKCE, güvenli depo, sipariş için tekrar anahtarı.
-- Küçük bağımlılık listesi; Expo Router ile düz klasör yapısı.
+## What changed
 
-## Bu dalda yapılanlar
-
-[İlk bulgular](INITIAL-FINDINGS.md) tablosundaki güvenlik ve doğruluk sorunları giderildi, iş kuralları test edilebilir modüllere ayrıldı, testler, CI adımı, CodeQL ve belgeler eklendi. Rotalar ve derin bağlantılar değiştirilmedi. Kırıcı tek değişiklik: güncelleme sonrası bir kez yeniden giriş.
-
-## Zayıf yanlar
-
-| Konu | Açıklama |
+| Area | Change |
 |---|---|
-| Test kapsamı | Yalnızca birim; ekranlar ve `Oturum`/`Sepet` sağlayıcıları testsiz |
-| Cihaz doğrulaması | Temel akışlar yalnızca web önizlemesinde görüldü; cihazda değil |
-| Tipler | API yanıtlarının bir bölümü `any`; çalışma anında şema doğrulaması yok |
-| Büyük dosyalar | Ürün, ayarlar ve giriş ekranları tek dosyada uzun |
-| Gözlemlenebilirlik | Çökme ya da hata raporlama yok |
+| Source | Grouped by feature (`src/features/`), shared code in `lib/`, `components/`, `hooks/`, `theme/`; exported identifiers in English. Route files are unchanged |
+| Defects | Unhandled picker failures, `any`-typed API responses, three different confirmation dialogs |
+| Tests | Moved to `__tests__/unit/` and `__tests__/integration/`; new tests for after-sale rules, attachments, data export, server switching, cart, paginated list and checkout |
+| Documentation | English throughout, with a complete Turkish README; ADRs, roadmap, security and release documents; links checked in CI |
+| Automation | Android and iOS native build workflows, dependency review, actions pinned to commit SHAs, English issue and pull request templates |
 
-## Sonraki adımlar
+## Reference compliance
 
-1. Cihazda uçtan uca deneme.
-2. Çıkışta sunucu oturumunun kapandığını doğrulamak (gerekirse sunucu deposunda değişiklik).
-3. Giriş ve ödeme için bileşen testleri.
+One row per practice in the [reference analysis](reference-analysis.md).
+
+| Reference convention | Target file | Actual change | Verification |
+|---|---|---|---|
+| "What works today" table | `README.md` | Verification matrix | Compared with [feature verification](feature-verification.md) |
+| Documentation index | `docs/README.md` | Index by area | Link check |
+| Link checking script | `scripts/check-docs.mjs` | Case-sensitive link and anchor check | Runs in CI |
+| ADR template and index | `docs/adr/` | Template, index, four records | Link check |
+| Roadmap with exit criteria | `docs/roadmap.md` | Five milestones, no dates | Link check |
+| Pull request template with "not done" | `.github/PULL_REQUEST_TEMPLATE.md` | English template | Read in review |
+| `.gitattributes` | `.gitattributes` | LF endings, binaries marked | In the tree |
+| Contributing guide | `CONTRIBUTING.md` | Rewritten | Link check |
+| CI as the definition of green | `.github/workflows/` | Type check, lint, test, doctor, versions, bundle, docs | Workflow runs |
+| GPL-3.0 licence | `LICENSE` | Rejected: licence unchanged, the owner's choice | — |
+| Centred README header | `README.md` | Adopted | Read in review |
+| Full Turkish README | `README.tr.md` | Added and linked | Link check |
+| Honest support table | `README.md`, `docs/quality/device-compatibility.md` | Adopted | Matches CI results |
+| Protocol reference | `docs/api/api-contracts.md` | API contract document | Paths matched against backend `a853aa1` |
+| Configuration table | `docs/development/configuration.md` | Adopted | Compared with `src/lib/server.ts` and `app.json` |
+| Troubleshooting | `docs/development/troubleshooting.md` | Adopted | Read in review |
+| README per package | — | Rejected: one app | — |
+| Commented source tree | `README.md`, `docs/architecture/project-structure.md` | Adopted | Compared with the tree |
+| Badges | `README.md` | Only workflow- or file-backed badges | Each points to a file here |
+| Task-based usage | `README.md` | Running against a backend | Read in review |
+| Screenshot captions with limits | `README.md` | Caption says the image predates the current home screen | Read in review |
+| Separate publishing guide | `docs/release/` | Five release documents | Link check |
+| Markdown lint workflow | CI | Partly: links checked, style linting rejected to avoid a dependency | Runs in CI |
+| Architecture diagram | `docs/architecture/overview.md` | Mermaid diagram | Rendered by GitHub |
+| Prerequisites before run steps | `README.md`, `docs/development/getting-started.md` | Adopted | Read in review |
+| Layered folders | `src/` | Partly: grouped by feature | Type check, tests, native builds |
+
+## Known weaknesses
+
+- Only the checkout screen has a screen test; there is no end-to-end test.
+- Nothing has been verified on a physical device after the restructure.
+- Some internal names (hook members, component props, storage keys) are still
+  Turkish. Storage keys must stay, or signed-in users lose their session.
+- The home screenshot is a web preview of an older layout.
+- Jest tooling pulls in `glob` and `minimatch` versions with moderate
+  advisories. They are development dependencies and are not in the app bundle.

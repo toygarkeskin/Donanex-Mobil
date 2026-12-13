@@ -1,33 +1,36 @@
-# Depo envanteri
+# Repository inventory
 
-İnceleme tabanı: `a933379` (dal `master`). 91 izlenen dosya; `src/` altında 63 dosya, yaklaşık 9.800 satır.
+State on the transformation branch, based on `master` at `1da4693`.
 
-## Teknoloji
+## Technology
 
-| Alan | Kullanılan |
+| Area | Used |
 |---|---|
-| Çatı | Expo SDK 58, React Native 0.88, React 19.3 |
-| Dil | TypeScript 6, `strict` |
-| Yönlendirme | Expo Router (`src/app/`) |
-| Durum | React Context: `Oturum`, `Sepet`, `Favori`, `Mesaj` |
-| Depolama | `expo-secure-store` (yenileme jetonu), AsyncStorage (sunucu adresi, misafir sepet kimliği) |
-| Ağ | Tek istemci: `src/lib/api.ts` (`fetch`) |
-| Sunucu | Ayrı depo: [toygarkeskin/Donanex](https://github.com/toygarkeskin/Donanex) (Express 5, PostgreSQL, Redis) |
+| Framework | Expo SDK 58, React Native 0.88, React 19.3 |
+| Language | TypeScript 6, `strict` |
+| Routing | Expo Router (`src/app/`) |
+| State | React Context: session, cart, favourites, toast |
+| Storage | `expo-secure-store` (refresh token), AsyncStorage (server address, guest cart id) |
+| Network | One client, `src/lib/api.ts` (`fetch`) |
+| Backend | Separate repository [toygarkeskin/Donanex](https://github.com/toygarkeskin/Donanex) |
 
-## Klasörler
+## Layout
 
-| Yol | İçerik |
+See [project structure](../architecture/project-structure.md).
+
+## Automation
+
+| Workflow | Does |
 |---|---|
-| `src/app/` | Ekranlar ve gezinme |
-| `src/components/` | Ortak arayüz parçaları |
-| `src/lib/` | API, giriş, depo ve saf yardımcılar |
-| `src/state/` | Context sağlayıcıları |
-| `src/icerik/` | Bilgi sayfalarının metinleri |
-| `assets/` | Simge ve açılış görselleri |
-| `.github/` | CI, Dependabot, şablonlar, CODEOWNERS |
+| `ci.yml` | Type check, lint, documentation links, tests, expo-doctor, version check, JavaScript bundles |
+| `android-build.yml` | Native debug APK |
+| `ios-build.yml` | Native iOS Simulator app |
+| `codeql.yml` | CodeQL analysis |
+| `dependency-review.yml` | Blocks pull requests that add vulnerable dependencies |
 
-## Yapılandırma
+Dependabot proposes npm and action updates daily; actions are pinned to commits.
 
-- `app.json`: paket kimliği `com.donanex.mobil`, şema `donanexmobil`, dikey yön, açık tema.
-- `ios/` ve `android/` klasörleri yok (Continuous Native Generation).
-- İnceleme başında `eas.json` ve hiçbir test yoktu.
+## Configuration
+
+- `app.json`: identifier `com.donanex.mobil`, scheme `donanexmobil`, portrait, light theme.
+- No `ios/` or `android/` directory (generated on demand).

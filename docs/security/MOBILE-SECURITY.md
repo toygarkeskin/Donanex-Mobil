@@ -1,43 +1,42 @@
-# Mobil güvenlik
+# Mobile security
 
-Açık bildirme yolu için: [SECURITY.md](../../SECURITY.md). Akışlar: [kimlik doğrulama](AUTHENTICATION-FLOW.md), [derin bağlantılar](DEEP-LINK-SECURITY.md).
+To report a vulnerability, follow [SECURITY.md](../../SECURITY.md).
 
-## Veri saklama
-
-| Veri | Yer |
+| Topic | Document |
 |---|---|
-| Yenileme jetonu | Keychain / Keystore (`WHEN_UNLOCKED_THIS_DEVICE_ONLY`) |
-| Erişim jetonu | Yalnızca bellek |
-| Misafir sepet kimliği, sunucu adresi | AsyncStorage (gizli değil) |
-| Parola, kart bilgisi | Saklanmaz |
-| Veri dökümü | Önbellek; çıkışta ve sonraki açılışta silinir |
-| Korumalı ek görselleri | Yalnızca bellek önbelleği |
+| Sign-in and refresh | [authentication-flow.md](authentication-flow.md) |
+| What is stored where | [token-storage.md](token-storage.md) |
+| Deep links | [deep-link-security.md](deep-link-security.md) |
+| Which server is trusted | [server-trust.md](server-trust.md) |
+| Threats and residual risk | [threat-model.md](threat-model.md) |
 
-Web önizlemesinde jeton `localStorage`'a düşer; web derlemesi yalnızca geliştirme içindir.
+## Network
 
-## Ağ
+- The token is sent only to the selected server; a request with an absolute URL
+  is rejected.
+- Plain `http` to a host on the internet is rejected.
+- There is **no certificate pinning**.
+- `expo config --type introspect` shows `NSAllowsArbitraryLoads: true` for iOS.
+  The app rejects internet `http` itself, but the generated `Info.plist` must be
+  reviewed before any App Store submission.
 
-- Jeton yalnızca seçili sunucuya gider; mutlak adresli istek reddedilir.
-- İnternette `http` kullanıcı girişi reddedilir.
-- Sertifika sabitleme **yok**.
-- `expo config --type introspect` çıktısında iOS için `NSAllowsArbitraryLoads: true` görünüyor. Uygulama internette `http` adresini kendisi reddediyor; yine de App Store gönderiminden önce gerçek derlemenin Info.plist'i incelenmeli.
+## Permissions
 
-## İzinler
-
-| İzin | Neden |
+| Permission | Why |
 |---|---|
-| Kamera | QR ile giriş onayı |
-| Fotoğraflar | Yoruma fotoğraf ekleme |
-| Mikrofon, Face ID | İstenmez |
+| Camera | Approving a sign-in by scanning a QR code |
+| Photo library | Attaching photos to a review |
+| Microphone, Face ID | Not requested |
 
-Android manifestinde Expo şablonundan gelen `SYSTEM_ALERT_WINDOW` ve eski sürümler için depolama izinleri görünür; sürüm derlemesinin birleşik manifesti henüz denetlenmedi.
+The Android manifest generated from the Expo template also declares
+`SYSTEM_ALERT_WINDOW` and legacy storage permissions. The merged manifest of a
+release build has not been reviewed.
 
-## Bilerek yapılmayanlar
+## Uploads
 
-Root/jailbreak tespiti, ekran görüntüsü engeli ve biyometrik kilit yok: bu uygulamanın tehdit modeli bunları gerektirmiyor.
+Review photos and ticket attachments are limited by type and size in the app to
+give early feedback. The server enforces the real limits.
 
-## Kalan riskler
+## Deliberately absent
 
-- Kullanıcı kötü niyetli bir `https` sunucu adresini onaylarsa parolasını ona gönderir; onay penceresi uyarır ama engellemez.
-- Çıkışta sunucu oturumunun kapanması çerezin gönderilmesine bağlı (bkz. [ilk bulgular](../audit/INITIAL-FINDINGS.md#açık-kalanlar)).
-- Cihaz üzerinde sızma testi yapılmadı.
+No root or jailbreak detection, screenshot blocking or biometric lock.

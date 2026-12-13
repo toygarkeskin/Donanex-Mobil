@@ -1,29 +1,27 @@
-# Erişilebilirlik
+# Accessibility
 
-Bu belge kod incelemesine ve hesaplanan kontrast oranlarına dayanır. **VoiceOver ve TalkBack ile cihazda deneme yapılmadı**; WCAG uyumluluğu iddiası yoktur.
+Based on code review and calculated contrast ratios. **No test with VoiceOver or
+TalkBack was done**, and no WCAG conformance is claimed.
 
-## Uygulananlar
+## In place
 
-- Düğme ve bağlantılarda `accessibilityRole`; simge düğmelerinde etiket.
-- Alanlarda etiket ve ipucu (`accessibilityHint`).
-- Hata uyarıları `alert` olarak işaretli; kısa mesajlar iOS'ta ayrıca duyurulur.
-- Slider ve geçiş animasyonları "hareketi azalt" ayarına uyar.
-- Sepette küçük adet düğmelerinin dokunma alanı genişletildi.
+- Roles on buttons and links; labels on icon-only buttons.
+- Labels and hints on form fields.
+- Error notices marked as alerts; toasts are also announced on iOS.
+- The home slider and reveal animations respect "reduce motion".
 
-## Kontrast (`src/tema.ts`)
+## Contrast (`src/theme/index.ts`)
 
-| Yazı / zemin | Oran |
+| Text / background | Ratio |
 |---|---|
-| `murekkep900` / beyaz | 16,8 |
-| `murekkep500` / beyaz | 5,1 |
-| `murekkep500` / `murekkep50` | 4,7 |
-| `marka600` / beyaz | 4,7 |
-| `murekkep400` / beyaz | 3,6 (normal metin için yetersiz) |
+| `murekkep900` on white | 16.8 |
+| `murekkep500` on white | 5.1 |
+| `murekkep500` on `murekkep50` | 4.7 |
+| `marka600` on white | 4.7 |
+| `murekkep400` on white | 3.6 (icons and placeholders only) |
 
-`murekkep400` ile yazılan bilgi metinleri `murekkep500` yapıldı; renk artık simge ve yer tutucularda kullanılıyor.
+## Open
 
-## Açık işler
-
-- Ekran okuyucuyla giriş, sepet, ödeme akışlarının denenmesi.
-- Büyük yazı boyutunda (dinamik tip) taşma denetimi; sabit yükseklikli çipler risklidir.
-- Kategori ve sıralama çipleri 34 pt yüksekliğinde (önerilen 44 pt).
+- Screen reader pass over sign-in, cart and checkout.
+- Large text sizes; fixed-height chips are at risk.
+- Category and sort chips are 34 points high (44 recommended).

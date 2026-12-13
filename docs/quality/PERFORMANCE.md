@@ -1,12 +1,15 @@
-# Başarım
+# Performance
 
-**Ölçüm yapılmadı**; hız iddiası yoktur.
+**Nothing has been measured**, so no speed claim is made.
 
-Koddan görülenler:
+From the code:
 
-- Uzun listeler `FlatList` ile sanallaştırılır.
-- Aramada 350 ms bekleme; sayfalar yinelenmeden istenir.
-- Görseller `expo-image` ile önbelleklenir.
-- Ürün sayfasındaki yorum ve soru listeleri sanallaştırılmaz (sayfa başına 5 kayıt).
+- Long lists are virtualised with `FlatList`.
+- Searching waits 250–350 ms after typing; pages are not requested twice.
+- Images are cached by `expo-image`.
+- Reviews and questions on the product screen are not virtualised (five per page).
+- The home screen renders its category grid and newest products without
+  virtualisation; both are small, bounded sets.
 
-Ölçüm için öneri: sürüm derlemesinde açılış süresi ve ürün listesinde kaydırma kare hızı. Sorun görülmeden `memo` eklenmemelidir.
+Measure start-up time and product list frame rate on a release build before
+adding memoisation.

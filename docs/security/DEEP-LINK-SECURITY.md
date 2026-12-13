@@ -1,13 +1,15 @@
-# Derin bağlantı güvenliği
+# Deep link security
 
-Şema: `donanexmobil://`. Expo Router `src/app/` altındaki her ekranı bu şemayla açılabilir yapar. Özel şemalar sahiplik doğrulamaz: başka bir uygulama aynı şemayı kaydedebilir.
+The app registers the `donanexmobil://` scheme. Expo Router makes every screen
+under `src/app/` reachable through it. Custom schemes are not verified: another
+app can register the same one.
 
-| Konu | Durum |
+| Topic | State |
 |---|---|
-| OAuth dönüşü | `donanexmobil://giris` hiçbir zaman işletim sistemine açtırılmaz; kod ağ yanıtının gövdesinden okunur |
-| Parametreyle işlem | İncelenen ekranlarda yalnızca bağlantı açmakla sipariş, iptal, silme ya da sunucu değişikliği olmaz; hepsi kullanıcı dokunuşu ister |
-| Sunucu adresi | `sunucu` ekranı adresi bağlantı parametresinden almaz |
-| Korumalı ekranlar | Oturum yoksa girişe yönlendirir; yetki denetimi sunucudadır |
-| Bildirim bağlantıları | `webYolunuEkranaCevir` yalnızca bilinen göreli yolları açar (testli) |
+| OAuth redirect | `donanexmobil://giris` is never handed to the operating system; the code is read from a network response |
+| Actions from parameters | Opening a link alone places, cancels or deletes nothing and does not change the server; each needs a tap |
+| Server address | The `sunucu` screen does not take the address from a link |
+| Protected screens | Redirect to sign-in without a session; authorization is checked by the server |
+| Links in notifications and banners | Only known relative website paths are mapped to screens (`webPathToRoute`, tested) |
 
-Açık konu: Universal Links / App Links kurulu değil. Alan adı olmadan kurulamaz.
+Universal Links and Android App Links are not configured; they need a domain.

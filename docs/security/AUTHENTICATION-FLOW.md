@@ -1,36 +1,37 @@
-# Kimlik doğrulama akışı
+# Authentication flow
 
-OAuth 2.1 yetkilendirme kodu + PKCE, istemci `donanex-mobil`. Tarayıcı açılmaz; parola ve kod uygulama ekranlarında girilip doğrudan sunucuya gönderilir.
+OAuth 2.1 authorization code with PKCE, public client `donanex-mobil`. No browser
+is opened: the password and the code are typed into app screens and sent straight
+to the server.
 
 ```mermaid
 sequenceDiagram
-  participant U as Uygulama
-  participant S as Sunucu
-  U->>S: GET /oauth/authorize (code_challenge, state, prompt=login)
-  S-->>U: redirectTo?auth=…
-  U->>S: POST /api/auth/sign-in (e-posta, parola)
-  S-->>U: challengeId (kod e-postaya gider)
-  U->>S: POST /api/auth/sign-in/verify (kod)
-  S-->>U: donanexmobil://giris?code&state
-  U->>S: POST /oauth/token (code, code_verifier)
-  S-->>U: access_token, refresh_token
+  participant App
+  participant Server
+  App->>Server: GET /oauth/authorize (code_challenge, state, prompt=login)
+  Server-->>App: redirectTo?auth=…
+  App->>Server: POST /api/auth/sign-in (e-mail, password)
+  Server-->>App: challengeId (a code is e-mailed)
+  App->>Server: POST /api/auth/sign-in/verify (code)
+  Server-->>App: donanexmobil://giris?code&state
+  App->>Server: POST /oauth/token (code, code_verifier)
+  Server-->>App: access_token, refresh_token
 ```
 
-- `code_verifier` 48 rastgele bayt (`expo-crypto`), `state` 16 bayt; `state` tutmazsa yanıt reddedilir.
-- Dönüş adresi açılmaz, yalnızca metin olarak okunur.
+- `code_verifier` is 48 random bytes and `state` 16, both from `expo-crypto`; a
+  response with a different `state` is rejected.
+- The redirect URI is read from the response body as text. It is never opened.
 
-## Jeton yaşam döngüsü (`src/lib/yenileme.ts`)
+## Refresh (`src/features/auth/token-refresh.ts`)
 
-| Olay | Davranış |
+| Event | Behaviour |
 |---|---|
-| Açılış | Saklı jeton yalnızca onu veren sunucuya gönderilir |
-| Eşzamanlı 401 | Tek yenileme; diğerleri sonucu bekler |
-| 400/401/403 | Jeton silinir, yeniden giriş |
-| Ağ hatası, zaman aşımı, 429, 5xx | Jeton kalır; uygulama öne gelince yeniden denenir |
-| Çıkış | Süren yenileme beklenir, `sign-out` ve `revoke`, yerel kayıt silinir |
+| App start | The stored token is sent only to the server that issued it |
+| Several `401`s at once | One refresh; the others wait for its result |
+| `400`, `401`, `403` | Token deleted, sign-in required |
+| Network error, timeout, `429`, `5xx` | Token kept; retried when the app returns to the foreground |
+| Sign-out | Waits for a running refresh, calls `sign-out` and `revoke`, deletes local records |
 
-Bilinen sınır: sunucu yenilemeyi işleyip yanıt yolda kaybolursa uygulamadaki jeton harcanmış olur; sonraki denemede sunucu zinciri kapatır ve yeniden giriş gerekir. Bu, sunucunun yeniden kullanım korumasının beklenen sonucudur.
-
-## Yükseltme etkisi
-
-Saklama biçimi değişti (`{ s: sunucu, t: jeton }`). Önceki sürümden güncellenen uygulama **bir kez yeniden giriş ister**.
+Known limit: if the server rotates the token and the response is lost on the way,
+the app holds a spent token. The next attempt revokes the chain and the user signs
+in again. This is the intended effect of the server's reuse protection.

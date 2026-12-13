@@ -1,31 +1,35 @@
-# Sunucu bütünleşmesi
+# Backend integration
 
-Uygulamanın kendi sunucusu yoktur; web ile aynı API'yi kullanır. Sözleşmeler [toygarkeskin/Donanex](https://github.com/toygarkeskin/Donanex) deposunun `7f441d8` işlemesine karşı **kaynak kod okunarak** doğrulandı. Sunucu deposunda değişiklik yapılmadı.
+The app has no backend of its own. It uses the same API as the Donanex website.
+The backend lives in [toygarkeskin/Donanex](https://github.com/toygarkeskin/Donanex);
+this repository never changes it. The paths the app depends on are listed in
+[api-contracts.md](api-contracts.md).
 
-Ayrıca yerelde çalışan bir Donanex sunucusuna karşı şu uçlar istekle denendi: sağlık, ürünler, kategoriler, ödeme kipi, misafir sepeti (`X-Sepet` ile ekle, oku, sil), PKCE ile `authorize`, geçersiz yenileme jetonu (401 `invalid_grant`) ve jetonsuz `/me` (401). Kayıt, giriş, sepet, sipariş ve benzetim ödemesi ayrıca [web önizlemesinde](../audit/TEST-RESULTS.md#web-önizlemesinde-elle-deneme) denendi.
+## Which server the app talks to
 
-## Sunucu adresi seçimi (`src/lib/sunucu.ts`)
+In order of precedence (`src/lib/server.ts`):
 
-1. **Hesabım → Sunucu adresi** ekranında kaydedilen adres.
-2. `EXPO_PUBLIC_API_URL` (bağımsız derlemede zorunlu).
-3. Web önizlemesinde sayfanın kendi adresi.
-4. Expo Go'da geliştirme bilgisayarı, 8090 portu; yoksa `localhost:8090`.
+1. The address saved on the **Hesabım → Sunucu adresi** screen.
+2. `EXPO_PUBLIC_API_URL` (required for a standalone build).
+3. In the web preview, the page's own origin.
+4. In Expo Go, the development computer on port 8090; otherwise `localhost:8090`.
 
-Kullanıcının girdiği adres yalnızca şema, ana makine ve port içerebilir. `http` yalnızca yerel ağ adreslerinde kabul edilir. `EXPO_PUBLIC_API_URL` derleme yapanın sorumluluğundadır ve bu denetimden geçmez.
+An address typed by the user may contain only a scheme, host and port. Plain
+`http` is accepted only for local network hosts. `EXPO_PUBLIC_API_URL` is the
+responsibility of whoever builds the app and is not checked this way. Values
+starting with `EXPO_PUBLIC_` are compiled into the app, so they must not be secret.
 
-`EXPO_PUBLIC_` değişkenleri uygulama paketine gömülür; gizli değer konmaz.
+## Environments
 
-## Ortamlar
-
-| Ortam | Adres |
+| Environment | Address |
 |---|---|
-| Yerel | `docker compose up -d`, `http://<bilgisayar>:8090` |
-| Uzaktan deneme | Sunucu deposundaki `node scripts/tunel.js` (https) |
-| Üretim | Yayında bir üretim sunucusu yok |
+| Local | Backend repository: `docker compose up -d`, then `http://<computer>:8090` |
+| Temporary remote access | Backend repository: `node scripts/tunel.js` (https) |
+| Production | No production server exists |
 
-## İstemci davranışı
+## Client behaviour
 
-- Zaman aşımı 20 sn (dosya yükleme 90 sn).
-- Yalnızca 401'de bir kez tekrar; başka hiçbir istek kendiliğinden yinelenmez.
-- Sipariş isteği `Idempotency-Key` taşır.
-- Misafir sepeti `X-Sepet` başlığıyla taşınır.
+- Requests time out after 20 seconds, uploads after 90.
+- Only a `401` is retried, once, after a single shared token refresh.
+- Order creation carries an `Idempotency-Key`.
+- Only relative paths are accepted, so a token cannot be sent to another host.

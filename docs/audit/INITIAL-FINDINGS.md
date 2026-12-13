@@ -1,44 +1,44 @@
-# İlk bulgular
+# Findings
 
-Satır numaraları inceleme tabanı `a933379` içindir. "Durum" sütunu bu dalı anlatır.
+## First audit (pull request #40)
 
-## Güvenlik
+Line numbers in that audit referred to `a933379`; files have since been renamed,
+so current paths are given.
 
-| # | Önem | Yer | Bulgu | Durum |
-|---|---|---|---|---|
-| G1 | Yüksek | `src/app/sunucu.tsx:36` | Çıkış yalnızca `kullanici` doluyken yapılıyordu. Oturum geri yüklenememişken sunucu adresi değişirse saklı yenileme jetonu **yeni sunucuya** gönderilebiliyordu. | Düzeltildi: jeton onu veren sunucuya bağlı (`src/lib/jetonDeposu.ts`), sunucu değişiminde her durumda temizlik. |
-| G2 | Orta | `src/app/sunucu.tsx:31` | Adres yalnızca `^https?://` ile denetleniyordu: internette şifresiz http, `kullanici@makine`, yol ve sorgu kabul ediliyordu; onay sorulmuyordu. | Düzeltildi: `src/lib/adres.ts`, onay penceresi, sağlık yanıtında `service` denetimi. |
-| G3 | Orta | `src/lib/api.ts:71` | `http` ile başlayan yol olduğu gibi kullanılıyor, `Authorization` her ana makineye eklenebiliyordu (mevcut çağrılarda sömürülen bir yol bulunmadı). | Düzeltildi: yalnızca göreli yol. |
-| G4 | Düşük | `src/app/ayarlar.tsx:156` | Kişisel veri dökümü önbellekte kalıcı duruyordu. | Azaltıldı: çıkışta ve sonraki açılışta siliniyor. |
-| G5 | Düşük | `src/lib/depo.ts` | iOS Keychain uygulama silinince temizlenmiyor; yeniden kurulumda eski oturum açılabiliyordu. | Düzeltildi: ilk açılış temizliği, `WHEN_UNLOCKED_THIS_DEVICE_ONLY`. |
+| # | Severity | Finding | Resolution |
+|---|---|---|---|
+| S1 | High | A stored refresh token could be sent to a newly chosen server | Token bound to its issuer (`features/auth/token-store.ts`) |
+| S2 | Medium | Server address accepted internet `http`, credentials and paths | `lib/server-url.ts`, confirmation, health check |
+| S3 | Medium | An absolute URL could carry the `Authorization` header elsewhere | Relative paths only |
+| S4 | Low | Personal data export stayed in the cache | Deleted at sign-out and next start |
+| S5 | Low | iOS Keychain kept the session across reinstall | Cleared on first start |
+| C1 | High | Any refresh error, including being offline, deleted the token | Only `400`, `401`, `403` |
+| C2 | Medium | A running refresh could write a token after sign-out | Sign-out waits |
+| C3 | Medium | A network error on `/me` showed the user as signed out | Fixed |
+| C4 | Medium | Requests had no timeout | 20 s, uploads 90 s |
+| C5 | Medium | Cart tab could spin forever after an order | Fixed |
+| C6 | Medium | A failed cart load looked like an empty cart; responses could overwrite each other | Ordering and error state |
+| C7 | Medium | Late responses of an old filter mixed into a new list; a page could be requested twice | `hooks/use-paginated-list.tsx` |
+| C8 | Medium | A rejected QR code was resubmitted while still in view | Fixed |
+| C9 | Medium | On Android, payment state could be read before the browser closed | Fixed; not verified on a device |
+| C10 | Low | Network errors looked like "no reviews / questions yet" | Fixed |
 
-## Doğruluk ve güvenilirlik
+## Second audit (this branch)
 
-| # | Önem | Yer | Bulgu | Durum |
-|---|---|---|---|---|
-| D1 | Yüksek | `src/state/Oturum.tsx:65` | Yenilemedeki **her** hata (çevrimdışı açılış dahil) jetonu siliyor, kullanıcı kalıcı olarak çıkıyordu. | Düzeltildi: yalnızca 400/401/403 (`src/lib/yenileme.ts`). |
-| D2 | Orta | `src/state/Oturum.tsx:182` | Çıkış sırasında süren yenileme, çıkıştan sonra yeni jeton yazabiliyordu. | Düzeltildi: süren yenileme beklenir, geç gelen jeton iptal edilir. |
-| D3 | Orta | `src/state/Oturum.tsx:83` | `/me` ağ hatası kullanıcıyı oturumsuz gösteriyordu. | Düzeltildi. |
-| D4 | Orta | `src/lib/api.ts:92` | İsteklerde zaman aşımı yoktu. | Düzeltildi: 20 sn, dosya yükleme 90 sn. |
-| D5 | Orta | `src/app/odeme/index.tsx:157` | Sipariş sonrası sepet bir daha yüklenmiyor, Sepet sekmesi süresiz dönüyordu. | Düzeltildi. |
-| D6 | Orta | `src/state/Sepet.tsx:75` | Yüklenemeyen sepet "Sepetiniz boş" görünüyor; eşzamanlı yanıtlar birbirini ezebiliyordu. | Düzeltildi: istek sırası ve hata durumu. |
-| D7 | Orta | `src/app/(sekmeler)/urunler.tsx:73` | Eski süzgecin geç yanıtı yeni listeye karışabiliyordu. | Düzeltildi: `useSayfaliListe`. |
-| D8 | Orta | `magaza/[slug].tsx:77`, `marka/[slug].tsx:81`, `siparisler/index.tsx:44`, `talepler/index.tsx:55` | Aynı sayfa iki kez istenip yinelenen satır eklenebiliyordu. | Düzeltildi. |
-| D9 | Orta | `src/app/qr-onay.tsx:65` | Reddedilen QR kamerada durdukça sunucuya tekrar tekrar gönderiliyordu. | Düzeltildi. |
-| D10 | Orta | `src/app/odeme/[siparis].tsx:106` | Android'de `openBrowserAsync` hemen döndüğü için ödeme durumu tarayıcı kapanmadan sorulabiliyordu; sonuç öğrenilemezse mesaj yoktu. | Düzeltildi; **Android cihazda doğrulanmadı**. |
-| D11 | Düşük | `Yorumlar.tsx:96`, `Sorular.tsx:51` | Ağ hatası "henüz yorum/soru yok" görünüyordu. | Düzeltildi. |
+| # | Severity | Finding | Resolution |
+|---|---|---|---|
+| T1 | Medium | A failing file or photo picker caused an unhandled rejection | Caught and reported |
+| T2 | Low | API responses and caught errors were typed `any` | `unknown` by default, `errorMessage()` |
+| T3 | Low | Confirmation dialogs were written three different ways; on web two of them did not ask | One helper |
+| T4 | Low | Native projects were never compiled | Android and iOS build workflows |
+| T5 | Low | Module names were only meaningful to Turkish readers | Renamed ([ADR 0002](../adr/0002-english-module-names-turkish-interface.md)) |
 
-## Depo ve süreç
+Checked and not a defect: reusing the order idempotency key after a price change
+is safe, because the backend caches only successful orders.
 
-| # | Bulgu | Durum |
-|---|---|---|
-| S1 | Hiç test yoktu. | Birim testleri eklendi. |
-| S2 | CI test çalıştırmıyor, kod taraması yoktu. | CI'ye test adımı ve CodeQL eklendi. |
-| S3 | `eas.json` yoktu. | Kimlik bilgisiz derleme profilleri eklendi. |
-| S4 | README "telefonda çerez yok" diyordu; React Native yerel çerez deposu kullanır. | Düzeltildi. |
+## Still open
 
-## Açık kalanlar
-
-- Mobil istemcinin çıkışı: `/oauth/revoke` yalnızca yenileme zincirini iptal eder; sunucu oturumu `dnx_sso` çerezi gönderilirse kapanır. Cihazda doğrulanmalı; sunucuda jetonla oturum kapatma daha sağlam olur.
-- Ödemede sadakat puanı kullanılamıyor (sunucu `loyaltyPoints` kabul ediyor).
-- Passkey ekleme yalnızca web'de.
+- Sign-out: `/oauth/revoke` revokes the refresh chain; the server session ends
+  only if its cookie is sent. Needs a device check.
+- Loyalty points cannot be spent in the app.
+- Passkeys can be listed and removed, not registered.

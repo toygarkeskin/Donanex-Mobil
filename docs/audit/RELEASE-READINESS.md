@@ -1,35 +1,36 @@
-# Yayın durumu
+# Release readiness
 
-Etiketler: **DOĞRULANDI** (çalıştırılarak görüldü), **UYGULANDI** (kod var, cihazda denenmedi), **İYİLEŞTİRİLMELİ**, **ENGELLİ** (dış koşul gerekiyor), **YOK**, **GEÇERSİZ**.
+**Not ready for a store release.** The code compiles for both platforms and its
+automated checks pass, but no flow has been verified on a physical device and
+there is no production backend.
 
-| Alan | Durum |
-|---|---|
-| Tip kontrolü, lint, birim testleri, expo-doctor | DOĞRULANDI |
-| iOS ve Android JavaScript paketleri (CI'de de) | DOĞRULANDI |
-| API sözleşmeleri (yerel sunucu) | DOĞRULANDI |
-| Kayıt, giriş, sepet, benzetim siparişi (web önizlemesi) | DOĞRULANDI |
-| Oturum ve jeton yönetimi | UYGULANDI (kurallar testli) |
-| Sunucu adresi güvenliği | UYGULANDI (denetim testli) |
-| Sepet, sipariş, benzetim ödemesi | UYGULANDI |
-| Erişilebilirlik | İYİLEŞTİRİLMELİ |
-| Test kapsamı (ekran, uçtan uca) | İYİLEŞTİRİLMELİ |
-| Başarım ölçümü | YOK |
-| Push bildirimi | YOK |
-| Universal / App Links | ENGELLİ (alan adı) |
-| Üretim sunucusu | ENGELLİ |
-| Mağaza hesapları ve imzalama | ENGELLİ |
-| Gerçek ödeme | GEÇERSİZ (portföy projesi) |
+- **Verified**: run and passed.
+- **Implemented**: written, but not confirmed where it matters.
+- **Needs improvement**: works with a known gap.
+- **Blocked**: needs something only the owner can provide.
 
-## Expo Go ve yerel derleme
-
-| | Expo Go | Yerel derleme |
+| Item | Status | Note |
 |---|---|---|
-| Durum | Bu dalda denenmedi | Hiç alınmadı |
-| Sunucu | Geliştirme bilgisayarı ya da tünel | `EXPO_PUBLIC_API_URL` (https) zorunlu |
-| İzin metinleri ve eklenti ayarları | Expo Go'nunkiler geçerli | `app.json` geçerli |
+| Type check, lint, tests, expo-doctor, JavaScript bundles | Verified | [Test results](test-results.md) |
+| Android debug build | Verified | Compiles in CI; not installed or launched |
+| iOS Simulator build | Verified | Compiles in CI; not launched |
+| Token storage and refresh rules | Verified | By unit tests, not on a device |
+| Server address and deep link handling | Verified | By unit tests |
+| Sign-in, cart merge, checkout | Implemented | Tried on the web preview before the restructure |
+| Camera, photo and file permissions | Implemented | Never exercised on a device |
+| Payment provider page and return | Implemented | Not tried with a provider |
+| Sign-out ending the server session | Needs improvement | Depends on the session cookie; needs a device check |
+| Screen and end-to-end tests | Needs improvement | Only checkout has a screen test |
+| Accessibility | Needs improvement | See [accessibility](../quality/accessibility.md) |
+| Production backend over https | Blocked | None exists |
+| Signing, EAS project, developer accounts | Blocked | See [EAS configuration](../release/eas-configuration.md) |
+| Store listing, privacy declarations | Blocked | Owner decision |
+| Push notifications, passkey registration, loyalty payment | Not implemented | |
+| Tablet layout, dark theme | Not implemented | |
 
-## Sonuç
+## Before a release
 
-Portföy incelemesi için: **küçük iyileştirmeler gerekiyor** (cihazda deneme ve güncel ekran görüntüleri).
-
-Mağaza yayını için: **hazır değil** (üretim sunucusu, hesaplar, cihaz doğrulaması).
+1. Run the main flows on a real iPhone and Android phone and record the results.
+2. Deploy the backend over https and set it as the default server.
+3. Create the EAS project and signing credentials.
+4. Complete the [release checklist](../release/release-checklist.md).

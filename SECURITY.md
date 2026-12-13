@@ -1,30 +1,29 @@
-# Güvenlik politikası
+# Security policy
 
-## Güvenlik açığı bildirme
+## Reporting a vulnerability
 
-Bir güvenlik açığı bulduysanız **herkese açık issue açmayın.** GitHub'ın özel bildirim kanalını
-kullanın: depoda **Security → Report a vulnerability**
-([doğrudan bağlantı](https://github.com/toygarkeskin/Donanex-Mobil/security/advisories/new)).
+**Do not open a public issue.** Use GitHub's private channel:
+**Security → Report a vulnerability**
+([direct link](https://github.com/toygarkeskin/Donanex-Mobil/security/advisories/new)).
 
-Bildirimde etkilenen ekran ya da dosya, yeniden üretme adımları ve beklenen/gözlenen sonuç işi
-kolaylaştırır. Bildirimi birkaç gün içinde yanıtlamaya çalışırım. Bu bir portföy projesi olduğu için
-ödül (bug bounty) yoktur.
+Include the affected screen or file, steps to reproduce, and what you expected
+and saw. A reply within a few days is the aim. This is a portfolio project; there
+is no bug bounty.
 
-## Kapsam
+## Scope
 
-- Bu depodaki uygulama kodu: ekranlar, API istemcisi, oturum ve jeton yönetimi.
-- Sunucu tarafı (kimlik sunucusu, API) ayrı depodadır:
+- In scope: the code in this repository (screens, API client, session and token
+  handling, build workflows).
+- The server side is a separate repository:
   [toygarkeskin/Donanex](https://github.com/toygarkeskin/Donanex/security/policy).
-- Kapsam dışı: kendi kurulumunuzdaki yanlış yapılandırma ve bağımlılıkların kendi açıkları (bunlar için
-  Dependabot ve güvenlik uyarıları açık).
+- Out of scope: misconfiguration of your own installation; vulnerabilities of
+  dependencies, which Dependabot and dependency review track.
 
-## Uygulamadaki önlemler
+## Supported versions
 
-- Oturum: OAuth 2.1 yetkilendirme kodu + PKCE; yenileme jetonu cihazın güvenli deposunda
-  (Keychain / Keystore, `expo-secure-store`), erişim jetonu yalnızca bellekte.
-- Yenileme aynı anda tek kez yapılır; sunucu ikinci kullanımı hırsızlık sayıp zinciri kapatır.
-- Hesap silme ve kişisel veri dökümü uygulamadan yapılabilir (Hesabım → Ayarlar).
+Only the latest `master` is supported.
 
-## Desteklenen sürümler
+## Design
 
-Yalnızca `master` dalının son hâli desteklenir.
+[Mobile security](docs/security/mobile-security.md) and
+[threat model](docs/security/threat-model.md).

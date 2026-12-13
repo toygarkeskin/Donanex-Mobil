@@ -1,22 +1,28 @@
-# Özellik doğrulaması
+# Feature verification
 
-Ekranın var olması özelliğin çalıştığını göstermez. Bu tabloda **Kod** = istemci kodu okundu ve uç sunucu deposunda (`7f441d8`) bulundu; **Test** = otomatik test var; **Cihaz** = gerçek cihazda ya da benzeticide denendi.
+A screen existing does not mean a feature works. **Code**: the client code was
+read and its paths exist in the backend (`a853aa1`). **Test**: an automated test
+covers it. **Manual**: tried by hand against a local backend. **Device**: tried
+on a phone or simulator with a recorded result.
 
-| Özellik | Kod | Test | Cihaz | Not |
+Manual results come from the web preview before this restructure.
+
+| Feature | Code | Test | Manual (web) | Device |
 |---|---|---|---|---|
-| OAuth + PKCE girişi, kod ve kurtarma kodu | Evet | Kısmen (`state`, dönüş adresi) | Hayır | |
-| Jeton yenileme ve saklama | Evet | Evet | Hayır | |
-| Ana sayfa, ürünler, arama, süzme | Evet | Hayır | Hayır | |
-| Ürün, varyant, yorum, soru-cevap | Evet | Hayır | Hayır | |
-| Mağaza ve marka sayfaları | Evet | Hayır | Hayır | |
-| Sepet (misafir ve üye) | Evet | Kısmen (istek sırası, sepet kimliği) | Hayır | Fiyat ve stok sunucuda |
-| Sipariş ve benzetim ödemesi | Evet | Hayır | Hayır | Gerçek ödeme yapılmadı |
-| iyzico ödeme sayfası | Evet | Kısmen (adres denetimi) | Hayır | Sağlayıcı kurulu değilse görünmez |
-| Siparişler, iptal, iade, garanti | Evet | Hayır | Hayır | |
-| Bildirimler | Evet | Kısmen (bağlantı eşleme) | Hayır | Uygulama içi liste; **push bildirimi yok** |
-| Destek talebi ve ekler | Evet | Hayır | Hayır | PDF indirme yalnızca web |
-| QR ile giriş onayı | Evet | Kısmen (kod ayrıştırma) | Hayır | |
-| Veri dökümü, hesap silme | Evet | Hayır | Hayır | |
-| Passkey | Kısmen | Hayır | Hayır | Listeleme, adlandırma, silme; ekleme web'de |
-| Mağaza/yönetim paneli | Yok | | | Web'e yönlendirilir |
-| Sadakat puanıyla ödeme | Yok | | | |
+| OAuth + PKCE sign-in, e-mailed code | yes | partly (state, redirect) | yes | no |
+| Recovery codes | yes | no | no | no |
+| Token refresh and storage | yes | yes | yes (restore, outage) | no |
+| Home, products, search, filters | yes | no | partly | no |
+| Product, variants, reviews, questions | yes | no | no | no |
+| Stores and brands | yes | no | no | no |
+| Guest cart and merge at sign-in | yes | server totals, load failure, re-read after sign-in | yes | no |
+| Checkout and simulated payment | yes | total and idempotency key, price change, double submit | yes | no |
+| Provider (iyzico) payment page | yes | URL check | no | no |
+| Orders, cancellation, returns, warranty | yes | eligibility rules | no | no |
+| Notifications | yes | link mapping | no | no |
+| Support tickets and attachments | yes | attachment rules | no | no |
+| QR sign-in approval | yes | token parsing | no | no |
+| Data export, account deletion | yes | export clean-up | no | no |
+| Passkeys (list, rename, delete) | yes | no | no | no |
+| Server switching | yes | address rules, stored address | partly (rejection) | no |
+| Passkey registration, loyalty payment, push notifications | not built | | | |
