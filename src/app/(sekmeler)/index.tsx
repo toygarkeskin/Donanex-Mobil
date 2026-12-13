@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errors";
 import { useCallback, useEffect, useState } from "react";
 import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
@@ -5,14 +6,14 @@ import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { api } from "@/lib/api";
-import { resim } from "@/lib/sunucu";
-import { useOturum } from "@/state/Oturum";
-import { AnaSlider, type Banner, type Kategori } from "@/components/AnaSlider";
-import { BolumBasligi, Bos, Buton, Yukleniyor } from "@/components/Ui";
-import { UrunKart, type Urun } from "@/components/UrunKart";
-import { Belir, KaydirmaSaglayici, useKaydirma } from "@/components/Belir";
-import { MarkaLogo } from "@/components/MarkaLogo";
-import { bosluk, golge, kose, renk } from "@/tema";
+import { imageSource } from "@/lib/server";
+import { useSession } from "@/features/auth/session";
+import { HomeSlider, type Banner, type Category } from "@/features/catalog/home-slider";
+import { SectionHeader, EmptyState, Button, Loading } from "@/components/ui";
+import { ProductCard, type Product } from "@/features/catalog/product-card";
+import { Reveal, ScrollRevealProvider, useScrollReveal } from "@/components/reveal";
+import { BrandLogo } from "@/features/catalog/brand-logo";
+import { spacing, shadow, radius, colors } from "@/theme";
 
 interface Magaza {
   id: string;
@@ -35,11 +36,11 @@ export default function AnaSayfa() {
   const router = useRouter();
   const ust = useSafeAreaInsets().top;
   // "Son gelenler" iki sütun; geniş ekranda (tablet) 720 piksellik sütuna sığar.
-  const kartGenisligi = (Math.min(useWindowDimensions().width, 720) - bosluk.l * 2 - bosluk.m) / 2;
-  const { kullanici } = useOturum();
-  const { durum: kaydirma, onScroll } = useKaydirma();
-  const [kategoriler, setKategoriler] = useState<Kategori[]>([]);
-  const [sonGelenler, setSonGelenler] = useState<Urun[]>([]);
+  const kartGenisligi = (Math.min(useWindowDimensions().width, 720) - spacing.l * 2 - spacing.m) / 2;
+  const { kullanici } = useSession();
+  const { durum: kaydirma, onScroll } = useScrollReveal();
+  const [kategoriler, setKategoriler] = useState<Category[]>([]);
+  const [sonGelenler, setSonGelenler] = useState<Product[]>([]);
   const [bannerlar, setBannerlar] = useState<Banner[]>([]);
   const [urunSayisi, setUrunSayisi] = useState(0);
   const [magazalar, setMagazalar] = useState<Magaza[]>([]);
@@ -54,8 +55,8 @@ export default function AnaSayfa() {
   const yukle = useCallback(async () => {
     try {
       const [k, u, m, b, r] = await Promise.all([
-        api.get<{ items: Kategori[] }>("/categories"),
-        api.get<{ items: Urun[]; total: number }>("/products?pageSize=8&sort=newest"),
+        api.get<{ items: Category[] }>("/categories"),
+        api.get<{ items: Product[]; total: number }>("/products?pageSize=8&sort=newest"),
         api.get<{ items: Magaza[] }>("/storefront/stores"),
         // Banner yüklenemezse ana sayfa bozulmaz: kategori slaytları gösterilir.
         api.get<{ items: Banner[] }>("/banners?alan=home_hero").catch(() => ({ items: [] as Banner[] })),
@@ -68,8 +69,8 @@ export default function AnaSayfa() {
       setBannerlar(b.items ?? []);
       setMarkalar([...(r.items ?? [])].sort((x, y) => y.productCount - x.productCount));
       setDurum("hazir");
-    } catch (e: any) {
-      setHata(e.message);
+    } catch (e) {
+      setHata(errorMessage(e));
       setDurum("hata");
     }
   }, []);
@@ -93,15 +94,15 @@ export default function AnaSayfa() {
   }
 
   return (
-    <KaydirmaSaglayici value={kaydirma}>
+    <ScrollRevealProvider value={kaydirma}>
     <ScrollView
       onScroll={onScroll}
       scrollEventThrottle={32}
-      style={{ flex: 1, backgroundColor: renk.murekkep50 }}
-      contentContainerStyle={{ paddingBottom: bosluk.xxl }}
-      refreshControl={<RefreshControl refreshing={yenileniyor} onRefresh={yenile} tintColor={renk.marka600} />}
+      style={{ flex: 1, backgroundColor: colors.murekkep50 }}
+      contentContainerStyle={{ paddingBottom: spacing.xxl }}
+      refreshControl={<RefreshControl refreshing={yenileniyor} onRefresh={yenile} tintColor={colors.marka600} />}
     >
-      <View style={[st.baslik, { paddingTop: ust + bosluk.s }]}>
+      <View style={[st.baslik, { paddingTop: ust + spacing.s }]}>
       <View style={st.ustBar}>
         <View style={st.logo}>
           <View style={st.logoCip}>
@@ -130,7 +131,7 @@ export default function AnaSayfa() {
           accessibilityLabel={okunmamis ? `Bildirimler, ${okunmamis} okunmamış` : "Bildirimler"}
           hitSlop={8}
         >
-          <Ionicons name="notifications-outline" size={22} color={renk.murekkep800} />
+          <Ionicons name="notifications-outline" size={22} color={colors.murekkep800} />
           {okunmamis ? (
             <View style={st.zilRozet}>
               <Text style={st.zilRozetYazi}>{okunmamis > 9 ? "9+" : okunmamis}</Text>
@@ -140,28 +141,28 @@ export default function AnaSayfa() {
       </View>
 
       <Pressable style={st.arama} onPress={() => router.push("/urunler?ara=1")} accessibilityRole="search" accessibilityLabel="Ürün, marka veya mağaza ara">
-        <Ionicons name="search" size={18} color={renk.marka600} />
+        <Ionicons name="search" size={18} color={colors.marka600} />
         <Text style={st.aramaYazi}>Ürün, marka veya mağaza ara</Text>
       </Pressable>
       </View>
 
-      {durum === "yukleniyor" ? <Yukleniyor yazi="Vitrin hazırlanıyor…" /> : null}
+      {durum === "yukleniyor" ? <Loading yazi="Vitrin hazırlanıyor…" /> : null}
       {durum === "hata" ? (
-        <Bos ikon="cloud-offline-outline" baslik="Mağazaya ulaşılamadı" aciklama={hata}>
-          <Buton baslik="Tekrar dene" onPress={() => { setDurum("yukleniyor"); void yukle(); }} />
-          <Buton baslik="Sunucu adresini değiştir" tur="hayalet" onPress={() => router.push("/sunucu")} style={{ marginTop: 8 }} />
-        </Bos>
+        <EmptyState ikon="cloud-offline-outline" baslik="Mağazaya ulaşılamadı" aciklama={hata}>
+          <Button baslik="Tekrar dene" onPress={() => { setDurum("yukleniyor"); void yukle(); }} />
+          <Button baslik="Sunucu adresini değiştir" tur="hayalet" onPress={() => router.push("/sunucu")} style={{ marginTop: 8 }} />
+        </EmptyState>
       ) : null}
 
       {durum === "hazir" ? (
         <>
-          <AnaSlider kategoriler={kategoriler} urunSayisi={urunSayisi} magazaSayisi={magazalar.length} bannerlar={bannerlar} />
+          <HomeSlider kategoriler={kategoriler} urunSayisi={urunSayisi} magazaSayisi={magazalar.length} bannerlar={bannerlar} />
 
-          <Belir style={{ marginTop: bosluk.xl }}>
-            <BolumBasligi baslik="Kategorilere göz at" />
+          <Reveal style={{ marginTop: spacing.xl }}>
+            <SectionHeader baslik="Kategorilere göz at" />
             <View style={st.izgara}>
               {kategoriler.map((k, i) => (
-                <Belir key={k.id} sira={i % 6}>
+                <Reveal key={k.id} sira={i % 6}>
                   <Pressable
                     style={({ pressed }) => [st.kategoriKart, { width: kartGenisligi }, pressed && { transform: [{ scale: 0.98 }] }]}
                     onPress={() => router.push(`/urunler?kategori=${k.slug}`)}
@@ -169,20 +170,20 @@ export default function AnaSayfa() {
                     accessibilityLabel={`${k.name}, ${k.productCount} ürün`}
                   >
                     <View style={st.kategoriResim}>
-                      {k.imageUrl ? <Image source={resim(k.imageUrl)} style={{ flex: 1 }} contentFit="contain" /> : null}
+                      {k.imageUrl ? <Image source={imageSource(k.imageUrl)} style={{ flex: 1 }} contentFit="contain" /> : null}
                     </View>
                     <Text style={st.kategoriBaslik} numberOfLines={1}>
                       {k.name}
                     </Text>
                     <Text style={st.kategoriSayi}>{k.productCount} ürün</Text>
                   </Pressable>
-                </Belir>
+                </Reveal>
               ))}
             </View>
-          </Belir>
+          </Reveal>
 
-          <View style={{ marginTop: bosluk.xl }}>
-            <BolumBasligi
+          <View style={{ marginTop: spacing.xl }}>
+            <SectionHeader
               baslik="Son gelenler"
               sag={
                 <Pressable onPress={() => router.push("/urunler?siralama=newest")} hitSlop={8} accessibilityRole="link">
@@ -192,22 +193,22 @@ export default function AnaSayfa() {
             />
             <View style={st.izgara}>
               {sonGelenler.map((u, i) => (
-                <Belir key={u.id} sira={i % 6}>
-                  <UrunKart urun={u} genislik={kartGenisligi} />
-                </Belir>
+                <Reveal key={u.id} sira={i % 6}>
+                  <ProductCard urun={u} genislik={kartGenisligi} />
+                </Reveal>
               ))}
             </View>
           </View>
 
           {markalar.length ? (
-            <View style={{ marginTop: bosluk.xl }}>
-              <BolumBasligi baslik="Markalar" />
+            <View style={{ marginTop: spacing.xl }}>
+              <SectionHeader baslik="Markalar" />
               <FlatList
                 horizontal
                 data={markalar}
                 keyExtractor={(x) => x.id}
                 showsHorizontalScrollIndicator={false}
-                contentContainerStyle={{ paddingHorizontal: bosluk.l, gap: bosluk.m }}
+                contentContainerStyle={{ paddingHorizontal: spacing.l, gap: spacing.m }}
                 renderItem={({ item }) => (
                   <Pressable
                     style={st.marka}
@@ -215,7 +216,7 @@ export default function AnaSayfa() {
                     accessibilityRole="link"
                     accessibilityLabel={`${item.name}, ${item.productCount} ürün`}
                   >
-                    <MarkaLogo ad={item.name} logoUrl={item.logoUrl} boyut={68} />
+                    <BrandLogo ad={item.name} logoUrl={item.logoUrl} boyut={68} />
                     <Text style={st.kategoriAd} numberOfLines={1}>
                       {item.name}
                     </Text>
@@ -225,9 +226,9 @@ export default function AnaSayfa() {
             </View>
           ) : null}
 
-          <View style={{ marginTop: bosluk.xl, paddingHorizontal: bosluk.l, gap: bosluk.m }}>
-            <View style={{ marginHorizontal: -bosluk.l }}>
-              <BolumBasligi
+          <View style={{ marginTop: spacing.xl, paddingHorizontal: spacing.l, gap: spacing.m }}>
+            <View style={{ marginHorizontal: -spacing.l }}>
+              <SectionHeader
                 baslik="Mağazalar"
                 sag={
                   <Pressable onPress={() => router.push("/magazalar")} hitSlop={8} accessibilityRole="link">
@@ -245,7 +246,7 @@ export default function AnaSayfa() {
                 accessibilityLabel={`${m.name}, ${m.productCount} ürün`}
               >
                 <View style={st.magazaLogo}>
-                  {m.logoUrl ? <Image source={resim(m.logoUrl)} style={{ flex: 1 }} contentFit="contain" /> : null}
+                  {m.logoUrl ? <Image source={imageSource(m.logoUrl)} style={{ flex: 1 }} contentFit="contain" /> : null}
                 </View>
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text style={st.magazaAd}>{m.name}</Text>
@@ -256,35 +257,35 @@ export default function AnaSayfa() {
                   ) : null}
                   <Text style={st.magazaSayi}>{m.productCount} ürün</Text>
                 </View>
-                <Ionicons name="chevron-forward" size={18} color={renk.murekkep300} />
+                <Ionicons name="chevron-forward" size={18} color={colors.murekkep300} />
               </Pressable>
             ))}
           </View>
         </>
       ) : null}
     </ScrollView>
-    </KaydirmaSaglayici>
+    </ScrollRevealProvider>
   );
 }
 
 const st = StyleSheet.create({
   baslik: {
-    backgroundColor: renk.beyaz,
-    borderBottomLeftRadius: kose.xl,
-    borderBottomRightRadius: kose.xl,
-    marginBottom: bosluk.l,
-    paddingBottom: bosluk.l,
-    ...golge
+    backgroundColor: colors.beyaz,
+    borderBottomLeftRadius: radius.xl,
+    borderBottomRightRadius: radius.xl,
+    marginBottom: spacing.l,
+    paddingBottom: spacing.l,
+    ...shadow
   },
-  izgara: { flexDirection: "row", flexWrap: "wrap", gap: bosluk.m, paddingHorizontal: bosluk.l },
+  izgara: { flexDirection: "row", flexWrap: "wrap", gap: spacing.m, paddingHorizontal: spacing.l },
   logoCip: { width: 32, height: 32, alignItems: "center", justifyContent: "center" },
-  pinDik: { position: "absolute", width: 2.5, height: 5, borderRadius: 1, backgroundColor: renk.marka600 },
-  pinYatay: { position: "absolute", width: 5, height: 2.5, borderRadius: 1, backgroundColor: renk.marka600 },
-  ustBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: bosluk.l },
+  pinDik: { position: "absolute", width: 2.5, height: 5, borderRadius: 1, backgroundColor: colors.marka600 },
+  pinYatay: { position: "absolute", width: 5, height: 2.5, borderRadius: 1, backgroundColor: colors.marka600 },
+  ustBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: spacing.l },
   logo: { flexDirection: "row", alignItems: "center", gap: 8 },
-  logoKutu: { width: 24, height: 24, borderRadius: 6, backgroundColor: renk.marka600, alignItems: "center", justifyContent: "center" },
-  logoHarf: { color: renk.beyaz, fontWeight: "700", fontSize: 14 },
-  logoYazi: { fontSize: 20, fontWeight: "600", color: renk.murekkep900 },
+  logoKutu: { width: 24, height: 24, borderRadius: 6, backgroundColor: colors.marka600, alignItems: "center", justifyContent: "center" },
+  logoHarf: { color: colors.beyaz, fontWeight: "700", fontSize: 14 },
+  logoYazi: { fontSize: 20, fontWeight: "600", color: colors.murekkep900 },
   zil: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   zilRozet: {
     position: "absolute",
@@ -294,48 +295,48 @@ const st = StyleSheet.create({
     height: 18,
     borderRadius: 9,
     paddingHorizontal: 4,
-    backgroundColor: renk.kirmizi,
+    backgroundColor: colors.kirmizi,
     alignItems: "center",
     justifyContent: "center"
   },
-  zilRozetYazi: { color: renk.beyaz, fontSize: 10, fontWeight: "600" },
+  zilRozetYazi: { color: colors.beyaz, fontSize: 10, fontWeight: "600" },
   arama: {
-    marginHorizontal: bosluk.l,
-    marginTop: bosluk.s,
+    marginHorizontal: spacing.l,
+    marginTop: spacing.s,
     height: 48,
-    borderRadius: kose.l,
-    backgroundColor: renk.murekkep100,
+    borderRadius: radius.l,
+    backgroundColor: colors.murekkep100,
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    paddingHorizontal: bosluk.m
+    paddingHorizontal: spacing.m
   },
-  aramaYazi: { color: renk.murekkep500, fontSize: 15 },
+  aramaYazi: { color: colors.murekkep500, fontSize: 15 },
   kategoriKart: {
-    backgroundColor: renk.urun,
-    borderRadius: kose.xl,
+    backgroundColor: colors.urun,
+    borderRadius: radius.xl,
     borderWidth: 1,
-    borderColor: renk.murekkep100,
-    padding: bosluk.m
+    borderColor: colors.murekkep100,
+    padding: spacing.m
   },
-  kategoriResim: { height: 110, padding: bosluk.s },
-  kategoriBaslik: { fontSize: 16, fontWeight: "600", letterSpacing: -0.2, color: renk.murekkep900, marginTop: bosluk.s },
-  kategoriSayi: { fontSize: 12, color: renk.murekkep500, marginTop: 2 },
+  kategoriResim: { height: 110, padding: spacing.s },
+  kategoriBaslik: { fontSize: 16, fontWeight: "600", letterSpacing: -0.2, color: colors.murekkep900, marginTop: spacing.s },
+  kategoriSayi: { fontSize: 12, color: colors.murekkep500, marginTop: 2 },
   marka: { width: 76, alignItems: "center", gap: 6 },
-  kategoriAd: { fontSize: 12, fontWeight: "600", color: renk.murekkep700 },
-  tumu: { color: renk.marka600, fontWeight: "700", fontSize: 14 },
+  kategoriAd: { fontSize: 12, fontWeight: "600", color: colors.murekkep700 },
+  tumu: { color: colors.marka600, fontWeight: "700", fontSize: 14 },
   magaza: {
     flexDirection: "row",
     alignItems: "center",
-    gap: bosluk.m,
-    backgroundColor: renk.beyaz,
-    borderRadius: kose.l,
+    gap: spacing.m,
+    backgroundColor: colors.beyaz,
+    borderRadius: radius.l,
     borderWidth: 1,
-    borderColor: renk.murekkep100,
-    padding: bosluk.m
+    borderColor: colors.murekkep100,
+    padding: spacing.m
   },
-  magazaLogo: { width: 52, height: 52, borderRadius: kose.m, backgroundColor: renk.murekkep50, padding: 8 },
-  magazaAd: { fontSize: 15, fontWeight: "700", color: renk.murekkep900 },
-  magazaAciklama: { fontSize: 12, color: renk.murekkep500, lineHeight: 17 },
-  magazaSayi: { fontSize: 12, color: renk.marka600, fontWeight: "600" }
+  magazaLogo: { width: 52, height: 52, borderRadius: radius.m, backgroundColor: colors.murekkep50, padding: 8 },
+  magazaAd: { fontSize: 15, fontWeight: "700", color: colors.murekkep900 },
+  magazaAciklama: { fontSize: 12, color: colors.murekkep500, lineHeight: 17 },
+  magazaSayi: { fontSize: 12, color: colors.marka600, fontWeight: "600" }
 });

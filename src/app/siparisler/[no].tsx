@@ -1,19 +1,21 @@
+import { confirmAction } from "@/lib/confirm";
+import { errorMessage } from "@/lib/errors";
 import { useCallback, useState } from "react";
-import { Alert, Platform, ScrollView } from "react-native";
+import { ScrollView } from "react-native";
 import { Redirect, Stack, useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
-import { api, bulunamadi } from "@/lib/api";
-import { useOturum } from "@/state/Oturum";
-import { useMesaj } from "@/components/Mesaj";
-import { Bos, Buton, Uyari, Yukleniyor, YuklemeHatasi } from "@/components/Ui";
-import { SiparisDetay, type Siparis } from "@/components/SiparisDetay";
-import { bosluk } from "@/tema";
+import { api, isNotFound } from "@/lib/api";
+import { useSession } from "@/features/auth/session";
+import { useToast } from "@/components/toast";
+import { EmptyState, Button, Notice, Loading, LoadError } from "@/components/ui";
+import { OrderDetail, type Order } from "@/features/orders/order-detail";
+import { spacing } from "@/theme";
 
 export default function SiparisSayfasi() {
   const { no } = useLocalSearchParams<{ no: string }>();
   const router = useRouter();
-  const mesaj = useMesaj();
-  const { kullanici, hazir } = useOturum();
-  const [siparis, setSiparis] = useState<Siparis | null>(null);
+  const mesaj = useToast();
+  const { kullanici, hazir } = useSession();
+  const [siparis, setSiparis] = useState<Order | null>(null);
   const [durum, setDurum] = useState<"yukleniyor" | "hazir" | "yok" | "hata">("yukleniyor");
   const [hataMetni, setHataMetni] = useState("");
   const [iptalEdiliyor, setIptalEdiliyor] = useState(false);
@@ -21,15 +23,15 @@ export default function SiparisSayfasi() {
   const yukle = useCallback(() => {
     setHataMetni("");
     api
-      .get<Siparis>(`/me/orders/${no}`)
+      .get<Order>(`/me/orders/${no}`)
       .then((s) => {
         setSiparis(s);
         setDurum("hazir");
       })
       .catch((e) => {
-        setHataMetni(e?.message ?? "");
+        setHataMetni(errorMessage(e));
         // Zaten yüklü sipariş varken gelen geçici hata ekranı boşaltmasın.
-        setDurum((d) => (d === "hazir" ? d : bulunamadi(e) ? "yok" : "hata"));
+        setDurum((d) => (d === "hazir" ? d : isNotFound(e) ? "yok" : "hata"));
       });
   }, [no]);
 
@@ -49,28 +51,29 @@ export default function SiparisSayfasi() {
     setIptalEdiliyor(true);
     try {
       await api.post(`/me/orders/${siparis.id}/cancel`);
-      setSiparis(await api.get<Siparis>(`/me/orders/${no}`));
+      setSiparis(await api.get<Order>(`/me/orders/${no}`));
       mesaj("Sipariş iptal edildi, stok iade edildi.", "basari");
-    } catch (e: any) {
-      mesaj(e.message, "hata");
+    } catch (e) {
+      mesaj(errorMessage(e), "hata");
     } finally {
       setIptalEdiliyor(false);
     }
   }
 
   function iptalSor() {
-    if (Platform.OS === "web") return void iptal();
-    Alert.alert("Siparişi iptal et", `${siparis?.orderNumber} numaralı sipariş iptal edilecek. Bu işlem geri alınamaz.`, [
-      { text: "Vazgeç", style: "cancel" },
-      { text: "İptal et", style: "destructive", onPress: () => void iptal() }
-    ]);
+    confirmAction(
+      "Siparişi iptal et",
+      `${siparis?.orderNumber} numaralı sipariş iptal edilecek. Bu işlem geri alınamaz.`,
+      "İptal et",
+      () => void iptal()
+    );
   }
 
   if (hazir && !kullanici) return <Redirect href="/giris" />;
-  if (durum === "yukleniyor") return <Yukleniyor />;
+  if (durum === "yukleniyor") return <Loading />;
   if (durum === "hata")
     return (
-      <YuklemeHatasi
+      <LoadError
         baslik="Sipariş yüklenemedi"
         mesaj={hataMetni}
         onTekrar={() => {
@@ -81,27 +84,27 @@ export default function SiparisSayfasi() {
     );
   if (durum === "yok" || !siparis)
     return (
-      <Bos ikon="receipt-outline" baslik="Sipariş bulunamadı">
-        <Buton baslik="Siparişlerim" onPress={() => router.replace("/siparisler")} />
-      </Bos>
+      <EmptyState ikon="receipt-outline" baslik="Sipariş bulunamadı">
+        <Button baslik="Siparişlerim" onPress={() => router.replace("/siparisler")} />
+      </EmptyState>
     );
 
   return (
-    <ScrollView contentContainerStyle={{ padding: bosluk.l, gap: bosluk.m }}>
+    <ScrollView contentContainerStyle={{ padding: spacing.l, gap: spacing.m }}>
       <Stack.Screen options={{ title: siparis.orderNumber }} />
-      <SiparisDetay
+      <OrderDetail
         siparis={siparis}
         onIade={(paket) => router.push({ pathname: "/iade-talebi", params: { no: siparis.orderNumber, paket: paket.id } })}
         onGaranti={(paket) => router.push({ pathname: "/garanti-talebi", params: { no: siparis.orderNumber, paket: paket.id } })}
       />
       {siparis.status === "pending_payment" ? (
         <>
-          <Uyari>
+          <Notice>
             Ödeme bekleniyor. Bu siparişin ödemesi tamamlanmadı. Ödeme yapılmazsa sipariş bir süre sonra otomatik iptal
             edilir ve ürünler stoğa geri döner.
-          </Uyari>
-          <Buton baslik="Ödemeye devam et" onPress={() => router.push(`/odeme/${siparis.id}`)} />
-          <Buton baslik="Siparişi iptal et" tur="tehlike" yukleniyor={iptalEdiliyor} onPress={iptalSor} />
+          </Notice>
+          <Button baslik="Ödemeye devam et" onPress={() => router.push(`/odeme/${siparis.id}`)} />
+          <Button baslik="Siparişi iptal et" tur="tehlike" yukleniyor={iptalEdiliyor} onPress={iptalSor} />
         </>
       ) : null}
     </ScrollView>

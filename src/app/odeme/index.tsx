@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errors";
 import { useEffect, useState } from "react";
 import {
   KeyboardAvoidingView,
@@ -10,14 +11,14 @@ import {
 } from "react-native";
 import { useRouter } from "expo-router";
 import * as Crypto from "expo-crypto";
-import { api, ApiHatasi } from "@/lib/api";
-import { para } from "@/lib/bicim";
-import { siparisSakla } from "@/lib/siparis";
-import { useOturum } from "@/state/Oturum";
-import { useSepet } from "@/state/Sepet";
-import { useMesaj } from "@/components/Mesaj";
-import { Alan, Bos, Buton, Kart, Uyari } from "@/components/Ui";
-import { bosluk, kose, renk } from "@/tema";
+import { api, ApiError } from "@/lib/api";
+import { formatMoney } from "@/lib/format";
+import { rememberPlacedOrder } from "@/features/orders/placed-order";
+import { useSession } from "@/features/auth/session";
+import { useCart } from "@/features/cart/cart";
+import { useToast } from "@/components/toast";
+import { Field, EmptyState, Button, Card, Notice } from "@/components/ui";
+import { spacing, radius, colors } from "@/theme";
 
 interface Kupon {
   code: string;
@@ -39,9 +40,9 @@ interface Adres {
 /** Siparişi tamamla: iletişim + teslimat adresi. Tutar sunucuda hesaplanıyor. */
 export default function Odeme() {
   const router = useRouter();
-  const { kullanici } = useOturum();
-  const sepet = useSepet();
-  const mesaj = useMesaj();
+  const { kullanici } = useSession();
+  const sepet = useCart();
+  const mesaj = useToast();
   const [form, setForm] = useState({
     email: "",
     fullName: "",
@@ -76,9 +77,9 @@ export default function Odeme() {
       );
       setKupon(k);
       setKuponGirdisi(k.code);
-    } catch (e: any) {
+    } catch (e) {
       setKupon(null);
-      setKuponHata(e.message);
+      setKuponHata(errorMessage(e));
     } finally {
       setKuponSoruluyor(false);
     }
@@ -152,15 +153,15 @@ export default function Odeme() {
           note: form.note.trim() || null,
         },
       });
-      siparisSakla({
+      rememberPlacedOrder({
         orderId: sonuc.orderId,
         orderNumber: sonuc.orderNumber,
         trackingCode: sonuc.trackingCode ?? null,
       });
       sepet.sifirla();
       router.replace(`/odeme/${sonuc.orderId}`);
-    } catch (e: any) {
-      if (e instanceof ApiHatasi && e.ayrinti?.reason === "price_changed") {
+    } catch (e) {
+      if (e instanceof ApiError && e.ayrinti?.reason === "price_changed") {
         await sepet.yukle().catch(() => {});
         if (kupon) await kuponUygula(kupon.code);
         setFiyatDegisti(true);
@@ -171,15 +172,15 @@ export default function Odeme() {
         );
         return;
       }
-      if (e instanceof ApiHatasi && e.ayrinti?.reason === "coupon_invalid") {
+      if (e instanceof ApiError && e.ayrinti?.reason === "coupon_invalid") {
         // Kupon artık geçmiyor: kaldırılır, indirimsiz toplam görünür.
         setKupon(null);
-        setKuponHata(e.message);
-        mesaj(e.message, "hata");
+        setKuponHata(errorMessage(e));
+        mesaj(errorMessage(e), "hata");
         return;
       }
-      setHata(e.message);
-      mesaj(e.message, "hata");
+      setHata(errorMessage(e));
+      mesaj(errorMessage(e), "hata");
     } finally {
       setGonderiliyor(false);
     }
@@ -187,16 +188,16 @@ export default function Odeme() {
 
   if (sepet.yuklendi && !sepet.items.length)
     return (
-      <Bos
+      <EmptyState
         ikon="cart-outline"
         baslik="Sepetiniz boş"
         aciklama="Sipariş verebilmek için önce sepetinize ürün ekleyin."
       >
-        <Buton
+        <Button
           baslik="Ürünlere git"
           onPress={() => router.replace("/urunler")}
         />
-      </Bos>
+      </EmptyState>
     );
 
   return (
@@ -206,17 +207,17 @@ export default function Odeme() {
     >
       <ScrollView
         contentContainerStyle={{
-          padding: bosluk.l,
-          gap: bosluk.l,
-          paddingBottom: bosluk.xxl,
+          padding: spacing.l,
+          gap: spacing.l,
+          paddingBottom: spacing.xxl,
         }}
         keyboardShouldPersistTaps="handled"
       >
-        {hata ? <Uyari ton="kotu">{hata}</Uyari> : null}
+        {hata ? <Notice ton="kotu">{hata}</Notice> : null}
 
-        <Kart style={{ gap: bosluk.m }}>
+        <Card style={{ gap: spacing.m }}>
           <Text style={st.baslik}>İletişim</Text>
-          <Alan
+          <Field
             etiket="E-posta"
             {...alan("email")}
             keyboardType="email-address"
@@ -224,17 +225,17 @@ export default function Odeme() {
             autoComplete="email"
             editable={!kullanici}
           />
-          <Alan etiket="Ad soyad" {...alan("fullName")} autoComplete="name" />
-          <Alan
+          <Field etiket="Ad soyad" {...alan("fullName")} autoComplete="name" />
+          <Field
             etiket="Telefon"
             {...alan("phone")}
             keyboardType="phone-pad"
             autoComplete="tel"
             placeholder="05xx xxx xx xx"
           />
-        </Kart>
+        </Card>
 
-        <Kart style={{ gap: bosluk.m }}>
+        <Card style={{ gap: spacing.m }}>
           <Text style={st.baslik}>Teslimat adresi</Text>
           {adresler.length ? (
             <ScrollView
@@ -256,46 +257,46 @@ export default function Odeme() {
               ))}
             </ScrollView>
           ) : null}
-          <View style={{ flexDirection: "row", gap: bosluk.m }}>
+          <View style={{ flexDirection: "row", gap: spacing.m }}>
             <View style={{ flex: 1 }}>
-              <Alan etiket="İl" {...alan("city")} />
+              <Field etiket="İl" {...alan("city")} />
             </View>
             <View style={{ flex: 1 }}>
-              <Alan etiket="İlçe" {...alan("district")} />
+              <Field etiket="İlçe" {...alan("district")} />
             </View>
           </View>
-          <Alan
+          <Field
             etiket="Adres"
             {...alan("line")}
             multiline
             placeholder="Mahalle, sokak, bina ve daire"
             autoComplete="street-address"
           />
-          <Alan
+          <Field
             etiket="Posta kodu (isteğe bağlı)"
             {...alan("postalCode")}
             keyboardType="number-pad"
             maxLength={5}
           />
-          <Alan
+          <Field
             etiket="Sipariş notu (isteğe bağlı)"
             {...alan("note")}
             multiline
             maxLength={500}
           />
-        </Kart>
+        </Card>
 
-        <Kart style={{ gap: bosluk.m }}>
+        <Card style={{ gap: spacing.m }}>
           <Text style={st.baslik}>Kupon</Text>
           {kupon ? (
             <View style={st.kupon}>
               <View style={{ flex: 1 }}>
                 <Text style={st.kuponKod}>{kupon.code} uygulandı</Text>
                 <Text style={st.kuponAlt}>
-                  {kupon.storeName} ürünlerinde · −{para(kupon.discount)}
+                  {kupon.storeName} ürünlerinde · −{formatMoney(kupon.discount)}
                 </Text>
               </View>
-              <Buton
+              <Button
                 baslik="Kaldır"
                 tur="hayalet"
                 kucuk
@@ -309,12 +310,12 @@ export default function Odeme() {
             <View
               style={{
                 flexDirection: "row",
-                gap: bosluk.s,
+                gap: spacing.s,
                 alignItems: "flex-end",
               }}
             >
               <View style={{ flex: 1 }}>
-                <Alan
+                <Field
                   etiket="Kupon kodu"
                   value={kuponGirdisi}
                   onChangeText={setKuponGirdisi}
@@ -324,7 +325,7 @@ export default function Odeme() {
                   onSubmitEditing={() => kuponUygula()}
                 />
               </View>
-              <Buton
+              <Button
                 baslik="Uygula"
                 tur="ikincil"
                 yukleniyor={kuponSoruluyor}
@@ -334,52 +335,52 @@ export default function Odeme() {
             </View>
           )}
           {kuponHata ? <Text style={st.kuponHata}>{kuponHata}</Text> : null}
-        </Kart>
+        </Card>
 
-        <Kart style={{ gap: bosluk.s }}>
+        <Card style={{ gap: spacing.s }}>
           <View style={st.satir}>
             <Text style={st.etiket}>{sepet.itemCount} ürün</Text>
-            <Text style={st.deger}>{para(sepet.subtotal)}</Text>
+            <Text style={st.deger}>{formatMoney(sepet.subtotal)}</Text>
           </View>
           {kupon ? (
             <View style={st.satir}>
               <Text style={st.etiket}>Kupon indirimi</Text>
-              <Text style={[st.deger, { color: renk.yesil }]}>
-                −{para(kupon.discount)}
+              <Text style={[st.deger, { color: colors.yesil }]}>
+                −{formatMoney(kupon.discount)}
               </Text>
             </View>
           ) : null}
           <View style={st.satir}>
             <Text style={st.etiket}>Kargo</Text>
-            <Text style={[st.deger, { color: renk.yesil }]}>Ücretsiz</Text>
+            <Text style={[st.deger, { color: colors.yesil }]}>Ücretsiz</Text>
           </View>
           <View
             style={[
               st.satir,
               {
                 borderTopWidth: 1,
-                borderTopColor: renk.murekkep100,
-                paddingTop: bosluk.s,
+                borderTopColor: colors.murekkep100,
+                paddingTop: spacing.s,
               },
             ]}
           >
             <Text
               style={[
                 st.etiket,
-                { fontWeight: "600", color: renk.murekkep900 },
+                { fontWeight: "600", color: colors.murekkep900 },
               ]}
             >
               Toplam
             </Text>
-            <Text style={st.toplam}>{para(odenecek)}</Text>
+            <Text style={st.toplam}>{formatMoney(odenecek)}</Text>
           </View>
           {fiyatDegisti ? (
-            <Uyari>
+            <Notice>
               Siz bu sayfadayken bazı ürünlerin fiyatı değişti; toplam
               güncellendi. Kontrol edip yeniden onaylayın.
-            </Uyari>
+            </Notice>
           ) : null}
-          <Buton
+          <Button
             baslik="Siparişi onayla"
             ikon="checkmark-circle-outline"
             yukleniyor={gonderiliyor}
@@ -389,37 +390,37 @@ export default function Odeme() {
           <Text style={st.not}>
             Tutar sunucuda hesaplanır; sepetteki fiyatlar güncel üründen okunur.
           </Text>
-        </Kart>
+        </Card>
       </ScrollView>
     </KeyboardAvoidingView>
   );
 }
 
 const st = StyleSheet.create({
-  baslik: { fontSize: 16, fontWeight: "600", color: renk.murekkep900 },
+  baslik: { fontSize: 16, fontWeight: "600", color: colors.murekkep900 },
   adresCip: {
     borderWidth: 1,
-    borderColor: renk.marka200,
-    backgroundColor: renk.marka50,
-    borderRadius: kose.tam,
+    borderColor: colors.marka200,
+    backgroundColor: colors.marka50,
+    borderRadius: radius.tam,
     paddingHorizontal: 12,
     paddingVertical: 7,
   },
-  adresCipYazi: { color: renk.marka700, fontWeight: "600", fontSize: 13 },
+  adresCipYazi: { color: colors.marka700, fontWeight: "600", fontSize: 13 },
   satir: { flexDirection: "row", justifyContent: "space-between" },
-  etiket: { color: renk.murekkep600, fontSize: 14 },
-  deger: { color: renk.murekkep900, fontSize: 14, fontWeight: "600" },
-  toplam: { fontSize: 18, fontWeight: "600", color: renk.murekkep900 },
-  not: { fontSize: 12, color: renk.murekkep500, textAlign: "center" },
+  etiket: { color: colors.murekkep600, fontSize: 14 },
+  deger: { color: colors.murekkep900, fontSize: 14, fontWeight: "600" },
+  toplam: { fontSize: 18, fontWeight: "600", color: colors.murekkep900 },
+  not: { fontSize: 12, color: colors.murekkep500, textAlign: "center" },
   kupon: {
     flexDirection: "row",
     alignItems: "center",
-    gap: bosluk.s,
-    backgroundColor: renk.yesilAcik,
-    borderRadius: kose.m,
-    padding: bosluk.m,
+    gap: spacing.s,
+    backgroundColor: colors.yesilAcik,
+    borderRadius: radius.m,
+    padding: spacing.m,
   },
-  kuponKod: { fontWeight: "600", color: renk.yesil, fontSize: 14 },
-  kuponAlt: { color: renk.murekkep600, fontSize: 12, marginTop: 2 },
-  kuponHata: { color: renk.kirmizi, fontSize: 13 },
+  kuponKod: { fontWeight: "600", color: colors.yesil, fontSize: 14 },
+  kuponAlt: { color: colors.murekkep600, fontSize: 12, marginTop: 2 },
+  kuponHata: { color: colors.kirmizi, fontSize: 13 },
 });

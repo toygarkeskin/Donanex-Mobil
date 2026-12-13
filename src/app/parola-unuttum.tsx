@@ -1,9 +1,10 @@
+import { errorMessage } from "@/lib/errors";
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text } from "react-native";
 import { useRouter } from "expo-router";
 import { api } from "@/lib/api";
-import { Alan, Buton, Uyari } from "@/components/Ui";
-import { bosluk, renk } from "@/tema";
+import { Field, Button, Notice } from "@/components/ui";
+import { spacing, colors } from "@/theme";
 
 /**
  * Parola sıfırlama isteği. Yanıt her zaman aynı: bir e-postanın kayıtlı olup
@@ -23,8 +24,8 @@ export default function ParolaUnuttum() {
     try {
       const r = await api.post<{ message: string }>("/auth/password/forgot", { email: email.trim() });
       setSonuc(r.message);
-    } catch (e: any) {
-      setHata(e.message);
+    } catch (e) {
+      setHata(errorMessage(e));
     } finally {
       setGonderiliyor(false);
     }
@@ -32,17 +33,17 @@ export default function ParolaUnuttum() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <ScrollView contentContainerStyle={{ padding: bosluk.l, gap: bosluk.m }} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={{ padding: spacing.l, gap: spacing.m }} keyboardShouldPersistTaps="handled">
         <Text style={st.alt}>E-posta adresinize sıfırlama bağlantısı gönderelim. Bağlantı web sitesinde açılır.</Text>
         {sonuc ? (
           <>
-            <Uyari ton="iyi">{sonuc}</Uyari>
-            <Buton baslik="Girişe dön" onPress={() => (router.canGoBack() ? router.back() : router.replace("/giris"))} />
+            <Notice ton="iyi">{sonuc}</Notice>
+            <Button baslik="Girişe dön" onPress={() => (router.canGoBack() ? router.back() : router.replace("/giris"))} />
           </>
         ) : (
           <>
-            {hata ? <Uyari ton="kotu">{hata}</Uyari> : null}
-            <Alan
+            {hata ? <Notice ton="kotu">{hata}</Notice> : null}
+            <Field
               etiket="E-posta"
               value={email}
               onChangeText={setEmail}
@@ -54,7 +55,7 @@ export default function ParolaUnuttum() {
               onSubmitEditing={gonder}
               maxLength={254}
             />
-            <Buton baslik="Bağlantı gönder" yukleniyor={gonderiliyor} disabled={!email.trim()} onPress={gonder} />
+            <Button baslik="Bağlantı gönder" yukleniyor={gonderiliyor} disabled={!email.trim()} onPress={gonder} />
           </>
         )}
       </ScrollView>
@@ -63,5 +64,5 @@ export default function ParolaUnuttum() {
 }
 
 const st = StyleSheet.create({
-  alt: { fontSize: 14, color: renk.murekkep600, lineHeight: 20 }
+  alt: { fontSize: 14, color: colors.murekkep600, lineHeight: 20 }
 });

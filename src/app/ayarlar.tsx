@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errors";
 import { useCallback, useEffect, useState } from "react";
 import {
   KeyboardAvoidingView,
@@ -12,13 +13,13 @@ import { Ionicons } from "@expo/vector-icons";
 import { File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
 import { api } from "@/lib/api";
-import { VERI_DOSYASI_ONEKI } from "@/lib/veriDosyasi";
-import { useOturum } from "@/state/Oturum";
-import { useMesaj } from "@/components/Mesaj";
-import { Alan, Buton, Kart, Uyari } from "@/components/Ui";
-import { BildirimTercihleri } from "@/components/BildirimTercihleri";
-import { KurtarmaKodlari } from "@/components/KurtarmaKodlari";
-import { bosluk, renk } from "@/tema";
+import { DATA_EXPORT_PREFIX } from "@/features/account/data-export";
+import { useSession } from "@/features/auth/session";
+import { useToast } from "@/components/toast";
+import { Field, Button, Card, Notice } from "@/components/ui";
+import { NotificationPreferences } from "@/features/account/notification-preferences";
+import { RecoveryCodes } from "@/features/auth/recovery-codes";
+import { spacing, colors } from "@/theme";
 
 /**
  * Ayarlar (web'deki Hesabım › Ayarlar): ad ve telefon, e-posta doğrulama,
@@ -28,9 +29,9 @@ import { bosluk, renk } from "@/tema";
  */
 const SILME_ONAYI = "HESABIMI SİL";
 export default function Ayarlar() {
-  const { kullanici, hazir, yenile, cikis } = useOturum();
+  const { kullanici, hazir, yenile, cikis } = useSession();
   const router = useRouter();
-  const mesaj = useMesaj();
+  const mesaj = useToast();
   const [ad, setAd] = useState("");
   const [telefon, setTelefon] = useState("");
   const [profilKaydediliyor, setProfilKaydediliyor] = useState(false);
@@ -87,8 +88,8 @@ export default function Ayarlar() {
       });
       await yenile();
       mesaj(r.message ?? "Bilgileriniz güncellendi.", "basari");
-    } catch (e: any) {
-      mesaj(e.message, "hata");
+    } catch (e) {
+      mesaj(errorMessage(e), "hata");
     } finally {
       setProfilKaydediliyor(false);
     }
@@ -104,8 +105,8 @@ export default function Ayarlar() {
       if (r.alreadyVerified) await yenile();
       else setDogrulamaGitti(true);
       mesaj(r.message, "basari");
-    } catch (e: any) {
-      mesaj(e.message, "hata");
+    } catch (e) {
+      mesaj(errorMessage(e), "hata");
     } finally {
       setDogrulamaGidiyor(false);
     }
@@ -131,8 +132,8 @@ export default function Ayarlar() {
       await cikis();
       mesaj("Parolanız değiştirildi. Yeni parolanızla giriş yapın.", "basari");
       router.replace("/giris");
-    } catch (e: any) {
-      setParolaHatasi(e.message);
+    } catch (e) {
+      setParolaHatasi(errorMessage(e));
     } finally {
       setParolaKaydediliyor(false);
     }
@@ -143,8 +144,8 @@ export default function Ayarlar() {
       const r = await api.delete<{ message?: string }>("/me/trusted-devices");
       mesaj(r?.message ?? "Hatırlanan cihazlar unutuldu.", "basari");
       await sayilariYukle();
-    } catch (e: any) {
-      mesaj(e.message, "hata");
+    } catch (e) {
+      mesaj(errorMessage(e), "hata");
     }
   }
 
@@ -155,7 +156,7 @@ export default function Ayarlar() {
       const veri = await api.get<{ generatedAt: string }>("/me/data-export");
       const dosya = new File(
         Paths.cache,
-        `${VERI_DOSYASI_ONEKI}${String(veri.generatedAt).slice(0, 10)}.json`,
+        `${DATA_EXPORT_PREFIX}${String(veri.generatedAt).slice(0, 10)}.json`,
       );
       await dosya.write(JSON.stringify(veri, null, 2));
       if (await Sharing.isAvailableAsync()) {
@@ -169,8 +170,8 @@ export default function Ayarlar() {
           "bilgi",
         );
       }
-    } catch (e: any) {
-      mesaj(e.message, "hata");
+    } catch (e) {
+      mesaj(errorMessage(e), "hata");
     } finally {
       setVeriIniyor(false);
     }
@@ -189,8 +190,8 @@ export default function Ayarlar() {
       await cikis().catch(() => {});
       mesaj("Hesabınız silindi.", "basari");
       router.replace("/");
-    } catch (e: any) {
-      setSilmeHatasi(e.message);
+    } catch (e) {
+      setSilmeHatasi(errorMessage(e));
     } finally {
       setSiliniyor(false);
     }
@@ -204,19 +205,19 @@ export default function Ayarlar() {
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <ScrollView
-        contentContainerStyle={{ padding: bosluk.l, gap: bosluk.l }}
+        contentContainerStyle={{ padding: spacing.l, gap: spacing.l }}
         keyboardShouldPersistTaps="handled"
       >
-        <Kart style={{ gap: bosluk.m }}>
+        <Card style={{ gap: spacing.m }}>
           <Text style={st.baslik}>Hesap bilgileri</Text>
-          <Alan
+          <Field
             etiket="Ad Soyad"
             value={ad}
             onChangeText={setAd}
             autoComplete="name"
             maxLength={150}
           />
-          <Alan
+          <Field
             etiket="Telefon"
             value={telefon}
             onChangeText={setTelefon}
@@ -224,15 +225,15 @@ export default function Ayarlar() {
             autoComplete="tel"
             maxLength={30}
           />
-          <Buton
+          <Button
             baslik="Bilgilerimi kaydet"
             yukleniyor={profilKaydediliyor}
             disabled={!ad.trim()}
             onPress={profilKaydet}
           />
-        </Kart>
+        </Card>
 
-        <Kart style={{ gap: bosluk.s }}>
+        <Card style={{ gap: spacing.s }}>
           <Text style={st.baslik}>E-posta</Text>
           <View style={st.satir}>
             <Text style={[st.metin, { flexShrink: 1, fontWeight: "700" }]}>
@@ -253,12 +254,12 @@ export default function Ayarlar() {
                 gün) dolduysa yenisini isteyin; eski bağlantılar çalışmaz olur.
               </Text>
               {dogrulamaGitti ? (
-                <Uyari ton="iyi">
+                <Notice ton="iyi">
                   Bağlantı gönderildi. E-postadaki &quot;E-postamı doğrula&quot;
                   düğmesine basın.
-                </Uyari>
+                </Notice>
               ) : null}
-              <Buton
+              <Button
                 baslik={
                   dogrulamaGitti
                     ? "Yeniden gönder"
@@ -270,16 +271,16 @@ export default function Ayarlar() {
               />
             </>
           )}
-        </Kart>
+        </Card>
 
-        <Kart style={{ gap: bosluk.m }}>
+        <Card style={{ gap: spacing.m }}>
           <Text style={st.baslik}>Parola</Text>
           <Text style={st.kucuk}>
             Parola değişince bütün cihazlardaki oturumlarınız kapanır; yeni
             parolanızla yeniden giriş yaparsınız.
           </Text>
-          {parolaHatasi ? <Uyari ton="kotu">{parolaHatasi}</Uyari> : null}
-          <Alan
+          {parolaHatasi ? <Notice ton="kotu">{parolaHatasi}</Notice> : null}
+          <Field
             etiket="Mevcut parola"
             value={mevcut}
             onChangeText={setMevcut}
@@ -287,7 +288,7 @@ export default function Ayarlar() {
             autoComplete="current-password"
             maxLength={200}
           />
-          <Alan
+          <Field
             etiket="Yeni parola"
             ipucu="En az 10 karakter; harf ve rakam içermeli."
             value={yeni}
@@ -296,7 +297,7 @@ export default function Ayarlar() {
             autoComplete="new-password"
             maxLength={200}
           />
-          <Alan
+          <Field
             etiket="Yeni parola (tekrar)"
             value={tekrar}
             onChangeText={setTekrar}
@@ -304,15 +305,15 @@ export default function Ayarlar() {
             autoComplete="new-password"
             maxLength={200}
           />
-          <Buton
+          <Button
             baslik="Parolayı değiştir"
             yukleniyor={parolaKaydediliyor}
             disabled={!mevcut || !yeni || !tekrar}
             onPress={parolaDegistir}
           />
-        </Kart>
+        </Card>
 
-        <Kart style={{ gap: bosluk.s }}>
+        <Card style={{ gap: spacing.s }}>
           <View style={st.satir}>
             <Text style={[st.baslik, { flexShrink: 1 }]}>
               İki adımlı doğrulama
@@ -332,7 +333,7 @@ export default function Ayarlar() {
                 : "Hatırlanan cihaz yok: her girişte kod soruluyor."}
           </Text>
           {sayilar?.trustedDeviceCount ? (
-            <Buton
+            <Button
               baslik="Hatırlanan cihazları unut"
               tur="ikincil"
               kucuk
@@ -346,7 +347,7 @@ export default function Ayarlar() {
             </Text>
           ) : null}
           {sayilar ? (
-            <KurtarmaKodlari
+            <RecoveryCodes
               kalan={sayilar.recoveryCodesRemaining ?? 0}
               eposta={kullanici?.email}
               onUretildi={(kalan) =>
@@ -354,18 +355,18 @@ export default function Ayarlar() {
               }
             />
           ) : null}
-        </Kart>
+        </Card>
 
-        <Buton
+        <Button
           baslik="Açık oturumlar ve güvenlik geçmişi"
           tur="ikincil"
           ikon="shield-checkmark-outline"
           onPress={() => router.push("/guvenlik")}
         />
 
-        <BildirimTercihleri />
+        <NotificationPreferences />
 
-        <Kart style={{ gap: bosluk.s }}>
+        <Card style={{ gap: spacing.s }}>
           <Text style={st.baslik}>Verilerim</Text>
           <Text style={st.metin}>
             Hesabınıza bağlı kişisel verilerinizin bir kopyası (JSON): hesap ve
@@ -373,7 +374,7 @@ export default function Ayarlar() {
             talepleri, bildirimler ve güvenlik geçmişi. Parola ve oturum
             anahtarları dosyada yer almaz.
           </Text>
-          <Buton
+          <Button
             baslik="Verilerimi indir"
             tur="ikincil"
             ikon="download-outline"
@@ -381,10 +382,10 @@ export default function Ayarlar() {
             onPress={verileriIndir}
           />
           <Text style={st.kucuk}>İndirme güvenlik geçmişinize kaydedilir.</Text>
-        </Kart>
+        </Card>
 
-        <Kart style={{ gap: bosluk.m }}>
-          <Text style={[st.baslik, { color: renk.kirmizi }]}>Hesabımı sil</Text>
+        <Card style={{ gap: spacing.m }}>
+          <Text style={[st.baslik, { color: colors.kirmizi }]}>Hesabımı sil</Text>
           <Text style={st.metin}>
             Adınız, e-postanız, telefonunuz, adresleriniz, oturumlarınız ve
             bildirimleriniz silinir; siparişlerinizdeki ad, telefon ve açık
@@ -398,8 +399,8 @@ export default function Ayarlar() {
           </Text>
           {silmeAcik ? (
             <>
-              {silmeHatasi ? <Uyari ton="kotu">{silmeHatasi}</Uyari> : null}
-              <Alan
+              {silmeHatasi ? <Notice ton="kotu">{silmeHatasi}</Notice> : null}
+              <Field
                 etiket="Mevcut parola"
                 value={silmeParola}
                 onChangeText={setSilmeParola}
@@ -407,7 +408,7 @@ export default function Ayarlar() {
                 autoComplete="current-password"
                 maxLength={200}
               />
-              <Alan
+              <Field
                 etiket={`Onaylamak için "${SILME_ONAYI}" yazın`}
                 value={silmeOnay}
                 onChangeText={setSilmeOnay}
@@ -415,7 +416,7 @@ export default function Ayarlar() {
                 autoCorrect={false}
                 maxLength={30}
               />
-              <Buton
+              <Button
                 baslik="Hesabımı kalıcı olarak sil"
                 tur="tehlike"
                 yukleniyor={siliniyor}
@@ -425,7 +426,7 @@ export default function Ayarlar() {
                 }
                 onPress={hesabiSil}
               />
-              <Buton
+              <Button
                 baslik="Vazgeç"
                 tur="hayalet"
                 onPress={() => {
@@ -437,13 +438,13 @@ export default function Ayarlar() {
               />
             </>
           ) : (
-            <Buton
+            <Button
               baslik="Hesabımı silmek istiyorum"
               tur="ikincil"
               onPress={() => setSilmeAcik(true)}
             />
           )}
-        </Kart>
+        </Card>
         <View
           style={{
             flexDirection: "row",
@@ -455,7 +456,7 @@ export default function Ayarlar() {
           <Ionicons
             name="lock-closed-outline"
             size={14}
-            color={renk.murekkep500}
+            color={colors.murekkep500}
           />
           <Text style={st.kucuk}>
             Değişiklikler bütün cihazlarınızda geçerli.
@@ -467,9 +468,9 @@ export default function Ayarlar() {
 }
 
 const st = StyleSheet.create({
-  baslik: { fontSize: 17, fontWeight: "600", color: renk.murekkep900 },
-  metin: { fontSize: 14, color: renk.murekkep700, lineHeight: 20 },
-  kucuk: { fontSize: 13, color: renk.murekkep500, lineHeight: 19 },
+  baslik: { fontSize: 17, fontWeight: "600", color: colors.murekkep900 },
+  metin: { fontSize: 14, color: colors.murekkep700, lineHeight: 20 },
+  kucuk: { fontSize: 13, color: colors.murekkep500, lineHeight: 19 },
   satir: {
     flexDirection: "row",
     alignItems: "center",
@@ -484,6 +485,6 @@ const st = StyleSheet.create({
     borderRadius: 999,
     overflow: "hidden",
   },
-  rozetIyi: { backgroundColor: renk.yesilAcik, color: renk.yesil },
-  rozetUyari: { backgroundColor: renk.amberAcik, color: "#92400e" },
+  rozetIyi: { backgroundColor: colors.yesilAcik, color: colors.yesil },
+  rozetUyari: { backgroundColor: colors.amberAcik, color: "#92400e" },
 });

@@ -1,13 +1,14 @@
+import { errorMessage } from "@/lib/errors";
 import { useCallback, useEffect, useState } from "react";
 import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { api, bulunamadi, sorgu } from "@/lib/api";
-import { Bos, Rozet, Yukleniyor, YuklemeHatasi } from "@/components/Ui";
-import { UrunKart, type Urun } from "@/components/UrunKart";
-import { ListeSonu, useSayfaliListe, type SayfaYaniti } from "@/components/useSayfaliListe";
-import { MarkaLogo } from "@/components/MarkaLogo";
-import { bosluk, kose, renk } from "@/tema";
+import { api, isNotFound, queryString } from "@/lib/api";
+import { EmptyState, Badge, Loading, LoadError } from "@/components/ui";
+import { ProductCard, type Product } from "@/features/catalog/product-card";
+import { ListFooter, usePaginatedList, type Page } from "@/hooks/use-paginated-list";
+import { BrandLogo } from "@/features/catalog/brand-logo";
+import { spacing, radius, colors } from "@/theme";
 
 interface Marka {
   id: string;
@@ -29,10 +30,10 @@ export default function MarkaSayfasi() {
   const [hataMetni, setHataMetni] = useState("");
 
   const getir = useCallback(
-    (no: number) => api.get<SayfaYaniti<Urun>>(`/products${sorgu({ brand: slug, page: no, pageSize: 20 })}`),
+    (no: number) => api.get<Page<Product>>(`/products${queryString({ brand: slug, page: no, pageSize: 20 })}`),
     [slug]
   );
-  const { liste: urunler, hata: urunHatasi, ekYukleniyor, yenile: urunleriYenile, devami, tekrarDene } = useSayfaliListe(getir);
+  const { liste: urunler, hata: urunHatasi, ekYukleniyor, yenile: urunleriYenile, devami, tekrarDene } = usePaginatedList(getir);
 
   const yukle = useCallback(() => {
     setHataMetni("");
@@ -44,17 +45,17 @@ export default function MarkaSayfasi() {
         return urunleriYenile();
       })
       .catch((e) => {
-        setHataMetni(e?.message ?? "");
-        setDurum((d) => (d === "hazir" ? d : bulunamadi(e) ? "yok" : "hata"));
+        setHataMetni(errorMessage(e));
+        setDurum((d) => (d === "hazir" ? d : isNotFound(e) ? "yok" : "hata"));
       });
   }, [slug, urunleriYenile]);
 
   useEffect(() => yukle(), [yukle]);
 
-  if (durum === "yukleniyor") return <Yukleniyor />;
+  if (durum === "yukleniyor") return <Loading />;
   if (durum === "hata")
     return (
-      <YuklemeHatasi
+      <LoadError
         baslik="Marka yüklenemedi"
         mesaj={hataMetni}
         onTekrar={() => {
@@ -63,7 +64,7 @@ export default function MarkaSayfasi() {
         }}
       />
     );
-  if (durum === "yok" || !marka) return <Bos ikon="pricetag-outline" baslik="Marka bulunamadı" aciklama="Aradığınız marka kaldırılmış olabilir." />;
+  if (durum === "yok" || !marka) return <EmptyState ikon="pricetag-outline" baslik="Marka bulunamadı" aciklama="Aradığınız marka kaldırılmış olabilir." />;
 
   return (
     <>
@@ -72,11 +73,11 @@ export default function MarkaSayfasi() {
         data={urunler ?? []}
         keyExtractor={(u) => u.id}
         numColumns={2}
-        columnWrapperStyle={{ gap: bosluk.m }}
-        contentContainerStyle={{ padding: bosluk.l, gap: bosluk.m }}
+        columnWrapperStyle={{ gap: spacing.m }}
+        contentContainerStyle={{ padding: spacing.l, gap: spacing.m }}
         onEndReached={() => void devami()}
         ListFooterComponent={
-          <ListeSonu
+          <ListFooter
             yukleniyor={ekYukleniyor || (!urunler && !urunHatasi)}
             hata={urunHatasi}
             onTekrar={tekrarDene}
@@ -84,9 +85,9 @@ export default function MarkaSayfasi() {
         }
         onEndReachedThreshold={0.5}
         ListHeaderComponent={
-          <View style={{ gap: bosluk.m, marginBottom: bosluk.s }}>
+          <View style={{ gap: spacing.m, marginBottom: spacing.s }}>
             <View style={st.ust}>
-              <MarkaLogo ad={marka.name} logoUrl={marka.logoUrl} />
+              <BrandLogo ad={marka.name} logoUrl={marka.logoUrl} />
               <View style={{ flex: 1, gap: 4 }}>
                 <Text style={st.ad} accessibilityRole="header">
                   {marka.name}
@@ -97,7 +98,7 @@ export default function MarkaSayfasi() {
             </View>
 
             {marka.stores.length ? (
-              <View style={{ gap: bosluk.s }}>
+              <View style={{ gap: spacing.s }}>
                 <Text style={st.bolum}>Bu markayı satan mağazalar</Text>
                 {marka.stores.map((m) => (
                   <Pressable
@@ -106,14 +107,14 @@ export default function MarkaSayfasi() {
                     style={({ pressed }) => [st.magaza, pressed && { opacity: 0.85 }]}
                     accessibilityRole="link"
                   >
-                    <Ionicons name="storefront-outline" size={18} color={renk.marka600} />
+                    <Ionicons name="storefront-outline" size={18} color={colors.marka600} />
                     <View style={{ flex: 1, gap: 2 }}>
                       <Text style={st.magazaAd}>{m.name}</Text>
                       <Text style={st.kucuk}>
                         {m.productCount} {marka.name} ürünü
                       </Text>
                     </View>
-                    {m.approved ? <Rozet etiket="Onaylı satıcı" ton="iyi" /> : null}
+                    {m.approved ? <Badge etiket="Onaylı satıcı" ton="iyi" /> : null}
                   </Pressable>
                 ))}
               </View>
@@ -124,10 +125,10 @@ export default function MarkaSayfasi() {
         }
         renderItem={({ item }) => (
           <View style={{ flex: 1, maxWidth: "50%" }}>
-            <UrunKart urun={item} />
+            <ProductCard urun={item} />
           </View>
         )}
-        ListEmptyComponent={urunler ? <Bos baslik="Bu markanın satışta ürünü yok" /> : undefined}
+        ListEmptyComponent={urunler ? <EmptyState baslik="Bu markanın satışta ürünü yok" /> : undefined}
       />
     </>
   );
@@ -136,27 +137,27 @@ export default function MarkaSayfasi() {
 const st = StyleSheet.create({
   ust: {
     flexDirection: "row",
-    gap: bosluk.m,
-    backgroundColor: renk.beyaz,
-    borderRadius: kose.l,
+    gap: spacing.m,
+    backgroundColor: colors.beyaz,
+    borderRadius: radius.l,
     borderWidth: 1,
-    borderColor: renk.murekkep100,
-    padding: bosluk.l
+    borderColor: colors.murekkep100,
+    padding: spacing.l
   },
-  ad: { fontSize: 20, fontWeight: "600", color: renk.murekkep900 },
-  sayi: { fontSize: 12, color: renk.marka600, fontWeight: "700" },
-  aciklama: { fontSize: 13, color: renk.murekkep600, lineHeight: 19 },
-  bolum: { fontSize: 16, fontWeight: "600", color: renk.murekkep900 },
+  ad: { fontSize: 20, fontWeight: "600", color: colors.murekkep900 },
+  sayi: { fontSize: 12, color: colors.marka600, fontWeight: "700" },
+  aciklama: { fontSize: 13, color: colors.murekkep600, lineHeight: 19 },
+  bolum: { fontSize: 16, fontWeight: "600", color: colors.murekkep900 },
   magaza: {
     flexDirection: "row",
     alignItems: "center",
-    gap: bosluk.m,
-    backgroundColor: renk.beyaz,
-    borderRadius: kose.m,
+    gap: spacing.m,
+    backgroundColor: colors.beyaz,
+    borderRadius: radius.m,
     borderWidth: 1,
-    borderColor: renk.murekkep100,
-    padding: bosluk.m
+    borderColor: colors.murekkep100,
+    padding: spacing.m
   },
-  magazaAd: { fontSize: 15, fontWeight: "700", color: renk.murekkep900 },
-  kucuk: { fontSize: 12, color: renk.murekkep500 }
+  magazaAd: { fontSize: 15, fontWeight: "700", color: colors.murekkep900 },
+  kucuk: { fontSize: 12, color: colors.murekkep500 }
 });

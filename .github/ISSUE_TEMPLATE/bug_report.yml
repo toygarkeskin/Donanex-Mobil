@@ -1,0 +1,35 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Do not include passwords, tokens or personal data. Turkish or English is fine.
+  - type: textarea
+    attributes:
+      label: What happened?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. \n2. \n3. "
+    validations:
+      required: true
+  - type: dropdown
+    attributes:
+      label: Where did you run the app?
+      options: [Expo Go, Development build, CI debug build, iOS Simulator, Web preview]
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Device, OS version and app commit
+  - type: textarea
+    attributes:
+      label: Logs or screenshots

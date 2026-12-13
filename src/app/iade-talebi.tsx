@@ -1,16 +1,17 @@
+import { errorMessage } from "@/lib/errors";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
-import { api, bulunamadi } from "@/lib/api";
-import { IADE_SEBEBI, iadeEdilebilirAdet, para, tarih } from "@/lib/bicim";
-import { resim } from "@/lib/sunucu";
-import { useOturum } from "@/state/Oturum";
-import { useMesaj } from "@/components/Mesaj";
-import { Alan, Bos, Buton, Kart, Uyari, Yukleniyor, YuklemeHatasi } from "@/components/Ui";
-import type { Siparis } from "@/components/SiparisDetay";
-import { bosluk, kose, renk } from "@/tema";
+import { api, isNotFound } from "@/lib/api";
+import { RETURN_REASON, returnableQuantity, formatMoney, formatDate } from "@/lib/format";
+import { imageSource } from "@/lib/server";
+import { useSession } from "@/features/auth/session";
+import { useToast } from "@/components/toast";
+import { Field, EmptyState, Button, Card, Notice, Loading, LoadError } from "@/components/ui";
+import type { Order } from "@/features/orders/order-detail";
+import { spacing, radius, colors } from "@/theme";
 
 /**
  * İade talebi (web'deki sipariş sayfasındaki pencereyle aynı kurallar):
@@ -19,10 +20,10 @@ import { bosluk, kose, renk } from "@/tema";
  */
 export default function IadeTalebiEkrani() {
   const { no, paket: paketId } = useLocalSearchParams<{ no: string; paket: string }>();
-  const { kullanici, hazir } = useOturum();
+  const { kullanici, hazir } = useSession();
   const router = useRouter();
-  const mesaj = useMesaj();
-  const [siparis, setSiparis] = useState<Siparis | null>(null);
+  const mesaj = useToast();
+  const [siparis, setSiparis] = useState<Order | null>(null);
   const [yok, setYok] = useState(false);
   const [yuklemeHatasi, setYuklemeHatasi] = useState<string | null>(null);
   const [adetler, setAdetler] = useState<Record<string, number>>({});
@@ -34,9 +35,9 @@ export default function IadeTalebiEkrani() {
   const yukle = useCallback(() => {
     setYuklemeHatasi(null);
     api
-      .get<Siparis>(`/me/orders/${no}`)
+      .get<Order>(`/me/orders/${no}`)
       .then(setSiparis)
-      .catch((e) => (bulunamadi(e) ? setYok(true) : setYuklemeHatasi(e?.message ?? "")));
+      .catch((e) => (isNotFound(e) ? setYok(true) : setYuklemeHatasi(errorMessage(e))));
   }, [no]);
 
   useEffect(() => {
@@ -45,7 +46,7 @@ export default function IadeTalebiEkrani() {
 
   const paket = siparis?.packages.find((p) => p.id === paketId) ?? null;
   const kalemler = useMemo(
-    () => (paket ? paket.items.map((i) => ({ ...i, enFazla: iadeEdilebilirAdet(paket, i.productId) })).filter((i) => i.enFazla > 0) : []),
+    () => (paket ? paket.items.map((i) => ({ ...i, enFazla: returnableQuantity(paket, i.productId) })).filter((i) => i.enFazla > 0) : []),
     [paket]
   );
 
@@ -55,9 +56,9 @@ export default function IadeTalebiEkrani() {
   }, [kalemler]);
 
   if (hazir && !kullanici) return <Redirect href="/giris" />;
-  if (yuklemeHatasi !== null) return <YuklemeHatasi baslik="Sipariş yüklenemedi" mesaj={yuklemeHatasi} onTekrar={yukle} />;
-  if (yok || (siparis && !paket)) return <Bos ikon="return-down-back-outline" baslik="Paket bulunamadı" />;
-  if (!siparis || !paket) return <Yukleniyor />;
+  if (yuklemeHatasi !== null) return <LoadError baslik="Sipariş yüklenemedi" mesaj={yuklemeHatasi} onTekrar={yukle} />;
+  if (yok || (siparis && !paket)) return <EmptyState ikon="return-down-back-outline" baslik="Paket bulunamadı" />;
+  if (!siparis || !paket) return <Loading />;
 
   const secilen = kalemler.filter((i) => (adetler[i.productId] ?? 0) > 0);
   const tutar = secilen.reduce((t, i) => t + Number(i.unitPrice?.cents ?? 0) * (adetler[i.productId] ?? 0), 0);
@@ -79,8 +80,8 @@ export default function IadeTalebiEkrani() {
       });
       mesaj(r.message, "basari");
       router.back();
-    } catch (e: any) {
-      setHata(e.message);
+    } catch (e) {
+      setHata(errorMessage(e));
     } finally {
       setGidiyor(false);
     }
@@ -88,25 +89,25 @@ export default function IadeTalebiEkrani() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <ScrollView contentContainerStyle={{ padding: bosluk.l, gap: bosluk.l }} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={{ padding: spacing.l, gap: spacing.l }} keyboardShouldPersistTaps="handled">
         <Text style={st.kucuk}>
           {siparis.orderNumber} · {paket.storeName}
-          {paket.returnableUntil ? ` · Son iade tarihi ${tarih(paket.returnableUntil, false)}` : ""}
+          {paket.returnableUntil ? ` · Son iade tarihi ${formatDate(paket.returnableUntil, false)}` : ""}
         </Text>
 
-        <Kart style={{ gap: bosluk.s }}>
+        <Card style={{ gap: spacing.s }}>
           <Text style={st.baslik}>Ürünler</Text>
           {kalemler.map((i) => {
             const adet = adetler[i.productId] ?? 0;
             return (
               <View key={i.productId} style={st.kalem}>
-                <View style={st.gorsel}>{i.imageUrl ? <Image source={resim(i.imageUrl)} style={{ flex: 1 }} contentFit="contain" /> : null}</View>
+                <View style={st.gorsel}>{i.imageUrl ? <Image source={imageSource(i.imageUrl)} style={{ flex: 1 }} contentFit="contain" /> : null}</View>
                 <View style={{ flex: 1 }}>
                   <Text style={st.ad} numberOfLines={2}>
                     {i.name}
                   </Text>
                   <Text style={st.kucuk}>
-                    {para(i.unitPrice)} · en fazla {i.enFazla}
+                    {formatMoney(i.unitPrice)} · en fazla {i.enFazla}
                   </Text>
                 </View>
                 <View style={st.sayac}>
@@ -117,7 +118,7 @@ export default function IadeTalebiEkrani() {
                     onPress={() => degistir(i.productId, -1, i.enFazla)}
                     style={st.sayacTus}
                   >
-                    <Ionicons name="remove" size={18} color={adet === 0 ? renk.murekkep300 : renk.murekkep800} />
+                    <Ionicons name="remove" size={18} color={adet === 0 ? colors.murekkep300 : colors.murekkep800} />
                   </Pressable>
                   <Text style={st.sayacYazi} accessibilityLabel={`${adet} adet`}>
                     {adet}
@@ -129,17 +130,17 @@ export default function IadeTalebiEkrani() {
                     onPress={() => degistir(i.productId, 1, i.enFazla)}
                     style={st.sayacTus}
                   >
-                    <Ionicons name="add" size={18} color={adet >= i.enFazla ? renk.murekkep300 : renk.murekkep800} />
+                    <Ionicons name="add" size={18} color={adet >= i.enFazla ? colors.murekkep300 : colors.murekkep800} />
                   </Pressable>
                 </View>
               </View>
             );
           })}
-        </Kart>
+        </Card>
 
-        <Kart style={{ gap: bosluk.s }}>
+        <Card style={{ gap: spacing.s }}>
           <Text style={st.baslik}>Sebep</Text>
-          {Object.entries(IADE_SEBEBI).map(([anahtar, ad]) => (
+          {Object.entries(RETURN_REASON).map(([anahtar, ad]) => (
             <Pressable
               key={anahtar}
               accessibilityRole="radio"
@@ -150,12 +151,12 @@ export default function IadeTalebiEkrani() {
               <Ionicons
                 name={sebep === anahtar ? "radio-button-on" : "radio-button-off"}
                 size={18}
-                color={sebep === anahtar ? renk.marka600 : renk.murekkep400}
+                color={sebep === anahtar ? colors.marka600 : colors.murekkep400}
               />
               <Text style={st.secenekYazi}>{ad}</Text>
             </Pressable>
           ))}
-          <Alan
+          <Field
             etiket={sebep === "other" ? "Açıklama (zorunlu)" : "Açıklama"}
             ipucu="Arızayı ya da sorunu kısaca anlatın."
             value={aciklama}
@@ -163,41 +164,41 @@ export default function IadeTalebiEkrani() {
             multiline
             maxLength={1000}
           />
-        </Kart>
+        </Card>
 
-        <Uyari ton="bilgi">
+        <Notice ton="bilgi">
           Mağaza onaylayınca ürünü faturasıyla, orijinal kutusunda gönderirsiniz. Ürün ulaşıp kontrol edilince para iadesi
           ödeme yaptığınız yönteme yapılır. Onaydan önce kargoya vermeyin.
-        </Uyari>
-        {hata ? <Uyari ton="kotu">{hata}</Uyari> : null}
+        </Notice>
+        {hata ? <Notice ton="kotu">{hata}</Notice> : null}
 
-        <Text style={st.tutar}>İade tutarı: {para({ cents: tutar })}</Text>
-        <Buton baslik="Talebi gönder" yukleniyor={gidiyor} disabled={!secilen.length} onPress={gonder} />
+        <Text style={st.tutar}>İade tutarı: {formatMoney({ cents: tutar })}</Text>
+        <Button baslik="Talebi gönder" yukleniyor={gidiyor} disabled={!secilen.length} onPress={gonder} />
       </ScrollView>
     </KeyboardAvoidingView>
   );
 }
 
 const st = StyleSheet.create({
-  baslik: { fontSize: 16, fontWeight: "600", color: renk.murekkep900 },
-  kucuk: { fontSize: 12, color: renk.murekkep500 },
-  kalem: { flexDirection: "row", alignItems: "center", gap: bosluk.s },
-  gorsel: { width: 48, height: 48, borderRadius: kose.s, backgroundColor: renk.beyaz, borderWidth: 1, borderColor: renk.murekkep100, padding: 3 },
-  ad: { fontSize: 13, fontWeight: "600", color: renk.murekkep800 },
-  sayac: { flexDirection: "row", alignItems: "center", borderWidth: 1, borderColor: renk.murekkep200, borderRadius: kose.s },
+  baslik: { fontSize: 16, fontWeight: "600", color: colors.murekkep900 },
+  kucuk: { fontSize: 12, color: colors.murekkep500 },
+  kalem: { flexDirection: "row", alignItems: "center", gap: spacing.s },
+  gorsel: { width: 48, height: 48, borderRadius: radius.s, backgroundColor: colors.beyaz, borderWidth: 1, borderColor: colors.murekkep100, padding: 3 },
+  ad: { fontSize: 13, fontWeight: "600", color: colors.murekkep800 },
+  sayac: { flexDirection: "row", alignItems: "center", borderWidth: 1, borderColor: colors.murekkep200, borderRadius: radius.s },
   sayacTus: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
-  sayacYazi: { minWidth: 22, textAlign: "center", fontWeight: "700", color: renk.murekkep900 },
+  sayacYazi: { minWidth: 22, textAlign: "center", fontWeight: "700", color: colors.murekkep900 },
   secenek: {
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
     borderWidth: 1,
-    borderColor: renk.murekkep100,
-    borderRadius: kose.s,
-    paddingHorizontal: bosluk.s,
+    borderColor: colors.murekkep100,
+    borderRadius: radius.s,
+    paddingHorizontal: spacing.s,
     minHeight: 44
   },
-  secenekSecili: { borderColor: renk.marka600, backgroundColor: renk.marka50 },
-  secenekYazi: { fontSize: 14, color: renk.murekkep800, flexShrink: 1 },
-  tutar: { fontSize: 15, fontWeight: "700", color: renk.murekkep900 }
+  secenekSecili: { borderColor: colors.marka600, backgroundColor: colors.marka50 },
+  secenekYazi: { fontSize: 14, color: colors.murekkep800, flexShrink: 1 },
+  tutar: { fontSize: 15, fontWeight: "700", color: colors.murekkep900 }
 });

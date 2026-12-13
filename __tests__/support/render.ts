@@ -1,0 +1,80 @@
+/*
+ * A few rendering helpers on top of `test-renderer`.
+ *
+ * @testing-library/react-native would do this too, but expo-router lists it as
+ * an optional peer, so installing it makes npm record the whole Jest tree as a
+ * runtime dependency.
+ */
+import { act, createElement, type ComponentType, type ReactElement, type ReactNode } from "react";
+import { createRoot } from "test-renderer";
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+type HostNode = { type: unknown; props: Record<string, any>; children: (HostNode | string)[]; parent: HostNode | null };
+
+export async function render(element: ReactElement) {
+  const root = createRoot();
+  await act(async () => root.render(element));
+
+  const all = (node: HostNode): HostNode[] => [node, ...node.children.flatMap((c) => (typeof c === "string" ? [] : all(c)))];
+  const nodes = () => all(root.container as unknown as HostNode);
+  const textOf = (node: HostNode): string => node.children.map((c) => (typeof c === "string" ? c : textOf(c))).join("");
+
+  return {
+    /** The button whose label contains `label`, or `undefined`. */
+    button: (label: string) => nodes().find((n) => n.props.accessibilityRole === "button" && textOf(n).includes(label)),
+    busyButton: () => nodes().find((n) => n.props.accessibilityState?.busy === true),
+    text: () => textOf(root.container as unknown as HostNode),
+  };
+}
+
+/** Presses a button the way a tap does: a disabled button does nothing. */
+export async function press(node: HostNode | undefined) {
+  if (!node) throw new Error("no such button");
+  const target = {};
+  await act(async () => {
+    node.props.onClick?.({ currentTarget: target, target, nativeEvent: {}, stopPropagation() {}, persist() {} });
+  });
+}
+
+export async function renderHook<Result, Props = undefined>(
+  useHook: (props: Props) => Result,
+  options: { initialProps?: Props; wrapper?: ComponentType<{ children: ReactNode }> } = {},
+) {
+  const result = {} as { current: Result };
+  const Probe = ({ props }: { props: Props }) => {
+    result.current = useHook(props);
+    return null;
+  };
+  const tree = (props: Props) => {
+    const probe = createElement(Probe, { props });
+    return options.wrapper ? createElement(options.wrapper, null, probe) : probe;
+  };
+
+  const root = createRoot();
+  let last = options.initialProps as Props;
+  await act(async () => root.render(tree(last)));
+  return {
+    result,
+    rerender: async (props: Props = last) => {
+      last = props;
+      await act(async () => root.render(tree(props)));
+    },
+  };
+}
+
+/** Retries `check` while letting pending state updates flush. */
+export async function waitFor(check: () => void, timeoutMs = 3000) {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    try {
+      check();
+      return;
+    } catch (error) {
+      if (Date.now() > deadline) throw error;
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 20));
+      });
+    }
+  }
+}

@@ -1,141 +1,190 @@
 <div align="center">
 
+<img src="assets/icon.png" alt="Donanex icon" width="96">
+
 # Donanex Mobil
 
-**Donanex pazaryerinin telefon uygulaması: Expo, React Native, TypeScript.**
+**The phone app of the Donanex multi-vendor hardware marketplace, built with Expo, React Native and TypeScript.**
 
 [![CI](https://github.com/toygarkeskin/Donanex-Mobil/actions/workflows/ci.yml/badge.svg)](https://github.com/toygarkeskin/Donanex-Mobil/actions/workflows/ci.yml)
-[![Sürüm](https://img.shields.io/github/v/release/toygarkeskin/Donanex-Mobil?label=s%C3%BCr%C3%BCm)](https://github.com/toygarkeskin/Donanex-Mobil/releases)
-[![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-green.svg)](LICENSE)
-![Expo SDK 58](https://img.shields.io/badge/Expo-SDK%2058-000020?logo=expo)
-![React Native 0.88](https://img.shields.io/badge/React%20Native-0.88-61DAFB?logo=react&logoColor=white)
-![Portföy projesi](https://img.shields.io/badge/ama%C3%A7-portf%C3%B6y%20projesi-blue)
+[![Android build](https://github.com/toygarkeskin/Donanex-Mobil/actions/workflows/android-build.yml/badge.svg)](https://github.com/toygarkeskin/Donanex-Mobil/actions/workflows/android-build.yml)
+[![iOS build](https://github.com/toygarkeskin/Donanex-Mobil/actions/workflows/ios-build.yml/badge.svg)](https://github.com/toygarkeskin/Donanex-Mobil/actions/workflows/ios-build.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-<img src="docs/screenshots/telefon-anasayfa.png" alt="Donanex Mobil ana sayfa" width="260">
+[Türkçe](README.tr.md) · [Features](#features) · [What works today](#what-works-today) · [Getting started](#getting-started) · [Documentation](docs/README.md) · [Contributing](CONTRIBUTING.md)
 
 </div>
 
-Donanex çok satıcılı teknoloji pazaryerinin telefon uygulaması. Web sitesiyle **aynı API'yi** kullanır;
-ayrı bir sunucu yoktur. Sunucu ve web sitesi: [toygarkeskin/Donanex](https://github.com/toygarkeskin/Donanex).
+> **Project status:** a portfolio and school project. No real sales happen and
+> payment is simulated. The app is not published in any store. The interface is
+> Turkish.
 
-> **Proje durumu:** portföy ve okul projesidir; gerçek satış yapılmaz, ödeme benzetimdir. Mağazalarda
-> yayımlanmadı ve yerel (standalone) derlemesi henüz alınmadı. Ayrıntı: [yayın durumu](docs/audit/RELEASE-READINESS.md).
+The app uses the **same API** as the Donanex website; it has no server of its own.
+The backend and website are in
+[toygarkeskin/Donanex](https://github.com/toygarkeskin/Donanex).
 
-## Ekranlar
+## Screenshot
 
-| Sekme / ekran | Ne yapar |
+<img src="docs/screenshots/home-screen.png" alt="Donanex Mobil home screen" width="260">
+
+Home screen in the web preview, taken before the current category grid was
+introduced. It does not show how the app looks on a device.
+
+## Features
+
+| Area | What the app does |
 |---|---|
-| Ana sayfa | Canlı kategorilerden slider, kategoriler, son gelenler, mağazalar; bildirim zili |
-| Ürünler | Arama (yazarken), kategori ve sıralama, sonsuz kaydırma |
-| Ürün | Fotoğraf galerisi, adetli sepete ekleme, "Bunları da sepete ekleyebilirsiniz", yorumlar (fotoğraflı), soru-cevap, benzer ürünler, marka bağlantısı |
-| Mağazalar / Mağaza | Bütün mağazalar (arama), mağaza vitrini ve ürünleri |
-| Marka | Markayı satan mağazalar ve markanın ürünleri |
-| Sepetim | Adet değiştirme, kaldırma, sorunlu satır uyarısı, tamamlayıcı öneriler; boşken genel öneriler |
-| Siparişi tamamla / Ödeme | Kayıtlı adresle otomatik dolum, ödeme benzetimi, misafir takip kodu |
-| Hesabım | QR ile giriş onayı (bilgisayardaki girişi kamerayla okutup sayı yazarak onaylama), siparişlerim ve detayı (iptal; teslimden sonra 14 gün içinde iade talebi, 2 yıl içinde arıza bildirimi / garanti; taleplerin durumu), bildirimler, adreslerim (ekle/düzenle/sil), ayarlar (ad, telefon, e-posta doğrulama, parola, iki adımlı doğrulama, hatırlanan cihazlar, kalan kurtarma kodu), güvenlik (puan, açık oturumlar ve uzaktan kapatma, son güvenlik olayları), destek taleplerim (yanıtlar, ekler), mağaza başvurusu, sipariş takibi, sunucu adresi, çıkış |
-| Destek | Yeni talep; giriş yapmışsa PNG/JPEG/WebP/PDF ekleri |
-| Yardım ve bilgiler | Hakkımızda, SSS, KVKK, gizlilik, çerez, mesafeli satış, iptal-iade, garanti, ödeme güvenliği (metin web'dekiyle aynı: `src/icerik/bilgiSayfalari.ts`) |
-| Giriş / Kayıt / Parolamı unuttum | Parola + e-postaya gelen 6 haneli kod (e-postaya erişilemiyorsa tek kullanımlık kurtarma kodu); sıfırlama bağlantısı e-postayla gelir, web'de açılır |
+| Storefront | Home slider and banners, categories, brands, stores, search, filters, product variants and galleries, reviews with photos, questions and answers, recommendations |
+| Shopping | Guest cart, merge into the account at sign-in, coupons, checkout with price-change confirmation, simulated or provider payment page, one-time tracking code |
+| Account | Sign-up, sign-in with e-mailed code, recovery codes, sessions and trusted devices, QR sign-in approval, passkey list and removal, addresses, favourites, points, data export, account deletion |
+| After the sale | Orders, cancellation, returns, warranty claims, notifications and preferences, support tickets with attachments, store application |
 
-Mağaza ve yönetim panelleri web sitesinde kalır (Hesabım › Mağazam web panelini açar). Parola
-değişince sunucu bütün yenileme jetonlarını iptal ettiği için uygulama yeni parolayla giriş ister.
+Store and admin panels stay on the website.
 
-## Çalıştırma
+## What works today
 
-Önce Donanex yığını bilgisayarda açık olmalı (`docker compose up -d`, site `http://localhost:8090`).
+"Tested" means an automated test exists. No feature has been verified on a real
+device with recorded results. Details:
+[feature verification](docs/audit/feature-verification.md).
+
+| Area | Code | Tested | Not built |
+|---|---|---|---|
+| Sign-in, token refresh and storage | yes | rules and client | Passkey sign-in and registration |
+| Server address and payment URL checks | yes | yes | Universal / App Links |
+| Cart | yes | request ordering, guest id, page merging | Offline cart |
+| Checkout and orders | yes | helpers only | Paying with loyalty points |
+| Catalogue, account, support screens | yes | no screen tests | Push notifications, PDF attachment download |
+| Android and iOS native projects | compile in CI | — | Signed builds, store release |
+
+## Technology
+
+Expo SDK 58, React Native 0.88, React 19.3, TypeScript 6 (strict), Expo Router,
+React Context, `expo-secure-store`, AsyncStorage, Jest.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  screens["src/app (screens)"] --> features["src/features"]
+  features --> lib["src/lib"]
+  lib --> api["Donanex API"]
+```
+
+```text
+__tests__/       unit and integration tests
+assets/          icons and splash image
+docs/            documentation
+scripts/         repository checks
+src/
+  app/           routes (public paths and deep links)
+  components/    shared UI
+  content/       static information pages
+  features/      account, auth, cart, catalog, orders, support
+  hooks/         shared hooks
+  lib/           HTTP client, server address, storage, formatting
+  theme/         colours and spacing
+```
+
+More: [architecture](docs/architecture/overview.md),
+[project structure](docs/architecture/project-structure.md),
+[decision records](docs/adr/README.md).
+
+## Backend integration
+
+REST under `/api`, OAuth under `/oauth`. The server decides price, stock,
+discounts, totals and payment state. Orders carry an idempotency key, and a
+changed price must be confirmed before an order is created. See
+[API contracts](docs/api/api-contracts.md) and
+[backend integration](docs/api/backend-integration.md).
+
+## Authentication
+
+OAuth 2.1 authorization code with PKCE (client `donanex-mobil`), followed by an
+e-mailed code. The access token stays in memory; the rotating refresh token is in
+Keychain / Keystore and is sent only to the server that issued it. See
+[authentication flow](docs/security/authentication-flow.md).
+
+## Getting started
+
+Requirements: Node 26, npm, a running Donanex backend
+(`docker compose up -d`, port 8090) and Expo Go on your phone.
 
 ```bash
-npm install
+npm ci
 npx expo start
 ```
 
-Telefona **Expo Go** kurup terminaldeki QR kodu okutun. Uygulama, Expo'nun çalıştığı bilgisayarı
-bulup `http://<bilgisayar>:8090` adresine bağlanır.
+Scan the QR code. Other network setups, the web preview and Windows notes are in
+[getting started](docs/development/getting-started.md) and
+[troubleshooting](docs/development/troubleshooting.md). Configuration:
+[configuration](docs/development/configuration.md).
 
-- **iPhone:** Expo Go projeyi açmak için telefonda ve bilgisayarda **aynı Expo hesabıyla** giriş
-  ister. Telefonda Expo Go → Profile → Log in; bilgisayarda `npx expo login`.
-- **Windows PowerShell** "running scripts is disabled" derse komutları `npx.cmd` / `npm.cmd` ile
-  çalıştırın (ayar değiştirmeye gerek yok).
-- Tarayıcı önizlemesi (**w**) veri için API vekili ister:
-  [yerel geliştirme](docs/development/LOCAL-DEVELOPMENT.md#web-önizlemesi).
-
-Telefon bilgisayara aynı Wi-Fi'dan ulaşamıyorsa (güvenlik duvarı, misafir ağı):
-
-1. Donanex klasöründe `node scripts/tunel.js` çalıştırın; bir `https://….trycloudflare.com` adresi verir.
-2. Uygulamada **Hesabım → Sunucu adresi**'ne bu adresi yazın.
-3. Expo Go da bilgisayara ulaşamıyorsa: `npx expo start --tunnel`.
-
-Demo hesaplarının e-postaları (giriş kodu dahil) gerçek kutuya değil Mailpit'e gider:
-`http://localhost:8093`.
-
-> Bu bilgisayarda 8081 portunu McAfee (macmnsvc) tutuyor; Expo başka port isterse
-> `npx expo start --port 8099` kullanın.
-
-> Proje OneDrive içindeyse ve Metro modül bulamıyorsa:
-> [yerel geliştirme](docs/development/LOCAL-DEVELOPMENT.md#windows-ve-onedrive).
-
-Derleme ve mağaza hazırlığı: [yayın hazırlığı](docs/release/RELEASE.md).
-
-## Mimari
-
-```
-src/
-  app/          Expo Router ekranları ((sekmeler) = alt sekme çubuğu)
-  components/   Ortak arayüz parçaları (UrunKart, OneriSeridi, Yorumlar, Sorular, …)
-  lib/          api (HTTP istemcisi), giris (OAuth+PKCE), yenileme, sunucu, depo, bicim
-  state/        Oturum ve Sepet (React context)
-  tema.ts       Web sitesiyle aynı renk belirteçleri
-```
-
-### Kimlik doğrulama
-
-Web sitesiyle aynı OAuth 2.1 yetkilendirme kodu + PKCE akışı, istemci `donanex-mobil`:
-
-1. `GET /oauth/authorize` — `Accept: application/json` ile çağrılır (React Native 302'yi
-   yakalayamaz), `prompt=login` ile (her girişte parola + kod; misafir sepeti bu adımda hesaba taşınır).
-2. `POST /api/auth/sign-in` → e-postaya kod gider.
-3. `POST /api/auth/sign-in/verify` → dönüş adresi `donanexmobil://giris?code=…` (hiç açılmaz, kod okunur).
-4. `POST /oauth/token` → erişim jetonu bellekte, **yenileme jetonu cihazın güvenli deposunda**
-   (Keychain / Keystore, `expo-secure-store`). Web istemcisinin yenileme jetonu gövdede hiç dönmez;
-   bu ayrım sunucuda istemci kimliğine bağlı.
-
-Yenileme aynı anda bir kez yapılır: sunucu döndürülen yenileme jetonunun ikinci kullanımını
-hırsızlık sayıp bütün zinciri kapatır. Ağ hatası oturumu kapatmaz; jeton yalnızca onu veren sunucuya
-gönderilir. Ayrıntı: [kimlik doğrulama](docs/security/AUTHENTICATION-FLOW.md).
-
-### Misafir sepeti
-
-Misafir sepet kimliği `X-Sepet` başlığıyla taşınır; sunucu yeni sepet açınca aynı başlıkla geri
-verir. Girişte sepet kullanıcının sepetiyle birleşir.
-
-## Güvenlik
-
-Yenileme jetonu Keychain / Keystore'da, erişim jetonu bellekte tutulur. İnternetteki sunucu için
-https zorunludur. Sertifika sabitleme yoktur. Ayrıntı ve kalan riskler:
-[mobil güvenlik](docs/security/MOBILE-SECURITY.md); açık bildirmek için [SECURITY.md](SECURITY.md).
-
-## Denetim
+## Testing
 
 ```bash
-npx tsc --noEmit     # tip kontrolü
-npx expo lint        # ESLint (expo yapılandırması)
-npm test             # birim testleri (Jest)
-npx expo-doctor      # bağımlılık ve yapılandırma denetimi
+npx tsc --noEmit
+npx expo lint
+npm test
+npx expo-doctor
+node scripts/check-docs.mjs
 ```
 
-Güncel sonuçlar: [test sonuçları](docs/audit/TEST-RESULTS.md). `react-hooks/set-state-in-effect` kuralı
-kapalı; gerekçesi `eslint.config.js`'te.
+See [testing strategy](docs/development/testing-strategy.md) and the latest
+[results](docs/audit/test-results.md).
 
-## Bilinen sınırlar
+## Android build
 
-- Testler birim düzeyinde; ekran ve uçtan uca test yok.
-- Push bildirimi yok; bildirimler uygulama içi listedir.
-- Passkey ekleme, PDF ek indirme ve mağaza/yönetim paneli web'de.
-- Ödemede sadakat puanı kullanılamıyor.
-- Yalnızca dikey yön ve açık tema; arayüz dili Türkçe.
+CI compiles a debug APK on every pull request. Locally, with a JDK and the Android
+SDK:
 
-Tüm belgeler: [docs/](docs/README.md). Katkı: [CONTRIBUTING.md](CONTRIBUTING.md).
+```bash
+npx expo prebuild --platform android
+cd android && ./gradlew assembleDebug
+```
 
-## Lisans
+The debug APK needs Metro running. [Details](docs/release/android-build.md).
 
-[MIT](LICENSE). Geliştirici: [Toygar Keskin](https://github.com/toygarkeskin).
+## iOS build
+
+CI compiles an unsigned iOS Simulator app. Locally this needs macOS and Xcode 26.4
+or newer:
+
+```bash
+npx expo run:ios
+```
+
+A Simulator build says nothing about real devices. [Details](docs/release/ios-build.md).
+
+## EAS builds
+
+`eas.json` has `preview` and `production` profiles. A standalone build needs
+`EXPO_PUBLIC_API_URL` set to an https server. No EAS build has been run.
+[Details](docs/release/eas-configuration.md).
+
+## Security
+
+Read [mobile security](docs/security/mobile-security.md) and the
+[threat model](docs/security/threat-model.md). Report vulnerabilities as described
+in [SECURITY.md](SECURITY.md).
+
+## Known limitations
+
+- No screen or end-to-end tests; no verification on real devices.
+- No push notifications; notifications are an in-app list.
+- Passkey registration, PDF attachment download and store panels are web only.
+- Portrait and light theme only; Turkish interface only.
+- No production server, certificate pinning or crash reporting.
+
+## Documentation
+
+Everything is indexed in [docs/](docs/README.md), including the
+[roadmap](docs/roadmap.md) and [release readiness](docs/audit/release-readiness.md).
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and the
+[code of conduct](CODE_OF_CONDUCT.md).
+
+## License
+
+[MIT](LICENSE). Developer: [Toygar Keskin](https://github.com/toygarkeskin).

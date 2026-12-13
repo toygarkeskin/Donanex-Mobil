@@ -1,15 +1,16 @@
+import { errorMessage } from "@/lib/errors";
 import { useCallback, useEffect, useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Redirect, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { api } from "@/lib/api";
-import { tarih } from "@/lib/bicim";
-import { onayla } from "@/lib/onay";
-import { PasskeyYonetimi } from "@/components/PasskeyYonetimi";
-import { useOturum } from "@/state/Oturum";
-import { useMesaj } from "@/components/Mesaj";
-import { Buton, Kart, Yukleniyor } from "@/components/Ui";
-import { bosluk, kose, renk } from "@/tema";
+import { formatDate } from "@/lib/format";
+import { confirmAction } from "@/lib/confirm";
+import { PasskeyManager } from "@/features/auth/passkey-manager";
+import { useSession } from "@/features/auth/session";
+import { useToast } from "@/components/toast";
+import { Button, Card, Loading } from "@/components/ui";
+import { spacing, radius, colors } from "@/theme";
 
 interface Oturum {
   id: string;
@@ -66,17 +67,17 @@ function cihaz(o: { userAgent: string | null; clients?: string[] }) {
  * passkey desteklemiyor (yerel modül ve alan adı ilişkilendirmesi gerekiyor).
  */
 export default function Guvenlik() {
-  const { kullanici, hazir } = useOturum();
+  const { kullanici, hazir } = useSession();
   const router = useRouter();
-  const mesaj = useMesaj();
+  const mesaj = useToast();
   const [veri, setVeri] = useState<Bakis | null>(null);
   const [yenileniyor, setYenileniyor] = useState(false);
 
   const yukle = useCallback(async () => {
     try {
       setVeri(await api.get<Bakis>("/me/security"));
-    } catch (e: any) {
-      mesaj(e.message, "hata");
+    } catch (e) {
+      mesaj(errorMessage(e), "hata");
     }
   }, [mesaj]);
 
@@ -85,35 +86,35 @@ export default function Guvenlik() {
   }, [kullanici, yukle]);
 
   if (hazir && !kullanici) return <Redirect href="/giris" />;
-  if (!veri) return <Yukleniyor />;
+  if (!veri) return <Loading />;
 
-  const seviyeRengi = veri.level === "iyi" ? renk.yesil : veri.level === "orta" ? "#b45309" : renk.kirmizi;
+  const seviyeRengi = veri.level === "iyi" ? colors.yesil : veri.level === "orta" ? "#b45309" : colors.kirmizi;
 
   const kapat = (o: Oturum) =>
-    onayla("Oturum kapatılsın mı?", `${cihaz(o)} bir sonraki işleminde çıkış yapmış olacak.`, "Kapat", async () => {
+    confirmAction("Oturum kapatılsın mı?", `${cihaz(o)} bir sonraki işleminde çıkış yapmış olacak.`, "Kapat", async () => {
       try {
         await api.delete(`/me/sessions/${o.id}`);
         mesaj("Oturum kapatıldı.", "basari");
         await yukle();
-      } catch (e: any) {
-        mesaj(e.message, "hata");
+      } catch (e) {
+        mesaj(errorMessage(e), "hata");
       }
     });
 
   const digerleri = () =>
-    onayla("Diğer oturumlar kapatılsın mı?", "Bu telefon dışındaki bütün oturumlar kapanır.", "Hepsini kapat", async () => {
+    confirmAction("Diğer oturumlar kapatılsın mı?", "Bu telefon dışındaki bütün oturumlar kapanır.", "Hepsini kapat", async () => {
       try {
         const r = await api.post<{ revoked: number }>("/me/sessions/revoke-others", {});
         mesaj(r.revoked ? `${r.revoked} oturum kapatıldı.` : "Kapatılacak başka oturum yok.", "basari");
         await yukle();
-      } catch (e: any) {
-        mesaj(e.message, "hata");
+      } catch (e) {
+        mesaj(errorMessage(e), "hata");
       }
     });
 
   return (
     <ScrollView
-      contentContainerStyle={{ padding: bosluk.l, gap: bosluk.l }}
+      contentContainerStyle={{ padding: spacing.l, gap: spacing.l }}
       refreshControl={
         <RefreshControl
           refreshing={yenileniyor}
@@ -122,12 +123,12 @@ export default function Guvenlik() {
             await yukle();
             setYenileniyor(false);
           }}
-          tintColor={renk.marka600}
+          tintColor={colors.marka600}
         />
       }
     >
-      <Kart style={{ gap: bosluk.s }}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: bosluk.m }}>
+      <Card style={{ gap: spacing.s }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.m }}>
           <View style={[st.puan, { borderColor: seviyeRengi }]} accessible accessibilityLabel={`Güvenlik puanı ${veri.score} / 100`}>
             <Text style={st.puanYazi}>{veri.score}</Text>
           </View>
@@ -138,73 +139,73 @@ export default function Guvenlik() {
         </View>
         {veri.checks.map((c) => (
           <View key={c.key} style={{ flexDirection: "row", gap: 8 }}>
-            <Ionicons name={c.passed ? "checkmark-circle" : "alert-circle"} size={18} color={c.passed ? renk.yesil : "#b45309"} />
+            <Ionicons name={c.passed ? "checkmark-circle" : "alert-circle"} size={18} color={c.passed ? colors.yesil : "#b45309"} />
             <Text style={[st.metin, { flex: 1 }]}>{c.passed ? c.label : c.advice}</Text>
           </View>
         ))}
-      </Kart>
+      </Card>
 
-      <Kart style={{ gap: bosluk.s }}>
+      <Card style={{ gap: spacing.s }}>
         <Text style={st.baslik}>Açık oturumlar</Text>
         {veri.sessions.map((o) => (
           <View key={o.id} style={st.oturum}>
-            <Ionicons name={o.clients.includes("donanex-mobil") ? "phone-portrait-outline" : "desktop-outline"} size={20} color={renk.marka600} />
+            <Ionicons name={o.clients.includes("donanex-mobil") ? "phone-portrait-outline" : "desktop-outline"} size={20} color={colors.marka600} />
             <View style={{ flex: 1 }}>
               <Text style={st.oturumAd}>
                 {cihaz(o)}
                 {o.current ? "  · Bu cihaz" : ""}
               </Text>
               <Text style={st.kucuk}>
-                {o.ip ?? "IP yok"} · Son etkinlik {tarih(o.lastActiveAt)}
+                {o.ip ?? "IP yok"} · Son etkinlik {formatDate(o.lastActiveAt)}
               </Text>
             </View>
-            {!o.current ? <Buton baslik="Kapat" tur="hayalet" kucuk onPress={() => kapat(o)} /> : null}
+            {!o.current ? <Button baslik="Kapat" tur="hayalet" kucuk onPress={() => kapat(o)} /> : null}
           </View>
         ))}
-        {veri.sessions.length > 1 ? <Buton baslik="Diğerlerinin hepsini kapat" tur="ikincil" onPress={digerleri} /> : null}
-      </Kart>
+        {veri.sessions.length > 1 ? <Button baslik="Diğerlerinin hepsini kapat" tur="ikincil" onPress={digerleri} /> : null}
+      </Card>
 
-      <Kart style={{ gap: 6 }}>
+      <Card style={{ gap: 6 }}>
         <Text style={st.baslik}>Giriş yöntemleri</Text>
         <Text style={st.metin}>
           {veri.passkeyCount} passkey, {veri.trustedDeviceCount} hatırlanan cihaz. Parola, e-posta doğrulama ve iki adımlı
           doğrulama Ayarlar ekranında.
         </Text>
-        <Buton baslik="Ayarlar" tur="ikincil" kucuk ikon="settings-outline" onPress={() => router.push("/ayarlar")} />
-      </Kart>
+        <Button baslik="Ayarlar" tur="ikincil" kucuk ikon="settings-outline" onPress={() => router.push("/ayarlar")} />
+      </Card>
 
-      <PasskeyYonetimi onDegisti={yukle} />
+      <PasskeyManager onDegisti={yukle} />
 
-      <Kart style={{ gap: bosluk.s }}>
+      <Card style={{ gap: spacing.s }}>
         <Text style={st.baslik}>Son güvenlik olayları</Text>
         {veri.events.length === 0 ? <Text style={st.kucuk}>Henüz kayıt yok.</Text> : null}
         {veri.events.map((e) => (
           <View key={e.id}>
             <Text style={st.metin}>{OLAY[e.action] ?? e.action}</Text>
             <Text style={st.kucuk}>
-              {tarih(e.createdAt)} · {e.ip ?? "IP yok"}
+              {formatDate(e.createdAt)} · {e.ip ?? "IP yok"}
             </Text>
           </View>
         ))}
-      </Kart>
+      </Card>
     </ScrollView>
   );
 }
 
 const st = StyleSheet.create({
   puan: { width: 64, height: 64, borderRadius: 32, borderWidth: 5, alignItems: "center", justifyContent: "center" },
-  puanYazi: { fontSize: 20, fontWeight: "600", color: renk.murekkep900 },
-  baslik: { fontSize: 16, fontWeight: "600", color: renk.murekkep900 },
-  metin: { fontSize: 14, color: renk.murekkep700, lineHeight: 20 },
-  kucuk: { fontSize: 12, color: renk.murekkep500 },
+  puanYazi: { fontSize: 20, fontWeight: "600", color: colors.murekkep900 },
+  baslik: { fontSize: 16, fontWeight: "600", color: colors.murekkep900 },
+  metin: { fontSize: 14, color: colors.murekkep700, lineHeight: 20 },
+  kucuk: { fontSize: 12, color: colors.murekkep500 },
   oturum: {
     flexDirection: "row",
     alignItems: "center",
-    gap: bosluk.s,
+    gap: spacing.s,
     borderWidth: 1,
-    borderColor: renk.murekkep100,
-    borderRadius: kose.m,
-    padding: bosluk.s
+    borderColor: colors.murekkep100,
+    borderRadius: radius.m,
+    padding: spacing.s
   },
-  oturumAd: { fontSize: 14, fontWeight: "700", color: renk.murekkep900 }
+  oturumAd: { fontSize: 14, fontWeight: "700", color: colors.murekkep900 }
 });
