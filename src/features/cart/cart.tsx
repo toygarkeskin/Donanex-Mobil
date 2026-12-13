@@ -96,7 +96,17 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [istek]);
 
   // Giriş ya da çıkışta sepet değişiyor (misafir sepeti kullanıcınınkiyle birleşiyor).
+  const sahibi = useRef(kimin);
   useEffect(() => {
+    if (sahibi.current !== kimin) {
+      sahibi.current = kimin;
+      // Önceki hesabın sepeti, yeni yükleme başarısız olsa da ekranda kalmasın.
+      // Sıraya konuyor: yoldaki eski yanıt bu temizliğin üstüne yazamaz.
+      void sira.current(async () => {
+        setVeri(BOS);
+        setYuklendi(false);
+      });
+    }
     if (hazir) void yukle();
   }, [hazir, kimin, yukle]);
 
