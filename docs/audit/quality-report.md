@@ -49,7 +49,8 @@ One row per practice in the [reference analysis](reference-analysis.md).
 
 ## Known weaknesses
 
-- Only the checkout screen has a screen test; there is no end-to-end test.
+- Sign-up, catalogue listing, orders and support screens have no screen test;
+  there is no end-to-end test.
 - On a physical device only opening, product loading and sign-in were verified
   (iPhone, Expo Go); Android was not tried.
 - Some internal names (hook members, component props, storage keys) are still
