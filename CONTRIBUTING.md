@@ -4,6 +4,15 @@ This is a portfolio project; fixes and suggestions are welcome. Issues and pull
 requests may be written in English or Turkish. Documents are maintained in
 English, with `README.tr.md` as the Turkish translation of `README.md`.
 
+## Ways to contribute
+
+| | What it involves |
+|---|---|
+| **Device testing** | Try the app on your phone and report what worked and what broke |
+| **Code** | See the [roadmap](docs/roadmap.md) |
+| **Design review** | Read the [documents](docs/README.md) and argue with them |
+| **Documentation** | Clarity and accuracy; keep both READMEs in step |
+
 ## Before you start
 
 Open an issue before a large change. Changes that need the server belong in
@@ -13,7 +22,7 @@ Open an issue before a large change. Changes that need the server belong in
 
 See [getting started](docs/development/getting-started.md).
 
-## Rules
+## The rules that are not negotiable
 
 - Never commit passwords, keys, `.env` files or real personal data.
 - The server decides price, stock, permissions and payment state.
