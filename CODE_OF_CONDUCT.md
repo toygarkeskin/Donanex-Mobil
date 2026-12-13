@@ -1,23 +1,23 @@
-# Davranış kuralları
+# Code of conduct
 
-Bu depoda herkesin saygılı, yapıcı ve güvenli bir ortamda çalışabilmesini istiyoruz.
+Everyone should be able to take part respectfully, constructively and safely.
 
-## Beklenen davranış
+## Expected
 
-- Eleştiriyi kişiye değil işe yönlendirin; somut, kısa ve nazik olun.
-- Farklı deneyim seviyelerine ve görüşlere saygı gösterin. Yeni başlayanlara sabırlı olun.
-- Hata yaptığınızda kabul edin, düzeltin ve geçin.
-- Başkalarının kişisel verilerini (e-posta, adres, telefon vb.) izinsiz paylaşmayın.
+- Criticise the work, not the person; be concrete, brief and kind.
+- Respect different levels of experience and opinions; be patient with newcomers.
+- Admit mistakes, fix them and move on.
+- Do not share other people's personal data without permission.
 
-## Kabul edilmeyen davranış
+## Not accepted
 
-- Hakaret, aşağılama, taciz, ayrımcılık ve tehdit.
-- İstenmeyen, tekrarlanan ya da kişiyi rahatsız eden mesajlar.
-- Başkasının kimliğine bürünmek, spam ya da reklam amaçlı içerik.
+- Insults, humiliation, harassment, discrimination and threats.
+- Unwanted, repeated or disturbing messages.
+- Impersonation, spam and advertising.
 
-## Uygulama
+## Enforcement
 
-Depo sahibi bu kurallara uymayan yorum, issue ve katkıları düzenleyebilir, silebilir ya da ilgili
-kişiyi depodan uzaklaştırabilir. Bir sorun bildirmek için depo sahibine
-[GitHub profilinden](https://github.com/toygarkeskin) ulaşın; güvenlik açıkları için
-[SECURITY.md](SECURITY.md) kullanılır.
+The repository owner may edit or delete comments, issues and contributions that
+break these rules, or block the person. Report a problem through the owner's
+[GitHub profile](https://github.com/toygarkeskin); report vulnerabilities through
+[SECURITY.md](SECURITY.md).

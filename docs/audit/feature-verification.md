@@ -1,0 +1,28 @@
+# Feature verification
+
+A screen existing does not mean a feature works. **Code**: the client code was
+read and its paths exist in the backend (`a853aa1`). **Test**: an automated test
+covers it. **Manual**: tried by hand against a local backend. **Device**: tried
+on a phone or simulator with a recorded result.
+
+Manual results come from the web preview before this restructure.
+
+| Feature | Code | Test | Manual (web) | Device |
+|---|---|---|---|---|
+| OAuth + PKCE sign-in, e-mailed code | yes | partly (state, redirect) | yes | no |
+| Recovery codes | yes | no | no | no |
+| Token refresh and storage | yes | yes | yes (restore, outage) | no |
+| Home, products, search, filters | yes | no | partly | no |
+| Product, variants, reviews, questions | yes | no | no | no |
+| Stores and brands | yes | no | no | no |
+| Guest cart and merge at sign-in | yes | server totals, load failure, re-read after sign-in | yes | no |
+| Checkout and simulated payment | yes | total and idempotency key, price change, double submit | yes | no |
+| Provider (iyzico) payment page | yes | URL check | no | no |
+| Orders, cancellation, returns, warranty | yes | eligibility rules | no | no |
+| Notifications | yes | link mapping | no | no |
+| Support tickets and attachments | yes | attachment rules | no | no |
+| QR sign-in approval | yes | token parsing | no | no |
+| Data export, account deletion | yes | export clean-up | no | no |
+| Passkeys (list, rename, delete) | yes | no | no | no |
+| Server switching | yes | address rules, stored address | partly (rejection) | no |
+| Passkey registration, loyalty payment, push notifications | not built | | | |

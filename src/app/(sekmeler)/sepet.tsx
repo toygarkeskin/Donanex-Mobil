@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errors";
 import { useState } from "react";
 import {
   Pressable,
@@ -10,18 +11,18 @@ import {
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { para, SEPET_SORUNU } from "@/lib/bicim";
-import { resim } from "@/lib/sunucu";
-import { useSepet, type SepetSatiri } from "@/state/Sepet";
-import { useMesaj } from "@/components/Mesaj";
-import { Bos, Buton, Kart, Uyari, Yukleniyor, YuklemeHatasi } from "@/components/Ui";
-import { OneriSeridi } from "@/components/OneriSeridi";
-import { bosluk, kose, renk } from "@/tema";
+import { formatMoney, CART_ISSUE } from "@/lib/format";
+import { imageSource } from "@/lib/server";
+import { useCart, type CartLine } from "@/features/cart/cart";
+import { useToast } from "@/components/toast";
+import { EmptyState, Button, Card, Notice, Loading, LoadError } from "@/components/ui";
+import { RecommendationStrip } from "@/features/catalog/recommendation-strip";
+import { spacing, radius, colors } from "@/theme";
 
 export default function Sepet() {
   const router = useRouter();
-  const sepet = useSepet();
-  const mesaj = useMesaj();
+  const sepet = useCart();
+  const mesaj = useToast();
   const [mesgul, setMesgul] = useState<string | null>(null);
   const [yenileniyor, setYenileniyor] = useState(false);
 
@@ -29,8 +30,8 @@ export default function Sepet() {
     setMesgul(urunId);
     try {
       await fn();
-    } catch (e: any) {
-      mesaj(e.message, "hata");
+    } catch (e) {
+      mesaj(errorMessage(e), "hata");
     } finally {
       setMesgul(null);
     }
@@ -41,8 +42,8 @@ export default function Sepet() {
   return (
     <ScrollView
       contentContainerStyle={{
-        paddingVertical: bosluk.l,
-        paddingBottom: bosluk.xxl,
+        paddingVertical: spacing.l,
+        paddingBottom: spacing.xxl,
       }}
       refreshControl={
         <RefreshControl
@@ -52,44 +53,44 @@ export default function Sepet() {
             await sepet.yukle();
             setYenileniyor(false);
           }}
-          tintColor={renk.marka600}
+          tintColor={colors.marka600}
         />
       }
     >
-      {!sepet.yuklendi ? <Yukleniyor /> : null}
+      {!sepet.yuklendi ? <Loading /> : null}
 
       {sepet.yuklendi && sepet.hata && !sepet.items.length ? (
-        <YuklemeHatasi
+        <LoadError
           baslik="Sepet yüklenemedi"
           mesaj={sepet.hata}
           onTekrar={() => void sepet.yukle()}
         />
       ) : null}
       {sepet.hata && sepet.items.length ? (
-        <View style={{ paddingHorizontal: bosluk.l, marginBottom: bosluk.m }}>
-          <Uyari ton="kotu">{sepet.hata} Gösterilen sepet güncel olmayabilir.</Uyari>
+        <View style={{ paddingHorizontal: spacing.l, marginBottom: spacing.m }}>
+          <Notice ton="kotu">{sepet.hata} Gösterilen sepet güncel olmayabilir.</Notice>
         </View>
       ) : null}
 
       {sepet.yuklendi && !sepet.hata && !sepet.items.length ? (
         <>
-          <Bos
+          <EmptyState
             ikon="cart-outline"
             baslik="Sepetiniz boş"
             aciklama="Ürünleri gezip sepetinize ekleyebilirsiniz. Üye olmanıza gerek yok."
           >
-            <Buton
+            <Button
               baslik="Ürünlere git"
               onPress={() => router.push("/urunler")}
             />
-          </Bos>
-          <OneriSeridi baslik="Bunlara göz atabilirsiniz" urunIdleri={[]} />
+          </EmptyState>
+          <RecommendationStrip baslik="Bunlara göz atabilirsiniz" urunIdleri={[]} />
         </>
       ) : null}
 
       {sepet.items.length ? (
         <>
-          <View style={{ paddingHorizontal: bosluk.l, gap: bosluk.m }}>
+          <View style={{ paddingHorizontal: spacing.l, gap: spacing.m }}>
             {sepet.items.map((satir) => (
               <Satir
                 key={satir.productId}
@@ -116,39 +117,39 @@ export default function Sepet() {
               />
             ))}
 
-            <Kart style={{ gap: bosluk.s }}>
+            <Card style={{ gap: spacing.s }}>
               <Text style={st.ozetBaslik}>Sipariş özeti</Text>
               <View style={st.ozetSatir}>
                 <Text style={st.ozetEtiket}>
                   Ara toplam ({sepet.itemCount} ürün)
                 </Text>
-                <Text style={st.ozetDeger}>{para(sepet.subtotal)}</Text>
+                <Text style={st.ozetDeger}>{formatMoney(sepet.subtotal)}</Text>
               </View>
               <View style={st.ozetSatir}>
                 <Text style={st.ozetEtiket}>Kargo</Text>
-                <Text style={[st.ozetDeger, { color: renk.yesil }]}>
+                <Text style={[st.ozetDeger, { color: colors.yesil }]}>
                   Ücretsiz
                 </Text>
               </View>
               <View style={[st.ozetSatir, st.toplam]}>
                 <Text style={st.toplamEtiket}>Toplam</Text>
-                <Text style={st.toplamDeger}>{para(sepet.subtotal)}</Text>
+                <Text style={st.toplamDeger}>{formatMoney(sepet.subtotal)}</Text>
               </View>
               {sepet.hasIssues ? (
                 <Text style={{ color: "#92400e", fontSize: 13 }}>
                   Sepetteki bazı ürünlerde sorun var; önce onları düzeltin.
                 </Text>
               ) : null}
-              <Buton
+              <Button
                 baslik="Siparişi tamamla"
                 ikon="lock-closed"
                 disabled={!sepet.canCheckout}
                 onPress={() => router.push("/odeme")}
               />
               <Text style={st.not}>Üye olmadan da sipariş verebilirsiniz.</Text>
-            </Kart>
+            </Card>
           </View>
-          <OneriSeridi
+          <RecommendationStrip
             baslik="Bunları da alabilirsiniz"
             urunIdleri={urunIdleri}
           />
@@ -166,7 +167,7 @@ function Satir({
   artir,
   cikar,
 }: {
-  satir: SepetSatiri;
+  satir: CartLine;
   mesgul: boolean;
   ac: () => void;
   azalt: () => void;
@@ -178,7 +179,7 @@ function Satir({
     <View
       style={[
         st.satir,
-        sorunlu && { borderColor: renk.amber, backgroundColor: renk.amberAcik },
+        sorunlu && { borderColor: colors.amber, backgroundColor: colors.amberAcik },
       ]}
     >
       <Pressable
@@ -189,7 +190,7 @@ function Satir({
       >
         {satir.imageUrl ? (
           <Image
-            source={resim(satir.imageUrl)}
+            source={imageSource(satir.imageUrl)}
             style={{ flex: 1 }}
             contentFit="contain"
           />
@@ -207,7 +208,7 @@ function Satir({
         ) : null}
         {sorunlu ? (
           <Text style={st.sorun}>
-            {SEPET_SORUNU[satir.issue ?? ""] ?? "Bu ürün sipariş edilemiyor."}
+            {CART_ISSUE[satir.issue ?? ""] ?? "Bu ürün sipariş edilemiyor."}
           </Text>
         ) : null}
         <View style={st.altSatir}>
@@ -224,7 +225,7 @@ function Satir({
                 accessibilityRole="button"
                 accessibilityLabel={`${satir.name} adedini azalt`}
               >
-                <Ionicons name="remove" size={16} color={renk.murekkep800} />
+                <Ionicons name="remove" size={16} color={colors.murekkep800} />
               </Pressable>
               <Text
                 style={st.adetYazi}
@@ -243,13 +244,13 @@ function Satir({
                 accessibilityRole="button"
                 accessibilityLabel={`${satir.name} adedini artır`}
               >
-                <Ionicons name="add" size={16} color={renk.murekkep800} />
+                <Ionicons name="add" size={16} color={colors.murekkep800} />
               </Pressable>
             </View>
           ) : (
             <View />
           )}
-          <Text style={st.tutar}>{para(satir.lineTotal)}</Text>
+          <Text style={st.tutar}>{formatMoney(satir.lineTotal)}</Text>
         </View>
       </View>
       <Pressable
@@ -259,7 +260,7 @@ function Satir({
         accessibilityRole="button"
         accessibilityLabel={`${satir.name} sepetten kaldır`}
       >
-        <Ionicons name="trash-outline" size={20} color={renk.murekkep400} />
+        <Ionicons name="trash-outline" size={20} color={colors.murekkep400} />
       </Pressable>
     </View>
   );
@@ -268,28 +269,28 @@ function Satir({
 const st = StyleSheet.create({
   satir: {
     flexDirection: "row",
-    gap: bosluk.m,
-    backgroundColor: renk.beyaz,
-    borderRadius: kose.l,
+    gap: spacing.m,
+    backgroundColor: colors.beyaz,
+    borderRadius: radius.l,
     borderWidth: 1,
-    borderColor: renk.murekkep100,
-    padding: bosluk.m,
+    borderColor: colors.murekkep100,
+    padding: spacing.m,
     alignItems: "flex-start",
   },
   gorsel: {
     width: 76,
     height: 76,
-    borderRadius: kose.m,
-    backgroundColor: renk.beyaz,
+    borderRadius: radius.m,
+    backgroundColor: colors.beyaz,
     padding: 4,
   },
   ad: {
     fontSize: 14,
     fontWeight: "600",
-    color: renk.murekkep900,
+    color: colors.murekkep900,
     lineHeight: 19,
   },
-  magaza: { fontSize: 12, color: renk.murekkep500 },
+  magaza: { fontSize: 12, color: colors.murekkep500 },
   sorun: { fontSize: 12, color: "#92400e", fontWeight: "600" },
   altSatir: {
     flexDirection: "row",
@@ -301,8 +302,8 @@ const st = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     borderWidth: 1,
-    borderColor: renk.murekkep200,
-    borderRadius: kose.s,
+    borderColor: colors.murekkep200,
+    borderRadius: radius.s,
   },
   adetDugme: {
     width: 34,
@@ -314,20 +315,20 @@ const st = StyleSheet.create({
     minWidth: 28,
     textAlign: "center",
     fontWeight: "700",
-    color: renk.murekkep900,
+    color: colors.murekkep900,
   },
-  tutar: { fontSize: 15, fontWeight: "600", color: renk.murekkep900 },
-  ozetBaslik: { fontSize: 16, fontWeight: "600", color: renk.murekkep900 },
+  tutar: { fontSize: 15, fontWeight: "600", color: colors.murekkep900 },
+  ozetBaslik: { fontSize: 16, fontWeight: "600", color: colors.murekkep900 },
   ozetSatir: { flexDirection: "row", justifyContent: "space-between" },
-  ozetEtiket: { color: renk.murekkep600, fontSize: 14 },
-  ozetDeger: { color: renk.murekkep900, fontSize: 14, fontWeight: "600" },
+  ozetEtiket: { color: colors.murekkep600, fontSize: 14 },
+  ozetDeger: { color: colors.murekkep900, fontSize: 14, fontWeight: "600" },
   toplam: {
     borderTopWidth: 1,
-    borderTopColor: renk.murekkep100,
-    paddingTop: bosluk.s,
-    marginBottom: bosluk.s,
+    borderTopColor: colors.murekkep100,
+    paddingTop: spacing.s,
+    marginBottom: spacing.s,
   },
-  toplamEtiket: { fontSize: 16, fontWeight: "700", color: renk.murekkep900 },
-  toplamDeger: { fontSize: 18, fontWeight: "600", color: renk.murekkep900 },
-  not: { fontSize: 12, color: renk.murekkep500, textAlign: "center" },
+  toplamEtiket: { fontSize: 16, fontWeight: "700", color: colors.murekkep900 },
+  toplamDeger: { fontSize: 18, fontWeight: "600", color: colors.murekkep900 },
+  not: { fontSize: 12, color: colors.murekkep500, textAlign: "center" },
 });

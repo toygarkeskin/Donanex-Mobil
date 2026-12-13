@@ -1,16 +1,17 @@
+import { errorMessage } from "@/lib/errors";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
-import { api, bulunamadi } from "@/lib/api";
-import { garantiAdet, tarih } from "@/lib/bicim";
-import { resim } from "@/lib/sunucu";
-import { useOturum } from "@/state/Oturum";
-import { useMesaj } from "@/components/Mesaj";
-import { Alan, Bos, Buton, Kart, Uyari, Yukleniyor, YuklemeHatasi } from "@/components/Ui";
-import type { Siparis } from "@/components/SiparisDetay";
-import { bosluk, kose, renk } from "@/tema";
+import { api, isNotFound } from "@/lib/api";
+import { warrantyQuantity, formatDate } from "@/lib/format";
+import { imageSource } from "@/lib/server";
+import { useSession } from "@/features/auth/session";
+import { useToast } from "@/components/toast";
+import { Field, EmptyState, Button, Card, Notice, Loading, LoadError } from "@/components/ui";
+import type { Order } from "@/features/orders/order-detail";
+import { spacing, radius, colors } from "@/theme";
 
 /**
  * Garanti (arıza) bildirimi — web'deki pencereyle aynı kurallar: tek ürün,
@@ -18,10 +19,10 @@ import { bosluk, kose, renk } from "@/tema";
  */
 export default function GarantiTalebiEkrani() {
   const { no, paket: paketId } = useLocalSearchParams<{ no: string; paket: string }>();
-  const { kullanici, hazir } = useOturum();
+  const { kullanici, hazir } = useSession();
   const router = useRouter();
-  const mesaj = useMesaj();
-  const [siparis, setSiparis] = useState<Siparis | null>(null);
+  const mesaj = useToast();
+  const [siparis, setSiparis] = useState<Order | null>(null);
   const [yok, setYok] = useState(false);
   const [yuklemeHatasi, setYuklemeHatasi] = useState<string | null>(null);
   const [urun, setUrun] = useState("");
@@ -33,9 +34,9 @@ export default function GarantiTalebiEkrani() {
   const yukle = useCallback(() => {
     setYuklemeHatasi(null);
     api
-      .get<Siparis>(`/me/orders/${no}`)
+      .get<Order>(`/me/orders/${no}`)
       .then(setSiparis)
-      .catch((e) => (bulunamadi(e) ? setYok(true) : setYuklemeHatasi(e?.message ?? "")));
+      .catch((e) => (isNotFound(e) ? setYok(true) : setYuklemeHatasi(errorMessage(e))));
   }, [no]);
 
   useEffect(() => {
@@ -44,7 +45,7 @@ export default function GarantiTalebiEkrani() {
 
   const paket = siparis?.packages.find((p) => p.id === paketId) ?? null;
   const kalemler = useMemo(
-    () => (paket ? paket.items.map((i) => ({ ...i, enFazla: garantiAdet(paket, i.productId) })).filter((i) => i.enFazla > 0) : []),
+    () => (paket ? paket.items.map((i) => ({ ...i, enFazla: warrantyQuantity(paket, i.productId) })).filter((i) => i.enFazla > 0) : []),
     [paket]
   );
 
@@ -53,9 +54,9 @@ export default function GarantiTalebiEkrani() {
   }, [kalemler]);
 
   if (hazir && !kullanici) return <Redirect href="/giris" />;
-  if (yuklemeHatasi !== null) return <YuklemeHatasi baslik="Sipariş yüklenemedi" mesaj={yuklemeHatasi} onTekrar={yukle} />;
-  if (yok || (siparis && !paket)) return <Bos ikon="construct-outline" baslik="Paket bulunamadı" />;
-  if (!siparis || !paket) return <Yukleniyor />;
+  if (yuklemeHatasi !== null) return <LoadError baslik="Sipariş yüklenemedi" mesaj={yuklemeHatasi} onTekrar={yukle} />;
+  if (yok || (siparis && !paket)) return <EmptyState ikon="construct-outline" baslik="Paket bulunamadı" />;
+  if (!siparis || !paket) return <Loading />;
 
   const secili = kalemler.find((i) => i.productId === urun) ?? null;
 
@@ -73,8 +74,8 @@ export default function GarantiTalebiEkrani() {
       });
       mesaj(r.message, "basari");
       router.back();
-    } catch (e: any) {
-      setHata(e.message);
+    } catch (e) {
+      setHata(errorMessage(e));
     } finally {
       setGidiyor(false);
     }
@@ -82,13 +83,13 @@ export default function GarantiTalebiEkrani() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <ScrollView contentContainerStyle={{ padding: bosluk.l, gap: bosluk.l }} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={{ padding: spacing.l, gap: spacing.l }} keyboardShouldPersistTaps="handled">
         <Text style={st.kucuk}>
           {siparis.orderNumber} · {paket.storeName}
-          {paket.warrantyUntil ? ` · Garanti bitişi ${tarih(paket.warrantyUntil, false)}` : ""}
+          {paket.warrantyUntil ? ` · Garanti bitişi ${formatDate(paket.warrantyUntil, false)}` : ""}
         </Text>
 
-        <Kart style={{ gap: bosluk.s }}>
+        <Card style={{ gap: spacing.s }}>
           <Text style={st.baslik}>Arızalı ürün</Text>
           {kalemler.map((i) => {
             const secildi = urun === i.productId;
@@ -103,8 +104,8 @@ export default function GarantiTalebiEkrani() {
                 }}
                 style={[st.secenek, secildi && st.secenekSecili]}
               >
-                <Ionicons name={secildi ? "radio-button-on" : "radio-button-off"} size={18} color={secildi ? renk.marka600 : renk.murekkep400} />
-                <View style={st.gorsel}>{i.imageUrl ? <Image source={resim(i.imageUrl)} style={{ flex: 1 }} contentFit="contain" /> : null}</View>
+                <Ionicons name={secildi ? "radio-button-on" : "radio-button-off"} size={18} color={secildi ? colors.marka600 : colors.murekkep400} />
+                <View style={st.gorsel}>{i.imageUrl ? <Image source={imageSource(i.imageUrl)} style={{ flex: 1 }} contentFit="contain" /> : null}</View>
                 <Text style={st.ad} numberOfLines={2}>
                   {i.name}
                 </Text>
@@ -116,7 +117,7 @@ export default function GarantiTalebiEkrani() {
               <Text style={st.ad}>Adet</Text>
               <View style={st.sayac}>
                 <Pressable accessibilityRole="button" accessibilityLabel="Bir azalt" disabled={adet <= 1} onPress={() => setAdet(adet - 1)} style={st.sayacTus}>
-                  <Ionicons name="remove" size={18} color={adet <= 1 ? renk.murekkep300 : renk.murekkep800} />
+                  <Ionicons name="remove" size={18} color={adet <= 1 ? colors.murekkep300 : colors.murekkep800} />
                 </Pressable>
                 <Text style={st.sayacYazi}>{adet}</Text>
                 <Pressable
@@ -126,15 +127,15 @@ export default function GarantiTalebiEkrani() {
                   onPress={() => setAdet(adet + 1)}
                   style={st.sayacTus}
                 >
-                  <Ionicons name="add" size={18} color={adet >= secili.enFazla ? renk.murekkep300 : renk.murekkep800} />
+                  <Ionicons name="add" size={18} color={adet >= secili.enFazla ? colors.murekkep300 : colors.murekkep800} />
                 </Pressable>
               </View>
             </View>
           ) : null}
-        </Kart>
+        </Card>
 
-        <Kart style={{ gap: bosluk.s }}>
-          <Alan
+        <Card style={{ gap: spacing.s }}>
+          <Field
             etiket="Arıza"
             ipucu="Ne zaman ve nasıl ortaya çıktığını yazın (en az 10 karakter)."
             value={aciklama}
@@ -142,37 +143,37 @@ export default function GarantiTalebiEkrani() {
             multiline
             maxLength={2000}
           />
-        </Kart>
+        </Card>
 
-        <Uyari ton="bilgi">
+        <Notice ton="bilgi">
           Mağaza talebi kabul edince ürünü faturasıyla gönderirsiniz. İnceleme sonucunda ürün onarılır, yenisiyle
           değiştirilir ya da ücreti iade edilir. Kabulden önce kargoya vermeyin.
-        </Uyari>
-        {hata ? <Uyari ton="kotu">{hata}</Uyari> : null}
-        <Buton baslik="Talebi gönder" yukleniyor={gidiyor} disabled={!secili} onPress={gonder} />
+        </Notice>
+        {hata ? <Notice ton="kotu">{hata}</Notice> : null}
+        <Button baslik="Talebi gönder" yukleniyor={gidiyor} disabled={!secili} onPress={gonder} />
       </ScrollView>
     </KeyboardAvoidingView>
   );
 }
 
 const st = StyleSheet.create({
-  baslik: { fontSize: 16, fontWeight: "600", color: renk.murekkep900 },
-  kucuk: { fontSize: 12, color: renk.murekkep500 },
-  ad: { fontSize: 13, fontWeight: "600", color: renk.murekkep800, flexShrink: 1 },
-  gorsel: { width: 40, height: 40, borderRadius: kose.s, backgroundColor: renk.beyaz, borderWidth: 1, borderColor: renk.murekkep100, padding: 3 },
+  baslik: { fontSize: 16, fontWeight: "600", color: colors.murekkep900 },
+  kucuk: { fontSize: 12, color: colors.murekkep500 },
+  ad: { fontSize: 13, fontWeight: "600", color: colors.murekkep800, flexShrink: 1 },
+  gorsel: { width: 40, height: 40, borderRadius: radius.s, backgroundColor: colors.beyaz, borderWidth: 1, borderColor: colors.murekkep100, padding: 3 },
   secenek: {
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
     borderWidth: 1,
-    borderColor: renk.murekkep100,
-    borderRadius: kose.s,
-    padding: bosluk.s,
+    borderColor: colors.murekkep100,
+    borderRadius: radius.s,
+    padding: spacing.s,
     minHeight: 48
   },
-  secenekSecili: { borderColor: renk.marka600, backgroundColor: renk.marka50 },
+  secenekSecili: { borderColor: colors.marka600, backgroundColor: colors.marka50 },
   adetSatiri: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  sayac: { flexDirection: "row", alignItems: "center", borderWidth: 1, borderColor: renk.murekkep200, borderRadius: kose.s },
+  sayac: { flexDirection: "row", alignItems: "center", borderWidth: 1, borderColor: colors.murekkep200, borderRadius: radius.s },
   sayacTus: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
-  sayacYazi: { minWidth: 22, textAlign: "center", fontWeight: "700", color: renk.murekkep900 }
+  sayacYazi: { minWidth: 22, textAlign: "center", fontWeight: "700", color: colors.murekkep900 }
 });

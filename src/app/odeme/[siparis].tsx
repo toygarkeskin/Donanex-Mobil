@@ -1,18 +1,19 @@
+import { errorMessage } from "@/lib/errors";
 import { useCallback, useEffect, useState } from "react";
 import { AppState, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { Ionicons } from "@expo/vector-icons";
 import { api } from "@/lib/api";
-import { odemeAdresiGuvenli } from "@/lib/adres";
-import { sunucu } from "@/lib/sunucu";
-import { siparisGetir, type VerilenSiparis } from "@/lib/siparis";
-import { useOturum } from "@/state/Oturum";
-import { useSepet } from "@/state/Sepet";
-import { useMesaj } from "@/components/Mesaj";
-import { KopyaliDeger } from "@/components/KopyaliDeger";
-import { Buton, Kart, Uyari } from "@/components/Ui";
-import { bosluk, renk } from "@/tema";
+import { isSafePaymentUrl } from "@/lib/server-url";
+import { getServerUrl } from "@/lib/server";
+import { getPlacedOrder, type PlacedOrder } from "@/features/orders/placed-order";
+import { useSession } from "@/features/auth/session";
+import { useCart } from "@/features/cart/cart";
+import { useToast } from "@/components/toast";
+import { CopyableValue } from "@/components/copyable-value";
+import { Button, Card, Notice } from "@/components/ui";
+import { spacing, colors } from "@/theme";
 
 type Sonuc = { status: string; inceleme?: boolean };
 
@@ -40,10 +41,10 @@ function uygulamayaDonus(): Promise<void> {
 export default function OdemeEkrani() {
   const { siparis } = useLocalSearchParams<{ siparis: string }>();
   const router = useRouter();
-  const { kullanici } = useOturum();
-  const sepet = useSepet();
-  const mesaj = useMesaj();
-  const [kayit, setKayit] = useState<VerilenSiparis | null>(() => siparisGetir(siparis));
+  const { kullanici } = useSession();
+  const sepet = useCart();
+  const mesaj = useToast();
+  const [kayit, setKayit] = useState<PlacedOrder | null>(() => getPlacedOrder(siparis));
   const [mod, setMod] = useState<"simulated" | "iyzico" | null>(null);
   const [sonuc, setSonuc] = useState<Sonuc | null>(null);
   const [isleniyor, setIsleniyor] = useState(false);
@@ -119,7 +120,7 @@ export default function OdemeEkrani() {
           trackingCode: kayit?.trackingCode ?? null,
         },
       );
-      if (!odemeAdresiGuvenli(r.paymentPageUrl, sunucu())) throw new Error("Ödeme sayfasının adresi güvenli değil.");
+      if (!isSafePaymentUrl(r.paymentPageUrl, getServerUrl())) throw new Error("Ödeme sayfasının adresi güvenli değil.");
       const donus = Platform.OS === "android" ? uygulamayaDonus() : null;
       await WebBrowser.openBrowserAsync(r.paymentPageUrl);
       await donus;
@@ -138,8 +139,8 @@ export default function OdemeEkrani() {
       } else {
         mesaj("Ödeme sonucu öğrenilemedi. Tekrar ödemeden önce siparişinizin durumunu kontrol edin.", "hata");
       }
-    } catch (e: any) {
-      mesaj(e.message, "hata");
+    } catch (e) {
+      mesaj(errorMessage(e), "hata");
     } finally {
       setIsleniyor(false);
     }
@@ -160,8 +161,8 @@ export default function OdemeEkrani() {
           : "Ödeme başarısız sayıldı, stok iade edildi.",
         outcome === "success" ? "basari" : "bilgi",
       );
-    } catch (e: any) {
-      mesaj(e.message, "hata");
+    } catch (e) {
+      mesaj(errorMessage(e), "hata");
     } finally {
       setIsleniyor(false);
     }
@@ -170,21 +171,21 @@ export default function OdemeEkrani() {
   const basarili = sonuc?.status === "paid" || sonuc?.status === "completed";
 
   return (
-    <ScrollView contentContainerStyle={{ padding: bosluk.l, gap: bosluk.l }}>
+    <ScrollView contentContainerStyle={{ padding: spacing.l, gap: spacing.l }}>
       <Stack.Screen
         options={{ title: kayit ? `Sipariş ${kayit.orderNumber}` : "Ödeme" }}
       />
 
       {kayit ? (
-        <Kart style={{ gap: bosluk.m }}>
-          <KopyaliDeger
+        <Card style={{ gap: spacing.m }}>
+          <CopyableValue
             etiket="Sipariş numaranız"
             deger={kayit.orderNumber}
             dugme="Numarayı kopyala"
             hata="Numarayı basılı tutup kopyalayabilirsiniz."
           />
           {kayit.trackingCode ? (
-            <KopyaliDeger
+            <CopyableValue
               etiket="Sipariş takip kodunuz"
               deger={kayit.trackingCode}
             />
@@ -194,21 +195,21 @@ export default function OdemeEkrani() {
             numaranız ve bu kodla sorgulayabilirsiniz
             {kullanici ? "; kodu siparişlerim ekranında da görürsünüz." : "."}
           </Text>
-        </Kart>
+        </Card>
       ) : null}
 
       {sonuc ? (
-        <Kart
+        <Card
           style={{
             alignItems: "center",
-            gap: bosluk.s,
-            paddingVertical: bosluk.xl,
+            gap: spacing.s,
+            paddingVertical: spacing.xl,
           }}
         >
           <Ionicons
             name={basarili ? "checkmark-circle" : "close-circle"}
             size={56}
-            color={basarili ? renk.yesil : renk.kirmizi}
+            color={basarili ? colors.yesil : colors.kirmizi}
           />
           <Text style={st.sonuc}>
             {basarili ? "Siparişiniz alındı" : "Ödeme başarısız"}
@@ -218,50 +219,50 @@ export default function OdemeEkrani() {
               ? "Satıcılar siparişinizi hazırlamaya başlayacak. Kargo bilgisi bildirim olarak gelecek."
               : "Stok iade edildi. Sepetinize dönüp yeniden deneyebilirsiniz."}
           </Text>
-          <View style={{ alignSelf: "stretch", gap: 8, marginTop: bosluk.s }}>
+          <View style={{ alignSelf: "stretch", gap: 8, marginTop: spacing.s }}>
             {kullanici ? (
-              <Buton
+              <Button
                 baslik="Siparişlerim"
                 onPress={() => router.replace("/siparisler")}
               />
             ) : null}
-            <Buton
+            <Button
               baslik="Alışverişe devam"
               tur="ikincil"
               onPress={() => router.replace("/")}
             />
           </View>
-        </Kart>
+        </Card>
       ) : (
         <>
           {yontemHatasi ? (
-            <Kart style={{ gap: bosluk.s }}>
-              <Uyari ton="kotu">
+            <Card style={{ gap: spacing.s }}>
+              <Notice ton="kotu">
                 Ödeme yöntemi yüklenemedi. Bağlantı kurulamadı; siparişiniz kayıtlı, ödeme seçenekleri açılınca devam
                 edebilirsiniz.
-              </Uyari>
-              <Buton baslik="Yeniden dene" tur="ikincil" yukleniyor={yontemYukleniyor} onPress={yontemiOgren} />
-            </Kart>
+              </Notice>
+              <Button baslik="Yeniden dene" tur="ikincil" yukleniyor={yontemYukleniyor} onPress={yontemiOgren} />
+            </Card>
           ) : null}
 
           {mod === "simulated" ? (
-            <Uyari>
+            <Notice>
               Bu bir ödeme benzetimidir. Gerçek bir ödeme sağlayıcısı bağlı
               değil ve para hareketi olmaz. Kart bilgisi girmeyin; sonucu
               aşağıdan siz seçersiniz.
-            </Uyari>
+            </Notice>
           ) : null}
 
           {!kayit && !kullanici ? (
-            <Uyari ton="kotu">
+            <Notice ton="kotu">
               Bu siparişin takip kodu bu cihazda bulunamadı. Ödeme yapmak için
               giriş yapın.
-            </Uyari>
+            </Notice>
           ) : null}
 
           {mod === "iyzico" ? (
             <>
-              <Buton
+              <Button
                 baslik="Kartla öde"
                 ikon="card-outline"
                 yukleniyor={isleniyor}
@@ -276,13 +277,13 @@ export default function OdemeEkrani() {
 
           {mod === "simulated" ? (
             <>
-              <Buton
+              <Button
                 baslik="Ödemeyi onayla (benzetim)"
                 ikon="card-outline"
                 yukleniyor={isleniyor}
                 onPress={() => ode("success")}
               />
-              <Buton
+              <Button
                 baslik="Başarısız ödeme dene"
                 tur="ikincil"
                 disabled={isleniyor}
@@ -297,12 +298,12 @@ export default function OdemeEkrani() {
 }
 
 const st = StyleSheet.create({
-  sonuc: { fontSize: 20, fontWeight: "600", color: renk.murekkep900 },
+  sonuc: { fontSize: 20, fontWeight: "600", color: colors.murekkep900 },
   aciklama: {
     fontSize: 14,
-    color: renk.murekkep500,
+    color: colors.murekkep500,
     textAlign: "center",
     lineHeight: 20,
   },
-  aciklamaSol: { fontSize: 12, color: renk.murekkep500, lineHeight: 18 },
+  aciklamaSol: { fontSize: 12, color: colors.murekkep500, lineHeight: 18 },
 });

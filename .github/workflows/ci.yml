@@ -1,6 +1,6 @@
-# Her gönderim ve çekme isteğinde: tip kontrolü, lint, testler, Expo
-# yapılandırma denetimi ve iOS/Android JavaScript paketlerinin derlenmesi.
-# Yetki en az: yalnızca kodu okur.
+# Type check, lint, documentation links, tests, Expo configuration check and the
+# iOS/Android JavaScript bundles on every push to master and every pull request.
+# Native compilation lives in android-build.yml and ios-build.yml.
 name: CI
 
 on:
@@ -17,16 +17,16 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  denetim:
-    name: Tip kontrolü, lint, test, expo-doctor, paket
+  checks:
+    name: Type check, lint, test, expo-doctor, bundle
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           cache: npm
@@ -34,8 +34,9 @@ jobs:
       - run: npm ci
       - run: npx tsc --noEmit
       - run: npx expo lint
+      - run: node scripts/check-docs.mjs
       - run: npm test -- --ci
       - run: npx expo-doctor
-      # Metro'nun çözemediği bir içe aktarma burada yakalanır. Yerel (Xcode/
-      # Gradle) derleme değildir.
+      - run: npx expo install --check
+      # Catches imports Metro cannot resolve. This is not a native build.
       - run: npx expo export --platform android --platform ios

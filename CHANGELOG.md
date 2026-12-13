@@ -1,37 +1,32 @@
-# Değişiklik günlüğü
+# Changelog
 
-Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) düzenindedir.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Yayımlanmadı]
+## [Unreleased]
 
-### Güvenlik
-- Yenileme jetonu yalnızca onu veren sunucuya gönderiliyor. **Güncelleme sonrası bir kez yeniden giriş gerekir.**
-- Sunucu adresi denetimi ve onayı; internette https zorunlu.
-- API istemcisi yalnızca göreli yol kabul ediyor.
+### Security
+- The refresh token is sent only to the server that issued it. **One new sign-in is needed after updating.**
+- Server address validation and confirmation; https required on the internet.
+- The API client accepts relative paths only.
 
-### Düzeltilenler
-- Ağ hatası oturumu artık kapatmıyor; isteklerde zaman aşımı var.
-- Sepet, sayfalama, QR onayı, ödeme dönüşü ve liste hata durumları.
+### Added
+- Native Android (debug APK) and iOS Simulator builds in CI; dependency review.
+- JavaScript bundle export for both platforms in CI, unit tests, CodeQL, `eas.json`.
+- English documentation with a Turkish README, decision records, roadmap.
+- Brand strip on the home screen; brand logo on the brand page.
 
-### Eklenenler
-- CI, iOS ve Android JavaScript paketlerini de derliyor.
-- Birim testleri, CodeQL taraması, `eas.json`, `docs/` altında belgeler.
-- Ana sayfada marka şeridi; marka sayfasında marka logosu.
+### Changed
+- Source reorganised into feature folders with English module and export names; route paths are unchanged.
+- Visual refresh matching the website design language.
 
-### Değişenler
-- Ana sayfa başlığındaki "onlarca mağaza" ifadesi "birden çok mağaza" oldu; ekran görüntüsü yenilendi.
-- Görsel yenileme: web ile aynı tasarım dili; yeni ana sayfa başlığı ve iki sütunlu ürün ızgarası,
-  yenilenen ürün kartı, Hesabım ekranında profil kartı ve üç kısayol.
+### Fixed
+- A network error no longer ends the session; requests time out.
+- Cart, pagination, QR approval, return from payment and list error states.
+- Attachment and photo pickers no longer fail silently; address deletion, order cancellation and sign-out ask for confirmation on web too.
 
 ## [0.1.0] - 2026-12-06
 
-İlk işaretlenmiş sürüm.
-
-### Eklenenler
-- Ana sayfa (panel kaynaklı slider ve bilgi sayfaları), ürünler, mağazalar, markalar, sepet, ödeme ve
-  sipariş takibi.
-- Ürün sayfasında fotoğraflı yorumlar, "Şikayet et", mağaza yanıtı ve soru-cevap.
-- Hesabım: siparişler (iptal, iade, garanti), adresler, bildirimler, güvenlik (açık oturumlar,
-  iki adımlı doğrulama, QR ile giriş onayı), destek talepleri.
-- Kişisel veri dökümü ("Verilerimi indir") ve hesap silme.
-- OAuth 2.1 + PKCE girişi; yenileme jetonu güvenli depoda.
+First tagged version: storefront, cart, checkout and order tracking; reviews and
+questions; account area with orders, returns, warranty, addresses, notifications,
+security and support; personal data export and account deletion; OAuth 2.1 + PKCE
+sign-in with the refresh token in secure storage.

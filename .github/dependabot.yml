@@ -1,6 +1,5 @@
-# Dependabot: güncelleme önerilerini günlük çekme isteği olarak açar.
-# Expo paketleri SDK'ya bağlı sürümlerde tutulmalı (npx expo install --check);
-# Expo'nun kendi paketleri burada GÜNCELLENMİYOR, yanlış sürüme çekilmesin.
+# Daily update pull requests. Packages whose versions are tied to the Expo SDK are
+# ignored here; they are upgraded together with `npx expo install --fix`.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -9,7 +8,7 @@ updates:
       interval: daily
     open-pull-requests-limit: 5
     allow:
-      # Geçişli bağımlılıklar (cross-spawn, terser, …) da önerilsin; varsayılan yalnız doğrudan olanlar.
+      # Also propose transitive updates; the default covers direct dependencies only.
       - dependency-type: "all"
     ignore:
       - dependency-name: "expo"
@@ -19,10 +18,10 @@ updates:
       - dependency-name: "react-native"
       - dependency-name: "react-native-*"
       - dependency-name: "@expo/*"
-      # Expo SDK'nın sabitlediği yerel modüller (npx expo install yönetir).
+      # Native modules pinned by the Expo SDK.
       - dependency-name: "@react-native-async-storage/*"
-      # Ana sürüm atlamaları SDK ile birlikte yapılır; tek başına derlemeyi
-      # bozuyor (TypeScript 7 ve ESLint 10 ilk denemede CI'da kırıldı).
+      # Major upgrades happen with the SDK; on their own they broke CI
+      # (TypeScript 7 and ESLint 10).
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
       - dependency-name: "eslint"

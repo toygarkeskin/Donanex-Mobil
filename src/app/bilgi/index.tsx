@@ -1,23 +1,23 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { BILGI_ROTALARI, BILGI_SAYFALARI, ILETISIM } from "@/icerik/bilgiSayfalari";
-import { Kart } from "@/components/Ui";
-import { bosluk, kose, renk } from "@/tema";
+import { INFO_ROUTES, INFO_PAGES, CONTACT } from "@/content/info-pages";
+import { Card } from "@/components/ui";
+import { spacing, radius, colors } from "@/theme";
 
 /** Bilgilendirme sayfalarının listesi (web'de sayfa altındaki bağlantılar). */
 export default function Bilgiler() {
   const router = useRouter();
   return (
-    <ScrollView contentContainerStyle={{ padding: bosluk.l, gap: bosluk.l }}>
+    <ScrollView contentContainerStyle={{ padding: spacing.l, gap: spacing.l }}>
       <View style={st.grup}>
-        {BILGI_ROTALARI.map((r) => {
-          const sayfa = BILGI_SAYFALARI[r.anahtar];
+        {INFO_ROUTES.map((r) => {
+          const sayfa = INFO_PAGES[r.anahtar];
           return (
             <Pressable
               key={r.anahtar}
               onPress={() => router.push(`/bilgi/${r.anahtar}`)}
-              style={({ pressed }) => [st.satir, pressed && { backgroundColor: renk.murekkep50 }]}
+              style={({ pressed }) => [st.satir, pressed && { backgroundColor: colors.murekkep50 }]}
               accessibilityRole="link"
             >
               <View style={{ flex: 1 }}>
@@ -28,34 +28,34 @@ export default function Bilgiler() {
                   </Text>
                 ) : null}
               </View>
-              <Ionicons name="chevron-forward" size={18} color={renk.murekkep300} />
+              <Ionicons name="chevron-forward" size={18} color={colors.murekkep300} />
             </Pressable>
           );
         })}
       </View>
 
-      <Kart style={{ gap: 4 }}>
+      <Card style={{ gap: 4 }}>
         <Text style={st.baslik}>İletişim</Text>
-        <Text style={st.alt}>{ILETISIM.telefon}</Text>
-        <Text style={st.alt}>{ILETISIM.eposta}</Text>
-        <Text style={st.alt}>{ILETISIM.calismaSaatleri}</Text>
-        <Text style={st.alt}>{ILETISIM.adres}</Text>
-      </Kart>
+        <Text style={st.alt}>{CONTACT.telefon}</Text>
+        <Text style={st.alt}>{CONTACT.eposta}</Text>
+        <Text style={st.alt}>{CONTACT.calismaSaatleri}</Text>
+        <Text style={st.alt}>{CONTACT.adres}</Text>
+      </Card>
     </ScrollView>
   );
 }
 
 const st = StyleSheet.create({
-  grup: { backgroundColor: renk.beyaz, borderRadius: kose.l, borderWidth: 1, borderColor: renk.murekkep100, overflow: "hidden" },
+  grup: { backgroundColor: colors.beyaz, borderRadius: radius.l, borderWidth: 1, borderColor: colors.murekkep100, overflow: "hidden" },
   satir: {
     flexDirection: "row",
     alignItems: "center",
-    gap: bosluk.m,
-    paddingHorizontal: bosluk.l,
+    gap: spacing.m,
+    paddingHorizontal: spacing.l,
     paddingVertical: 14,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: renk.murekkep100
+    borderBottomColor: colors.murekkep100
   },
-  baslik: { fontSize: 15, fontWeight: "700", color: renk.murekkep900 },
-  alt: { fontSize: 13, color: renk.murekkep500, lineHeight: 19 }
+  baslik: { fontSize: 15, fontWeight: "700", color: colors.murekkep900 },
+  alt: { fontSize: 13, color: colors.murekkep500, lineHeight: 19 }
 });

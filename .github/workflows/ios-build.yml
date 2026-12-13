@@ -1,0 +1,94 @@
+# Native iOS compilation for the Simulator: Expo prebuild, CocoaPods, xcodebuild.
+# Code signing is disabled, so no Apple account, certificate or provisioning
+# profile is needed. A Simulator build says nothing about real devices.
+name: iOS build
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  simulator-app:
+    name: Compile iOS Simulator app
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+
+      # Expo SDK 58 requires Xcode 26.4 or newer.
+      - name: Select the newest Xcode 26
+        run: |
+          ls -d /Applications/Xcode*.app
+          newest=$(ls -d /Applications/Xcode_26*.app | grep -v -i beta | sort -V | tail -1)
+          sudo xcode-select -s "$newest"
+          xcodebuild -version
+
+      - run: npm ci
+
+      - name: Generate the iOS project
+        run: npx expo prebuild --platform ios --no-install
+
+      - name: Install CocoaPods dependencies
+        working-directory: ios
+        run: pod install
+
+      - name: Discover the workspace and scheme
+        id: project
+        working-directory: ios
+        run: |
+          workspace=$(ls -d ./*.xcworkspace | head -1)
+          scheme=$(basename "$workspace" .xcworkspace)
+          xcodebuild -list -json -workspace "$workspace" > schemes.json
+          node -e 'const s=require("./schemes.json").workspace.schemes; if(!s.includes(process.argv[1])){console.error("Scheme not found. Available:",s);process.exit(1)}' "$scheme"
+          echo "workspace=$workspace" >> "$GITHUB_OUTPUT"
+          echo "scheme=$scheme" >> "$GITHUB_OUTPUT"
+
+      - name: Build for the iOS Simulator
+        working-directory: ios
+        env:
+          WORKSPACE: ${{ steps.project.outputs.workspace }}
+          SCHEME: ${{ steps.project.outputs.scheme }}
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -workspace "$WORKSPACE" \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build \
+            ARCHS=arm64 \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build | tee xcodebuild.log | grep -E '(^\*\*|error:|warning: .*deprecat)' || { tail -80 xcodebuild.log; exit 1; }
+
+      - name: Verify and package the app
+        working-directory: ios
+        run: |
+          app=$(ls -d build/Build/Products/Release-iphonesimulator/*.app | head -1)
+          test -d "$app"
+          du -sh "$app"
+          ditto -c -k --keepParent "$app" ../donanex-ios-simulator.zip
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: donanex-ios-simulator
+          path: donanex-ios-simulator.zip
+          if-no-files-found: error
+          retention-days: 7

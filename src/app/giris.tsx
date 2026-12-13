@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errors";
 import { useEffect, useRef, useState, type ComponentRef } from "react";
 import {
   KeyboardAvoidingView,
@@ -10,10 +11,10 @@ import {
   View,
 } from "react-native";
 import { useRouter } from "expo-router";
-import { useOturum, type KodBekleniyor } from "@/state/Oturum";
-import { useMesaj } from "@/components/Mesaj";
-import { Alan, Buton, Uyari } from "@/components/Ui";
-import { bosluk, kose, renk } from "@/tema";
+import { useSession, type CodeRequired } from "@/features/auth/session";
+import { useToast } from "@/components/toast";
+import { Field, Button, Notice } from "@/components/ui";
+import { spacing, radius, colors } from "@/theme";
 
 /**
  * İki adımlı giriş: parola, ardından e-postaya gelen 6 haneli kod. Kod
@@ -22,11 +23,11 @@ import { bosluk, kose, renk } from "@/tema";
  */
 export default function Giris() {
   const router = useRouter();
-  const oturum = useOturum();
-  const mesaj = useMesaj();
+  const oturum = useSession();
+  const mesaj = useToast();
   const [email, setEmail] = useState("");
   const [parola, setParola] = useState("");
-  const [bekleyen, setBekleyen] = useState<KodBekleniyor | null>(null);
+  const [bekleyen, setBekleyen] = useState<CodeRequired | null>(null);
   const [kod, setKod] = useState("");
   // E-postaya erişilemiyorsa: kurtarma kodu ("ABCD-EFGH", web'de Ayarlar'da üretilir).
   const [kurtarma, setKurtarma] = useState(false);
@@ -63,8 +64,8 @@ export default function Giris() {
       setKod("");
       setBekleme(30);
       setTimeout(() => kodAlani.current?.focus(), 250);
-    } catch (e: any) {
-      setHata(e.message);
+    } catch (e) {
+      setHata(errorMessage(e));
     } finally {
       setGonderiliyor(false);
     }
@@ -82,12 +83,12 @@ export default function Giris() {
         kurtarma,
       );
       bitti();
-    } catch (e: any) {
-      setHata(e.message);
+    } catch (e) {
+      setHata(errorMessage(e));
       setKod("");
       setKurtarmaKodu("");
       // Kod öldüyse (süre ya da deneme sınırı) parola adımına dönülüyor.
-      if (/yeniden giriş/i.test(e.message)) setBekleyen(null);
+      if (/yeniden giriş/i.test(errorMessage(e))) setBekleyen(null);
       else kodAlani.current?.focus();
     } finally {
       setGonderiliyor(false);
@@ -100,9 +101,9 @@ export default function Giris() {
     try {
       setBekleme(await oturum.koduYenidenGonder(bekleyen.challengeId));
       mesaj("Yeni kod gönderildi.", "basari");
-    } catch (e: any) {
-      setHata(e.message);
-      if (/yeniden giriş/i.test(e.message)) setBekleyen(null);
+    } catch (e) {
+      setHata(errorMessage(e));
+      if (/yeniden giriş/i.test(errorMessage(e))) setBekleyen(null);
     }
   }
 
@@ -121,8 +122,8 @@ export default function Giris() {
             <Text style={st.alt}>
               Siparişlerinizi takip edin, yorum yazın, satıcılara soru sorun.
             </Text>
-            {hata ? <Uyari ton="kotu">{hata}</Uyari> : null}
-            <Alan
+            {hata ? <Notice ton="kotu">{hata}</Notice> : null}
+            <Field
               etiket="E-posta"
               value={email}
               onChangeText={setEmail}
@@ -134,7 +135,7 @@ export default function Giris() {
               onSubmitEditing={() => parolaAlani.current?.focus()}
               maxLength={254}
             />
-            <Alan
+            <Field
               ref={parolaAlani}
               etiket="Parola"
               value={parola}
@@ -154,7 +155,7 @@ export default function Giris() {
             >
               <Text style={st.link}>Parolamı unuttum</Text>
             </Pressable>
-            <Buton
+            <Button
               baslik="Devam et"
               yukleniyor={gonderiliyor}
               disabled={!email || !parola}
@@ -178,7 +179,7 @@ export default function Giris() {
                   kullanılır; girişten sonra diğer cihazlardaki oturumlarınız
                   güvenlik için kapatılır.
                 </Text>
-                {hata ? <Uyari ton="kotu">{hata}</Uyari> : null}
+                {hata ? <Notice ton="kotu">{hata}</Notice> : null}
                 <TextInput
                   value={kurtarmaKodu}
                   onChangeText={(t) =>
@@ -189,11 +190,11 @@ export default function Giris() {
                   autoComplete="off"
                   maxLength={11}
                   placeholder="ABCD-EFGH"
-                  placeholderTextColor={renk.murekkep300}
+                  placeholderTextColor={colors.murekkep300}
                   style={st.kod}
                   accessibilityLabel="Kurtarma kodu"
                 />
-                <Buton
+                <Button
                   baslik="Kurtarma koduyla giriş yap"
                   yukleniyor={gonderiliyor}
                   disabled={!kurtarmaTam}
@@ -223,12 +224,12 @@ export default function Giris() {
               <>
                 <Text style={st.baslik}>Doğrulama kodu</Text>
                 <Text style={st.alt}>
-                  <Text style={{ fontWeight: "700", color: renk.murekkep800 }}>
+                  <Text style={{ fontWeight: "700", color: colors.murekkep800 }}>
                     {bekleyen.maskedEmail}
                   </Text>{" "}
                   adresine 6 haneli bir kod gönderdik. Kod 10 dakika geçerli.
                 </Text>
-                {hata ? <Uyari ton="kotu">{hata}</Uyari> : null}
+                {hata ? <Notice ton="kotu">{hata}</Notice> : null}
                 <TextInput
                   ref={kodAlani}
                   value={kod}
@@ -242,14 +243,14 @@ export default function Giris() {
                   autoComplete="one-time-code"
                   maxLength={6}
                   placeholder="000000"
-                  placeholderTextColor={renk.murekkep300}
+                  placeholderTextColor={colors.murekkep300}
                   style={st.kod}
                   accessibilityLabel="Doğrulama kodu"
                 />
                 <Text style={st.ipucu}>
                   E-postayı göremiyorsanız gereksiz klasörüne bakın.
                 </Text>
-                <Buton
+                <Button
                   baslik="Giriş yap"
                   yukleniyor={gonderiliyor}
                   disabled={kod.length !== 6}
@@ -272,7 +273,7 @@ export default function Giris() {
                     <Text
                       style={[
                         st.link,
-                        bekleme > 0 && { color: renk.murekkep400 },
+                        bekleme > 0 && { color: colors.murekkep400 },
                       ]}
                     >
                       {bekleme > 0
@@ -306,25 +307,25 @@ export default function Giris() {
 }
 
 const st = StyleSheet.create({
-  kap: { padding: bosluk.xl, gap: bosluk.l },
-  baslik: { fontSize: 24, fontWeight: "600", color: renk.murekkep900 },
-  alt: { fontSize: 15, color: renk.murekkep500, lineHeight: 22 },
-  link: { color: renk.marka600, fontWeight: "700", fontSize: 14 },
-  ikincil: { color: renk.murekkep500, fontWeight: "600", fontSize: 14 },
+  kap: { padding: spacing.xl, gap: spacing.l },
+  baslik: { fontSize: 24, fontWeight: "600", color: colors.murekkep900 },
+  alt: { fontSize: 15, color: colors.murekkep500, lineHeight: 22 },
+  link: { color: colors.marka600, fontWeight: "700", fontSize: 14 },
+  ikincil: { color: colors.murekkep500, fontWeight: "600", fontSize: 14 },
   kod: {
     height: 64,
     borderWidth: 1,
-    borderColor: renk.murekkep200,
-    borderRadius: kose.m,
-    backgroundColor: renk.beyaz,
+    borderColor: colors.murekkep200,
+    borderRadius: radius.m,
+    backgroundColor: colors.beyaz,
     fontSize: 30,
     fontWeight: "700",
     letterSpacing: 12,
     textAlign: "center",
-    color: renk.murekkep900,
+    color: colors.murekkep900,
     fontVariant: ["tabular-nums"],
   },
-  ipucu: { fontSize: 12, color: renk.murekkep500, marginTop: -8 },
+  ipucu: { fontSize: 12, color: colors.murekkep500, marginTop: -8 },
   altSatir: {
     flexDirection: "row",
     justifyContent: "space-between",
