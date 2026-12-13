@@ -43,8 +43,8 @@ Store and admin panels stay on the website.
 
 ## What works today
 
-"Tested" means an automated test exists. No feature has been verified on a real
-device with recorded results. Details:
+"Tested" means an automated test exists. On a real device only opening, product
+loading and sign-in have been verified (iPhone, Expo Go). Details:
 [feature verification](docs/audit/feature-verification.md).
 
 | Area | Code | Tested | Not built |
@@ -169,7 +169,8 @@ in [SECURITY.md](SECURITY.md).
 
 ## Known limitations
 
-- No screen or end-to-end tests; no verification on real devices.
+- Only checkout has a screen test and there is no end-to-end test; most flows
+  have not been verified on a real device.
 - No push notifications; notifications are an in-app list.
 - Passkey registration, PDF attachment download and store panels are web only.
 - Portrait and light theme only; Turkish interface only.
