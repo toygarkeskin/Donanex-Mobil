@@ -1,5 +1,5 @@
 import { createElement } from "react";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import { press, render, waitFor } from "../support/render";
 import Checkout from "@/app/odeme/index";
 import { api, ApiError } from "@/lib/api";
 
@@ -26,7 +26,8 @@ jest.mock("@/lib/api", () => ({
 }));
 
 const send = api as unknown as jest.Mock;
-const confirm = () => fireEvent.press(screen.getByText("Siparişi onayla"));
+const open = () => render(createElement(Checkout));
+const confirm = (screen: Awaited<ReturnType<typeof open>>) => press(screen.button("Siparişi onayla"));
 
 // The first render loads the whole UI tree; a cold run needs more than the default.
 jest.setTimeout(30_000);
@@ -35,8 +36,8 @@ beforeEach(() => jest.clearAllMocks());
 describe("checkout", () => {
   it("sends the shown total with an idempotency key and opens payment", async () => {
     send.mockResolvedValue({ orderId: "o1", orderNumber: "PZ-1", trackingCode: "kod" });
-    await render(createElement(Checkout));
-    await confirm();
+    const screen = await open();
+    await confirm(screen);
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/odeme/o1"));
     const [path, options] = send.mock.calls[0];
     expect(path).toBe("/orders");
@@ -48,26 +49,22 @@ describe("checkout", () => {
   it("asks to confirm again after a price change, with the same key", async () => {
     send.mockRejectedValueOnce(new ApiError("Fiyat değişti", 409, "conflict", { reason: "price_changed" }));
     send.mockResolvedValueOnce({ orderId: "o2", orderNumber: "PZ-2" });
-    await render(createElement(Checkout));
-    await confirm();
+    const screen = await open();
+    await confirm(screen);
     await waitFor(() => expect(mockCart.yukle).toHaveBeenCalled());
-    expect(await screen.findByText(/fiyatı değişti/)).toBeTruthy();
+    await waitFor(() => expect(screen.text()).toMatch(/fiyatı değişti/));
     expect(mockReplace).not.toHaveBeenCalled();
 
-    await confirm();
+    await confirm(screen);
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/odeme/o2"));
     expect(send.mock.calls[1][1].basliklar).toEqual(send.mock.calls[0][1].basliklar);
   });
 
   it("does not send a second order while one is in flight", async () => {
-    let finish: (order: object) => void = () => {};
-    send.mockReturnValue(new Promise((resolve) => (finish = resolve)));
-    await render(createElement(Checkout));
-    const first = confirm(); // settles only when the order request does
-    const button = await screen.findByRole("button", { busy: true });
-    await fireEvent.press(button);
+    send.mockReturnValue(new Promise(() => {}));
+    const screen = await open();
+    await confirm(screen);
+    await press(screen.busyButton());
     expect(send).toHaveBeenCalledTimes(1);
-    finish({ orderId: "o3", orderNumber: "PZ-3" });
-    await first;
   });
 });

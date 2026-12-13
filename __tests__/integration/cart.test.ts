@@ -1,5 +1,5 @@
-import { createElement, type ReactNode } from "react";
-import { act, renderHook, waitFor } from "@testing-library/react-native";
+import { act, createElement, type ReactNode } from "react";
+import { renderHook, waitFor } from "../support/render";
 import { CartProvider, useCart } from "@/features/cart/cart";
 import { api } from "@/lib/api";
 
@@ -48,7 +48,7 @@ describe("cart", () => {
     const { result, rerender } = await renderHook(() => useCart(), { wrapper });
     await waitFor(() => expect(result.current.itemCount).toBe(1));
     mockUser = { id: "u1" };
-    await rerender({});
+    await rerender();
     await waitFor(() => expect(result.current.itemCount).toBe(4));
   });
 });

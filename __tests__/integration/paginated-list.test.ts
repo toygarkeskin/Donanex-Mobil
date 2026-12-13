@@ -1,4 +1,5 @@
-import { act, renderHook } from "@testing-library/react-native";
+import { act } from "react";
+import { renderHook } from "../support/render";
 import { usePaginatedList } from "@/hooks/use-paginated-list";
 
 const page = (no: number, ids: string[], pages = 3) => ({ items: ids.map((id) => ({ id })), page: no, pages });
