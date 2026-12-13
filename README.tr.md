@@ -42,8 +42,8 @@ Mağaza ve yönetim panelleri web sitesinde kalır.
 
 ## Bugün neler çalışıyor
 
-"Testli", otomatik testi olduğu anlamına gelir. Hiçbir özellik gerçek bir cihazda
-sonuçları kaydedilerek doğrulanmadı. Ayrıntı:
+"Testli", otomatik testi olduğu anlamına gelir. Gerçek cihazda yalnızca açılış,
+ürünlerin yüklenmesi ve giriş doğrulandı (iPhone, Expo Go). Ayrıntı:
 [özellik doğrulaması](docs/audit/feature-verification.md).
 
 | Alan | Kod | Testli | Yapılmayan |
@@ -168,7 +168,8 @@ için [SECURITY.md](SECURITY.md).
 
 ## Bilinen sınırlar
 
-- Ekran ve uçtan uca test yok; gerçek cihazda doğrulama yok.
+- Ekran testi yalnızca ödeme ekranında var, uçtan uca test yok; akışların çoğu
+  gerçek cihazda doğrulanmadı.
 - Push bildirimi yok; bildirimler uygulama içi listedir.
 - Passkey ekleme, PDF ek indirme ve mağaza panelleri yalnızca web'de.
 - Yalnızca dikey yön ve açık tema; arayüz yalnızca Türkçe.
