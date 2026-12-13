@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Security
+- A token refresh that overlaps a server address change no longer stores or sends the token for the new address.
+- Signing out no longer leaves the previous cart on screen when reloading fails; exported data is also removed when the server ends the session.
 - The refresh token is sent only to the server that issued it. **One new sign-in is needed after updating.**
 - Server address validation and confirmation; https required on the internet.
 - The API client accepts relative paths only.

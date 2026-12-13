@@ -40,13 +40,32 @@ const Baglam = createContext<OturumDegeri | null>(null);
 
 const iptalEt = (jeton: string) => api("/oauth/revoke", { method: "POST", form: { token: jeton } });
 
+/*
+ * Jetonun okunduğu sunucu. Yenileme sürerken adres değişirse jeton yeni adrese
+ * ne gönderilir ne de onun adına saklanır.
+ */
+let jetonSunucusu = "";
+const ayniSunucuda = () => {
+  // durum 0: geçici sayılır, saklı jeton silinmez.
+  if (getServerUrl() !== jetonSunucusu) throw new ApiError("Sunucu adresi değişti.", 0);
+};
+
 /* Modül düzeyinde: "aynı anda tek yenileme" kuralı sağlayıcı yeniden kurulsa da geçerli. */
 const koordinator = createRefreshCoordinator({
-  oku: () => readRefreshToken(getServerUrl()),
-  yaz: (jeton) => writeRefreshToken(getServerUrl(), jeton),
+  oku: () => {
+    jetonSunucusu = getServerUrl();
+    return readRefreshToken(jetonSunucusu);
+  },
+  yaz: (jeton) => writeRefreshToken(jetonSunucusu, jeton),
   sil: deleteRefreshToken,
-  yenile: refreshTokens,
-  iptalEt,
+  yenile: async (jeton) => {
+    ayniSunucuda();
+    return refreshTokens(jeton);
+  },
+  iptalEt: async (jeton) => {
+    ayniSunucuda();
+    return iptalEt(jeton);
+  },
   erisimAyarla: setAccessToken
 });
 
@@ -65,6 +84,8 @@ export function SessionProvider({ children, onDegisti }: { children: ReactNode; 
     koordinator.gecersizKil();
     setAccessToken(null);
     setKullanici(null);
+    // Sunucu oturumu düşürdüğünde de indirilen kişisel veri dosyası kalmasın.
+    deleteDataExports();
     await deleteRefreshToken();
   }, []);
 
@@ -199,7 +220,6 @@ export function SessionProvider({ children, onDegisti }: { children: ReactNode; 
       const yenileme = await readRefreshToken(getServerUrl()).catch(() => null);
       if (yenileme) await iptalEt(yenileme).catch(() => {});
       await temizle();
-      deleteDataExports();
       degisti.current?.();
     },
 

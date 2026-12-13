@@ -91,4 +91,5 @@ New to the project? Read in this order:
 [findings](audit/initial-findings.md) ·
 [test results](audit/test-results.md) ·
 [quality report](audit/quality-report.md) ·
-[release readiness](audit/release-readiness.md)
+[release readiness](audit/release-readiness.md) ·
+[full audit, December 2026](audit/full-audit-2026-12.md)

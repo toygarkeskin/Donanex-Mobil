@@ -51,4 +51,16 @@ describe("cart", () => {
     await rerender();
     await waitFor(() => expect(result.current.itemCount).toBe(4));
   });
+
+  it("drops the previous account's cart even when reloading fails after sign-out", async () => {
+    mockUser = { id: "u1" };
+    mocked.get.mockResolvedValueOnce(cartOf(3)).mockRejectedValueOnce(new Error("offline"));
+    const { result, rerender } = await renderHook(() => useCart(), { wrapper });
+    await waitFor(() => expect(result.current.itemCount).toBe(3));
+    mockUser = null;
+    await rerender();
+    await waitFor(() => expect(result.current.hata).toBe("offline"));
+    expect(result.current.itemCount).toBe(0);
+    expect(result.current.subtotal).toBeNull();
+  });
 });
