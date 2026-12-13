@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The API client accepts relative paths only.
 
 ### Added
+- Feature, interface and glossary documents; new README layout and screenshots; design review issue template.
 - Native Android (debug APK) and iOS Simulator builds in CI; dependency review.
 - JavaScript bundle export for both platforms in CI, unit tests, CodeQL, `eas.json`.
 - English documentation with a Turkish README, decision records, roadmap.
