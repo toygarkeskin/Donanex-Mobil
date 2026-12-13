@@ -5,14 +5,15 @@ read and its paths exist in the backend (`a853aa1`). **Test**: an automated test
 covers it. **Manual**: tried by hand against a local backend. **Device**: tried
 on a phone or simulator with a recorded result.
 
-Manual results come from the web preview before this restructure.
+Manual results come from the web preview before this restructure. Device results
+are from an iPhone with Expo Go ([details](test-results.md#on-a-device)).
 
 | Feature | Code | Test | Manual (web) | Device |
 |---|---|---|---|---|
-| OAuth + PKCE sign-in, e-mailed code | yes | partly (state, redirect) | yes | no |
+| OAuth + PKCE sign-in, e-mailed code | yes | partly (state, redirect) | yes | yes (iPhone) |
 | Recovery codes | yes | no | no | no |
 | Token refresh and storage | yes | yes | yes (restore, outage) | no |
-| Home, products, search, filters | yes | no | partly | no |
+| Home, products, search, filters | yes | no | partly | partly (iPhone, products load) |
 | Product, variants, reviews, questions | yes | no | no | no |
 | Stores and brands | yes | no | no | no |
 | Guest cart and merge at sign-in | yes | server totals, load failure, re-read after sign-in | yes | no |

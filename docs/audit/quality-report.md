@@ -50,7 +50,8 @@ One row per practice in the [reference analysis](reference-analysis.md).
 ## Known weaknesses
 
 - Only the checkout screen has a screen test; there is no end-to-end test.
-- Nothing has been verified on a physical device after the restructure.
+- On a physical device only opening, product loading and sign-in were verified
+  (iPhone, Expo Go); Android was not tried.
 - Some internal names (hook members, component props, storage keys) are still
   Turkish. Storage keys must stay, or signed-in users lose their session.
 - The home screenshot is a web preview of an older layout.

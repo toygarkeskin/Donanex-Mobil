@@ -42,5 +42,25 @@ the repository on Windows; CI runs are on
 | Android debug APK | Compiled in CI (17 min 44 s) |
 | iOS Simulator app | Compiled in CI (16 min 58 s) |
 
-Neither app was installed or launched. No real payments, e-mails or customer data
-were used.
+Neither CI app was installed or launched. No real payments or customer data were
+used.
+
+## On a device
+
+13 December 2026, commit `180b880`, iPhone with Expo Go against a Donanex server
+on the same Wi-Fi network (plain `http`). Reported by the owner and compared with
+the server log.
+
+| Check | Result |
+|---|---|
+| App opens | Worked |
+| Products load | Worked |
+| Sign-in | Worked |
+
+Not tried: cart, session after restarting the app, checkout, camera and photo
+permissions, sign-out, and anything on Android. Expo Go is not the standalone
+app, so these results do not cover a release build.
+
+The **web site** cannot sign in from a phone browser over `http`, because
+browsers disable Web Crypto outside secure contexts. This does not affect the
+mobile app.

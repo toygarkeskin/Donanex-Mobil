@@ -4,7 +4,8 @@
 |---|---|---|
 | Android (native debug) | Yes, debug APK in CI | Not run on a device or emulator |
 | iOS Simulator | Yes, in CI | The CI app was built, not launched |
-| Expo Go, iPhone or Android | — | Opening the app on a phone was confirmed by the owner for an earlier state of `master`; no feature results were recorded |
+| Expo Go, iPhone | — | 13 December 2026, `180b880`: the app opened, products loaded and sign-in worked ([results](../audit/test-results.md#on-a-device)) |
+| Expo Go, Android | — | Not tried |
 | iPad | `supportsTablet: true` | No tablet layout, not tried |
 | Web | Exported for development | Main flows tried before the restructure |
 

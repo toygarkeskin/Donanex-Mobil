@@ -1,8 +1,9 @@
 # Release readiness
 
 **Not ready for a store release.** The code compiles for both platforms and its
-automated checks pass, but no flow has been verified on a physical device and
-there is no production backend.
+automated checks pass, but only opening, product loading and sign-in have been
+verified on a physical device (iPhone, Expo Go), and there is no production
+backend.
 
 - **Verified**: run and passed.
 - **Implemented**: written, but not confirmed where it matters.
@@ -16,7 +17,8 @@ there is no production backend.
 | iOS Simulator build | Verified | Compiles in CI; not launched |
 | Token storage and refresh rules | Verified | By unit tests, not on a device |
 | Server address and deep link handling | Verified | By unit tests |
-| Sign-in, cart merge, checkout | Implemented | Tried on the web preview before the restructure |
+| Opening, product loading, sign-in on iPhone | Verified | [In Expo Go](test-results.md#on-a-device), not a release build |
+| Cart merge, checkout | Implemented | Tried on the web preview before the restructure |
 | Camera, photo and file permissions | Implemented | Never exercised on a device |
 | Payment provider page and return | Implemented | Not tried with a provider |
 | Sign-out ending the server session | Needs improvement | Depends on the session cookie; needs a device check |
@@ -30,7 +32,8 @@ there is no production backend.
 
 ## Before a release
 
-1. Run the main flows on a real iPhone and Android phone and record the results.
+1. Run the remaining flows on a real iPhone and all of them on an Android phone,
+   and record the results.
 2. Deploy the backend over https and set it as the default server.
 3. Create the EAS project and signing credentials.
 4. Complete the [release checklist](../release/release-checklist.md).
