@@ -29,7 +29,7 @@ Objective: the main flows work on a real iPhone and Android phone.
 - Requirements: the owner's devices and a running backend.
 - Done so far: opening, products and sign-in on an iPhone with Expo Go.
 
-## M4. Screen and end-to-end tests ⏳
+## M4. Screen and end-to-end tests ◐
 
 - Exit criteria: component tests for sign-in and checkout; one end-to-end flow in CI.
 

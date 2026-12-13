@@ -22,7 +22,7 @@ backend.
 | Camera, photo and file permissions | Implemented | Never exercised on a device |
 | Payment provider page and return | Implemented | Not tried with a provider |
 | Sign-out ending the server session | Needs improvement | Depends on the session cookie; needs a device check |
-| Screen and end-to-end tests | Needs improvement | Only checkout has a screen test |
+| Screen and end-to-end tests | Needs improvement | Payment, checkout, product and account screens tested; no end-to-end test |
 | Accessibility | Needs improvement | See [accessibility](../quality/accessibility.md) |
 | Production backend over https | Blocked | None exists |
 | Signing, EAS project, developer accounts | Blocked | See [EAS configuration](../release/eas-configuration.md) |

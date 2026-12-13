@@ -49,11 +49,11 @@ loading and sign-in have been verified (iPhone, Expo Go). Details:
 
 | Area | Code | Tested | Not built |
 |---|---|---|---|
-| Sign-in, token refresh and storage | yes | rules and client | Passkey sign-in and registration |
+| Sign-in, token refresh and storage | yes | rules, client, recovery-code sign-in | Passkey sign-in and registration |
 | Server address and payment URL checks | yes | yes | Universal / App Links |
 | Cart | yes | request ordering, guest id, page merging | Offline cart |
-| Checkout and orders | yes | helpers only | Paying with loyalty points |
-| Catalogue, account, support screens | yes | no screen tests | Push notifications, PDF attachment download |
+| Checkout and orders | yes | checkout and payment screens, return rules | Paying with loyalty points |
+| Catalogue, account, support screens | yes | variant choice, account settings | Push notifications, PDF attachment download |
 | Android and iOS native projects | compile in CI | — | Signed builds, store release |
 
 ## Technology
@@ -169,7 +169,7 @@ in [SECURITY.md](SECURITY.md).
 
 ## Known limitations
 
-- Only checkout has a screen test and there is no end-to-end test; most flows
+- Only some screens have tests and there is no end-to-end test; most flows
   have not been verified on a real device.
 - No push notifications; notifications are an in-app list.
 - Passkey registration, PDF attachment download and store panels are web only.

@@ -10,7 +10,7 @@ the repository on Windows; CI runs are on
 |---|---|
 | `npx tsc --noEmit` | No errors |
 | `npx expo lint` | No errors |
-| `npm test -- --ci` | 13 suites, 95 tests, all passed |
+| `npm test -- --ci` | 17 suites, 111 tests, all passed (on `test/remaining-screens`) |
 | `npx expo-doctor` | 20 of 20 checks passed |
 | `npx expo install --check` | Dependencies up to date |
 | `npx expo export` (Android and iOS) | Bundles built |
@@ -34,6 +34,10 @@ the repository on Windows; CI runs are on
 | `__tests__/integration/cart.test.ts` | 3 |
 | `__tests__/integration/checkout.test.ts` | 3 |
 | `__tests__/integration/paginated-list.test.ts` | 3 |
+| `__tests__/integration/payment.test.ts` | 5 |
+| `__tests__/integration/product.test.ts` | 4 |
+| `__tests__/integration/account-settings.test.ts` | 4 |
+| `__tests__/integration/recovery-codes.test.ts` | 3 |
 
 ## Native builds
 
