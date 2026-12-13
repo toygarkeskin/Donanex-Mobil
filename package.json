@@ -51,7 +51,8 @@
   },
   "private": true,
   "overrides": {
-    "minimatch@^10": "^11.0.8"
+    "minimatch@^10": "^11.0.8",
+    "glob": "^14.0.6"
   },
   "jest": {
     "preset": "jest-expo",
