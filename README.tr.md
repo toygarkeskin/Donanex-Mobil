@@ -91,8 +91,9 @@ Mağaza ve yönetici panelleri web sitesindedir.
 | Bir insan denedi | iPhone'da Expo Go: açılış, ürünler, giriş | Henüz değil |
 | Paket | yok | yok |
 
-Henüz mağaza sürümü ya da indirilecek bir yayın yok. İmzalama ve yayın, proje
-sahibinin hesaplarını gerektirir
+Etiketli tek bir yayın var, [v0.1.0](https://github.com/toygarkeskin/Donanex-Mobil/releases/tag/v0.1.0);
+yalnız kaynak kodu içerir: kurulabilir paket ve mağaza sürümü yok. İmzalama ve
+yayın, proje sahibinin hesaplarını gerektirir
 ([yayın durumu](docs/audit/release-readiness.md)).
 
 ## Kurulum
