@@ -48,11 +48,11 @@ Mağaza ve yönetim panelleri web sitesinde kalır.
 
 | Alan | Kod | Testli | Yapılmayan |
 |---|---|---|---|
-| Giriş, jeton yenileme ve saklama | var | kurallar ve istemci | Passkey ile giriş ve passkey ekleme |
+| Giriş, jeton yenileme ve saklama | var | kurallar, istemci, kurtarma koduyla giriş | Passkey ile giriş ve passkey ekleme |
 | Sunucu adresi ve ödeme adresi denetimi | var | evet | Universal / App Links |
 | Sepet | var | istek sırası, misafir kimliği, sayfa birleştirme | Çevrimdışı sepet |
-| Ödeme ve siparişler | var | yalnızca yardımcılar | Sadakat puanıyla ödeme |
-| Katalog, hesap, destek ekranları | var | ekran testi yok | Push bildirimi, PDF ek indirme |
+| Ödeme ve siparişler | var | sipariş ve ödeme ekranları, iade kuralları | Sadakat puanıyla ödeme |
+| Katalog, hesap, destek ekranları | var | ürün seçeneği, hesap ayarları | Push bildirimi, PDF ek indirme |
 | Android ve iOS yerel projeleri | CI'da derlenir | — | İmzalı derleme, mağaza yayını |
 
 ## Teknoloji
@@ -168,7 +168,7 @@ için [SECURITY.md](SECURITY.md).
 
 ## Bilinen sınırlar
 
-- Ekran testi yalnızca ödeme ekranında var, uçtan uca test yok; akışların çoğu
+- Ekran testleri yalnızca bazı ekranlarda var, uçtan uca test yok; akışların çoğu
   gerçek cihazda doğrulanmadı.
 - Push bildirimi yok; bildirimler uygulama içi listedir.
 - Passkey ekleme, PDF ek indirme ve mağaza panelleri yalnızca web'de.

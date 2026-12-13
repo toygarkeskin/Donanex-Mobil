@@ -10,10 +10,22 @@ import { createRoot } from "test-renderer";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
+// Unmount after each test so timers and effects do not outlive the environment.
+const mounted: ReturnType<typeof createRoot>[] = [];
+afterEach(async () => {
+  await act(async () => mounted.splice(0).forEach((root) => root.unmount()));
+});
+
+function mount() {
+  const root = createRoot();
+  mounted.push(root);
+  return root;
+}
+
 type HostNode = { type: unknown; props: Record<string, any>; children: (HostNode | string)[]; parent: HostNode | null };
 
 export async function render(element: ReactElement) {
-  const root = createRoot();
+  const root = mount();
   await act(async () => root.render(element));
 
   const all = (node: HostNode): HostNode[] => [node, ...node.children.flatMap((c) => (typeof c === "string" ? [] : all(c)))];
@@ -23,6 +35,11 @@ export async function render(element: ReactElement) {
   return {
     /** The button whose label contains `label`, or `undefined`. */
     button: (label: string) => nodes().find((n) => n.props.accessibilityRole === "button" && textOf(n).includes(label)),
+    /** The first node with this accessibility label: inputs and icon buttons. */
+    labelled: (label: string) => nodes().find((n) => n.props.accessibilityLabel === label && typeof n.type === "string"),
+    lastLabelled: (label: string) => nodes().filter((n) => n.props.accessibilityLabel === label && typeof n.type === "string").pop(),
+    /** The radio button showing exactly `label`. */
+    radio: (label: string) => nodes().find((n) => n.props.accessibilityRole === "radio" && textOf(n) === label),
     busyButton: () => nodes().find((n) => n.props.accessibilityState?.busy === true),
     text: () => textOf(root.container as unknown as HostNode),
   };
@@ -51,7 +68,7 @@ export async function renderHook<Result, Props = undefined>(
     return options.wrapper ? createElement(options.wrapper, null, probe) : probe;
   };
 
-  const root = createRoot();
+  const root = mount();
   let last = options.initialProps as Props;
   await act(async () => root.render(tree(last)));
   return {
@@ -61,6 +78,15 @@ export async function renderHook<Result, Props = undefined>(
       await act(async () => root.render(tree(props)));
     },
   };
+}
+
+/** Types into an input, replacing what was there. */
+export async function type(node: HostNode | undefined, text: string) {
+  if (!node) throw new Error("no such input");
+  await act(async () => {
+    if (node.props.onChangeText) node.props.onChangeText(text);
+    else node.props.onChange?.({ nativeEvent: { text, eventCount: 1 } });
+  });
 }
 
 /** Retries `check` while letting pending state updates flush. */
