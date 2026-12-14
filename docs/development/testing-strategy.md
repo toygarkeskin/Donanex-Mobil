@@ -6,7 +6,7 @@ modules: no real payment, e-mail or customer data.
 | Level | Folder | Covers |
 |---|---|---|
 | Unit | `__tests__/unit/` | Pure rules and thin wrappers around device modules: addresses, token storage and refresh, PKCE response checks, formatting, return and warranty eligibility, attachment limits, export clean-up, server switching |
-| Integration | `__tests__/integration/` | The HTTP client, the cart provider, the paginated list hook and the checkout, payment, product, recovery-code and account settings screens, rendered with `test-renderer` through `__tests__/support/render.ts` |
+| Integration | `__tests__/integration/` | The HTTP client, the cart provider, the paginated list hook and the session and the checkout, payment, product, order, return, warranty, address, support, store application, registration, recovery-code and account settings screens, rendered with `test-renderer` through `__tests__/support/render.ts` |
 | Native build | GitHub Actions | Both platforms compile |
 
 ## Run
@@ -14,7 +14,11 @@ modules: no real payment, e-mail or customer data.
 ```bash
 npm test
 npm test -- --ci
+npm test -- --coverage
 ```
+
+CI runs the tests with coverage over every file in `src/` and keeps the report
+as the `coverage` artifact for 30 days.
 
 ## Rules
 
@@ -27,5 +31,5 @@ npm test -- --ci
 
 ## Not covered
 
-Sign-up, catalogue listing, order history and support screens have no test,
+Catalogue listing, support ticket history and several account screens have no test,
 sign-in is tested only with a recovery code, and there is no end-to-end test on a device or simulator. See the [roadmap](../roadmap.md).

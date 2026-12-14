@@ -110,7 +110,14 @@ answered; its events were not analysed for this audit.
 |---|---|
 | P1 before any release | Run the main journeys on real Android and iOS devices |
 | P1 before any release | Production server over https and an EAS build |
-| P2 | Screen tests for orders, returns, support, addresses, registration |
-| P2 | Contract test for request and response fields |
-| P2 | Request ID in error reports |
-| P3 | Upload coverage in CI to get a history |
+| P2 | Automated contract test; response fields are not compared yet |
+
+Closed on 14 December after this audit:
+
+- Screen tests for orders, returns, warranty claims, addresses, support, store
+  application and registration (20 suites, 129 tests).
+- Request body fields of the app's write calls were compared by hand with the
+  backend and match.
+- Server error messages include the request ID.
+- CI uploads a coverage report. It counts every file in `src/`, so it reads
+  41.73 % of lines and is not comparable with the figures above.

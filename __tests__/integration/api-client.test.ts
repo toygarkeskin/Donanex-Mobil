@@ -30,6 +30,18 @@ beforeEach(async () => {
 });
 
 describe("api istemcisi", () => {
+  it("sunucu hatasında istek numarasını mesaja ekler", async () => {
+    fetchSahte.mockResolvedValueOnce(yanit(500, { message: "Hata oluştu.", requestId: "r-1" }));
+    await expect(api.get("/me")).rejects.toThrow("Hata oluştu. (İstek no: r-1)");
+    fetchSahte.mockResolvedValueOnce(yanit(502, {}, { "x-request-id": "r-2" }));
+    await expect(api.get("/me")).rejects.toThrow("(İstek no: r-2)");
+  });
+
+  it("kullanıcı hatasında istek numarası göstermez", async () => {
+    fetchSahte.mockResolvedValue(yanit(422, { message: "Eksik alan." }, { "x-request-id": "r-3" }));
+    await expect(api.get("/me")).rejects.toMatchObject({ message: "Eksik alan." });
+  });
+
   it.each(["https://kotu.com/x", "//kotu.com/x", "me"])("%s yolu reddedilir, istek atılmaz", async (yol) => {
     setAccessToken("gizli");
     await expect(api.get(yol)).rejects.toThrow("Geçersiz istek yolu");

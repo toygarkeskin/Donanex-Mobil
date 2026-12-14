@@ -60,7 +60,7 @@ export async function clearGuestCartId() {
 }
 
 /** Sunucunun (REST ve OAuth) hata gövdesi. */
-type HataGovdesi = { message?: string; error_description?: string; error?: string; details?: Record<string, unknown> };
+type HataGovdesi = { message?: string; error_description?: string; error?: string; details?: Record<string, unknown>; requestId?: string };
 
 type Secenek = {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -143,7 +143,9 @@ export async function api<T = unknown>(yol: string, secenek: Secenek = {}): Prom
   if (!yanit.ok) {
     const hata = (veri ?? {}) as HataGovdesi;
     const mesaj = hata.message || hata.error_description || `İstek başarısız (${yanit.status}).`;
-    throw new ApiError(mesaj, yanit.status, hata.error, hata.details);
+    // Sunucu hatasında istek numarası gösterilir: kullanıcı bildirince sunucu kayıtlarında bulunabilsin.
+    const istekNo = yanit.status >= 500 ? hata.requestId || yanit.headers.get("x-request-id") : null;
+    throw new ApiError(istekNo ? `${mesaj} (İstek no: ${istekNo})` : mesaj, yanit.status, hata.error, hata.details);
   }
   return veri as T;
 }
