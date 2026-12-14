@@ -60,6 +60,9 @@
       "^@/(.*)$": "<rootDir>/src/$1",
       "^@react-native-async-storage/async-storage$": "@react-native-async-storage/async-storage/jest/async-storage-mock"
     },
+    "collectCoverageFrom": [
+      "src/**/*.{ts,tsx}"
+    ],
     "testMatch": [
       "<rootDir>/__tests__/**/*.test.ts"
     ]

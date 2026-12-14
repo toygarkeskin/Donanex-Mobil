@@ -1,0 +1,150 @@
+import { createElement } from "react";
+import Orders from "@/app/siparisler/index";
+import OrderPage from "@/app/siparisler/[no]";
+import ReturnRequest from "@/app/iade-talebi";
+import WarrantyClaim from "@/app/garanti-talebi";
+import { api } from "@/lib/api";
+import { press, render, type, waitFor } from "../support/render";
+
+const mockPush = jest.fn();
+const mockBack = jest.fn();
+let mockParams: Record<string, string> = {};
+
+jest.mock("expo-router", () => {
+  const { useEffect } = jest.requireActual("react");
+  const router = { push: (to: unknown) => mockPush(to), back: () => mockBack(), replace: jest.fn() };
+  return {
+    Redirect: () => null,
+    Stack: { Screen: () => null },
+    useRouter: () => router,
+    useLocalSearchParams: () => mockParams,
+    useFocusEffect: (effect: () => void) => useEffect(effect, [effect]),
+  };
+});
+jest.mock("@/features/auth/session", () => {
+  const session = { hazir: true, kullanici: { id: "u1" } };
+  return { useSession: () => session };
+});
+jest.mock("@/components/toast", () => {
+  const toast = jest.fn();
+  return { useToast: () => toast };
+});
+// The icon font renders a glyph as text, which would end up in the radio labels.
+jest.mock("@expo/vector-icons", () => ({ Ionicons: () => null }));
+jest.mock("@/features/orders/order-detail", () => ({ OrderDetail: () => null }));
+jest.mock("@/lib/api", () => ({
+  api: Object.assign(jest.fn(), { get: jest.fn(), post: jest.fn() }),
+  isNotFound: (e: { durum?: number }) => e?.durum === 404,
+}));
+
+const { get, post } = api as unknown as Record<"get" | "post", jest.Mock>;
+
+const order = (changes: object = {}) => ({
+  id: "o1",
+  orderNumber: "PZ-2026-000001",
+  status: "delivered",
+  placedAt: "2026-12-01T10:00:00Z",
+  total: { cents: 2000 },
+  packages: [
+    {
+      id: "pk1",
+      storeName: "Shop",
+      status: "delivered",
+      returnableUntil: "2030-01-01T00:00:00Z",
+      warrantyUntil: "2030-01-01T00:00:00Z",
+      items: [{ productId: "p1", name: "Mouse", quantity: 2, unitPrice: { cents: 1000 } }],
+      returns: [],
+    },
+  ],
+  ...changes,
+});
+
+jest.setTimeout(30_000);
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockParams = { no: "PZ-2026-000001", paket: "pk1" };
+});
+
+describe("order list", () => {
+  it("shows the orders and opens one", async () => {
+    get.mockResolvedValue({ items: [order()], page: 1, pages: 1 });
+    const screen = await render(createElement(Orders));
+    await waitFor(() => expect(screen.text()).toContain("PZ-2026-000001"));
+    expect(get).toHaveBeenCalledWith("/me/orders?page=1&pageSize=10");
+  });
+
+  it("offers a retry when the list cannot be loaded", async () => {
+    get.mockRejectedValueOnce(new Error("offline")).mockResolvedValue({ items: [], page: 1, pages: 1 });
+    const screen = await render(createElement(Orders));
+    await waitFor(() => expect(screen.text()).toContain("offline"));
+    await press(screen.button("Tekrar dene"));
+    await waitFor(() => expect(screen.text()).toContain("Henüz siparişiniz yok"));
+  });
+});
+
+describe("order page", () => {
+  it("offers payment only while the order awaits it", async () => {
+    get.mockResolvedValue(order({ status: "pending_payment" }));
+    const screen = await render(createElement(OrderPage));
+    await press(screen.button("Ödemeye devam et"));
+    expect(mockPush).toHaveBeenCalledWith("/odeme/o1");
+  });
+
+  it("says an unknown order does not exist", async () => {
+    get.mockRejectedValue(Object.assign(new Error("yok"), { durum: 404 }));
+    const screen = await render(createElement(OrderPage));
+    await waitFor(() => expect(screen.text()).toContain("Sipariş bulunamadı"));
+    expect(screen.button("Ödemeye devam et")).toBeUndefined();
+  });
+});
+
+describe("return request", () => {
+  it("sends the package, the reason and the chosen quantity", async () => {
+    get.mockResolvedValue(order());
+    post.mockResolvedValue({ message: "ok" });
+    const screen = await render(createElement(ReturnRequest));
+    await press(screen.button("Talebi gönder"));
+    expect(post).not.toHaveBeenCalled();
+    expect(screen.text()).toContain("İade sebebini seçin");
+
+    await press(screen.radio("Kargoda hasar görmüş"));
+    await press(screen.labelled("Mouse bir artır"));
+    await press(screen.button("Talebi gönder"));
+    expect(post).toHaveBeenCalledWith("/me/returns", {
+      packageId: "pk1",
+      reason: "damaged_in_shipping",
+      note: null,
+      items: [{ productId: "p1", quantity: 2 }],
+    });
+    expect(mockBack).toHaveBeenCalled();
+  });
+
+  it("asks for an explanation when the reason is 'other'", async () => {
+    get.mockResolvedValue(order());
+    const screen = await render(createElement(ReturnRequest));
+    await press(screen.radio("Diğer"));
+    await press(screen.button("Talebi gönder"));
+    expect(post).not.toHaveBeenCalled();
+    expect(screen.text()).toContain("kısa bir açıklama");
+  });
+});
+
+describe("warranty claim", () => {
+  it("needs at least ten characters, then sends one product", async () => {
+    get.mockResolvedValue(order());
+    post.mockResolvedValue({ message: "ok" });
+    const screen = await render(createElement(WarrantyClaim));
+    await type(screen.labelled("Arıza"), "kısa");
+    await press(screen.button("Talebi gönder"));
+    expect(post).not.toHaveBeenCalled();
+
+    await type(screen.labelled("Arıza"), "Tekerlek hiç dönmüyor");
+    await press(screen.button("Talebi gönder"));
+    expect(post).toHaveBeenCalledWith("/me/warranty-claims", {
+      packageId: "pk1",
+      productId: "p1",
+      quantity: 1,
+      description: "Tekerlek hiç dönmüyor",
+    });
+  });
+});

@@ -74,10 +74,10 @@ loading and sign-in have been verified (iPhone, Expo Go). Details:
 |---|---|---|---|
 | **Storefront** | Slider, categories, brands, stores, search, filters, variants, reviews, questions, recommendations | Variant choice and quantity | Offline browsing |
 | **Cart** | Guest cart, merge at sign-in, coupons | Request ordering, merge, load failure | Offline cart |
-| **Checkout** | Price-change confirmation, simulated or provider payment page, tracking code | Checkout and payment screens | Paying with loyalty points |
+| **Checkout** | Price-change confirmation, simulated or provider payment page, tracking code | Checkout, payment and address screens | Paying with loyalty points |
 | **Sign-in** | E-mailed code, recovery codes, QR approval, sessions, trusted devices | Token rules, recovery-code sign-in | Passkey sign-in and registration |
-| **Account** | Addresses, favourites, points, data export, account deletion | Settings screen | — |
-| **After the sale** | Orders, cancellation, returns, warranty, notifications, support tickets | Return and warranty rules | Push notifications, PDF attachment download |
+| **Account** | Addresses, favourites, points, data export, account deletion | Settings and address screens | — |
+| **After the sale** | Orders, cancellation, returns, warranty, notifications, support tickets | Order, return, warranty and support screens | Push notifications, PDF attachment download |
 | **Server address** | Change it in the app; checks before it is used | Yes | Universal / App Links |
 
 Store and admin panels stay on the website.
