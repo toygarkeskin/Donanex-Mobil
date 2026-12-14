@@ -1,11 +1,11 @@
 # Type check, lint, documentation links, tests, Expo configuration check and the
-# iOS/Android JavaScript bundles on every push to master and every pull request.
+# iOS/Android JavaScript bundles on every push to test, uat and main and every pull request.
 # Native compilation lives in android-build.yml and ios-build.yml.
 name: CI
 
 on:
   push:
-    branches: [master]
+    branches: [test, uat, main]
   pull_request:
   workflow_dispatch:
 

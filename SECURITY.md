@@ -21,7 +21,7 @@ is no bug bounty.
 
 ## Supported versions
 
-Only the latest `master` is supported.
+Only the latest `main` is supported.
 
 ## Design
 
