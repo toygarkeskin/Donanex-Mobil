@@ -35,7 +35,7 @@ See [getting started](docs/development/getting-started.md).
 
 ## Pull requests
 
-Branch from `master`, keep the change focused and run:
+Branches move `test` → `uat` → `main`. Branch from `main`, keep the change focused and run:
 
 ```bash
 npx tsc --noEmit
