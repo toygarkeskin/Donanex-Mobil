@@ -20,8 +20,8 @@ interface Bildirim {
 
 /*
  * Bildirimlerdeki adresler web sitesinin adresleri. Uygulamada karşılığı
- * olanlar uygulama ekranına çevriliyor; olmayanlar (mağaza paneli, destek
- * talepleri) yalnızca okundu işaretleniyor.
+ * olanlar uygulama ekranına çevriliyor; olmayanlar (ör. mağaza paneli)
+ * yalnızca okundu işaretleniyor.
  */
 function uygulamaAdresi(url?: string | null): string | null {
   if (!url) return null;
@@ -30,6 +30,7 @@ function uygulamaAdresi(url?: string | null): string | null {
   if (m) return `/urun/${m[1]}/${m[2]}`;
   m = yol.match(/\/siparisler\/([^/?]+)$/);
   if (m && yol.startsWith("/hesabim")) return `/siparisler/${m[1]}`;
+  if (yol === "/hesabim/talepler") return "/talepler";
   return null;
 }
 

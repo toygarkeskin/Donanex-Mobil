@@ -11,6 +11,8 @@ interface FavoriDegeri {
   var(id: string): boolean;
   /** Ekler ya da çıkarır; oturum yoksa giriş ekranına yollar. */
   degistir(id: string): Promise<void>;
+  /** Sunucudan yeni okunan listeyi yansıtır (web'de ya da başka cihazda değişmiş olabilir). */
+  esitle(ids: string[]): void;
 }
 
 const Baglam = createContext<FavoriDegeri | null>(null);
@@ -71,7 +73,7 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
     [kimin, ids, mesgul, mesaj, router]
   );
 
-  const deger = useMemo<FavoriDegeri>(() => ({ ids, var: (id) => ids.includes(id), degistir }), [ids, degistir]);
+  const deger = useMemo<FavoriDegeri>(() => ({ ids, var: (id) => ids.includes(id), degistir, esitle: setIds }), [ids, degistir]);
   return <Baglam.Provider value={deger}>{children}</Baglam.Provider>;
 }
 

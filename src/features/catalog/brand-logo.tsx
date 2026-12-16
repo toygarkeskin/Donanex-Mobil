@@ -5,7 +5,7 @@ import { radius, colors } from "@/theme";
 
 /** Marka işareti: logo varsa logo, yoksa adın ilk iki harfi (web'deki BrandAvatar ile aynı kural). */
 export function BrandLogo({ ad, logoUrl, boyut = 56 }: { ad: string; logoUrl?: string | null; boyut?: number }) {
-  const parcalar = ad.trim().split(/s+/);
+  const parcalar = ad.trim().split(/\s+/);
   // Yabancı marka adı: Türkçe büyük harf ("Kİ") değil, düz büyük harf.
   const harfler = (parcalar.length > 1 ? parcalar[0][0] + parcalar[1][0] : ad.slice(0, 2)).toUpperCase();
   return (
