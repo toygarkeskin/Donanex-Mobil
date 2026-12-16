@@ -29,6 +29,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A network error no longer ends the session; requests time out.
 - Cart, pagination, QR approval, return from payment and list error states.
 - Attachment and photo pickers no longer fail silently; address deletion, order cancellation and sign-out ask for confirmation on web too.
+- Brand initials split the name on spaces, not on the letter "s".
+- The favourites screen shows favourites added elsewhere and recovers from a failed first load.
+- A support notification opens the ticket list.
 
 ## [0.1.0] - 2026-12-06
 

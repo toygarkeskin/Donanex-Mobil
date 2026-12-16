@@ -13,23 +13,38 @@ import { spacing, colors } from "@/theme";
 export default function Favoriler() {
   const { kullanici, hazir } = useSession();
   const favori = useFavorites();
+  const { esitle } = favori;
   const [liste, setListe] = useState<Product[] | null>(null);
   const [hata, setHata] = useState("");
 
-  const yukle = useCallback(async () => {
-    try {
-      const r = await api.get<{ items: Product[] }>("/me/favorites");
-      setListe(r.items ?? []);
-      setHata("");
-    } catch (e) {
-      setHata(errorMessage(e));
-      setListe((o) => o ?? []);
-    }
-  }, []);
+  const yukle = useCallback(
+    async (vazgecildi: () => boolean = () => false) => {
+      try {
+        const r = await api.get<{ items: Product[] }>("/me/favorites");
+        // Ekrandan çıkıldıysa ya da oturum değiştiyse geç gelen yanıt yazılmaz.
+        if (vazgecildi()) return;
+        const urunler = r.items ?? [];
+        setListe(urunler);
+        // Aşağıdaki süzgeç kimlik listesine bakıyor: o da tazelenmeli.
+        esitle(urunler.map((u) => u.id));
+        setHata("");
+      } catch (e) {
+        if (vazgecildi()) return;
+        setHata(errorMessage(e));
+        setListe((o) => o ?? []);
+      }
+    },
+    [esitle]
+  );
 
   useFocusEffect(
     useCallback(() => {
-      if (kullanici) void yukle();
+      if (!kullanici) return;
+      let vazgec = false;
+      void yukle(() => vazgec);
+      return () => {
+        vazgec = true;
+      };
     }, [kullanici, yukle])
   );
 
@@ -46,7 +61,7 @@ export default function Favoriler() {
       numColumns={2}
       columnWrapperStyle={{ gap: spacing.m }}
       contentContainerStyle={{ padding: spacing.l, gap: spacing.m, flexGrow: 1 }}
-      refreshControl={<RefreshControl refreshing={false} onRefresh={yukle} tintColor={colors.marka600} />}
+      refreshControl={<RefreshControl refreshing={false} onRefresh={() => void yukle()} tintColor={colors.marka600} />}
       renderItem={({ item }) => (
         <View style={{ flex: 1, maxWidth: "50%" }}>
           <ProductCard urun={item} />
