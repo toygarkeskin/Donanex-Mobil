@@ -40,6 +40,14 @@ export async function render(element: ReactElement) {
     lastLabelled: (label: string) => nodes().filter((n) => n.props.accessibilityLabel === label && typeof n.type === "string").pop(),
     /** The radio button showing exactly `label`. */
     radio: (label: string) => nodes().find((n) => n.props.accessibilityRole === "radio" && textOf(n) === label),
+    byTestId: (id: string) => nodes().find((n) => n.props.testID === id),
+    /** Scrolls the outermost scroll view to `y`. */
+    scrollTo: (y: number) =>
+      act(async () => {
+        nodes()
+          .find((n) => typeof n.props.onScroll === "function")
+          ?.props.onScroll({ nativeEvent: { contentOffset: { x: 0, y } } });
+      }),
     busyButton: () => nodes().find((n) => n.props.accessibilityState?.busy === true),
     text: () => textOf(root.container as unknown as HostNode),
   };

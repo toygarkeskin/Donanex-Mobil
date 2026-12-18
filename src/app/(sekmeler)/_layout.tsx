@@ -1,6 +1,6 @@
-import { Platform } from "react-native";
 import { Tabs } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { TabBar } from "@/components/tab-bar";
 import { useCart } from "@/features/cart/cart";
 import { colors } from "@/theme";
 
@@ -17,14 +17,12 @@ export default function SekmeDuzeni() {
   const sepet = useCart();
   return (
     <Tabs
+      tabBar={(p) => <TabBar {...p} />}
       screenOptions={{
-        tabBarActiveTintColor: colors.marka600,
-        tabBarInactiveTintColor: colors.murekkep400,
-        headerTitleStyle: { color: colors.murekkep900, fontWeight: "600", fontSize: 20 },
+        headerTitleAlign: "left",
+        headerTitleStyle: { color: colors.murekkep900, fontWeight: "700", fontSize: 28, letterSpacing: -0.8 },
+        headerStyle: { backgroundColor: colors.murekkep50 },
         headerShadowVisible: false,
-        // Web önizlemesinde varsayılan yükseklik sekme yazısını kırpıyordu; telefonda kütüphane güvenli alanla kendi hesaplar.
-        tabBarStyle: { backgroundColor: colors.beyaz, borderTopColor: colors.murekkep100, ...(Platform.OS === "web" ? { height: 60 } : null) },
-        tabBarLabelStyle: { fontWeight: "700", lineHeight: 14 },
         sceneStyle: { backgroundColor: colors.murekkep50 }
       }}
     >
@@ -35,8 +33,7 @@ export default function SekmeDuzeni() {
         options={{
           title: "Sepetim",
           tabBarIcon: ikon("cart", "cart-outline"),
-          tabBarBadge: sepet.itemCount ? (sepet.itemCount > 99 ? "99+" : sepet.itemCount) : undefined,
-          tabBarBadgeStyle: { backgroundColor: colors.marka600 }
+          tabBarBadge: sepet.itemCount ? (sepet.itemCount > 99 ? "99+" : sepet.itemCount) : undefined
         }}
       />
       <Tabs.Screen name="hesap" options={{ title: "Hesabım", tabBarIcon: ikon("person", "person-outline") }} />

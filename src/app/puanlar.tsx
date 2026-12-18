@@ -6,7 +6,7 @@ import { api } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import { useSession } from "@/features/auth/session";
 import { EmptyState, Card, Loading } from "@/components/ui";
-import { spacing, colors } from "@/theme";
+import { spacing, colors, radius } from "@/theme";
 
 interface Hareket {
   reason: string;
@@ -86,17 +86,15 @@ export default function Puanlar() {
 
 const st = StyleSheet.create({
   etiket: { fontSize: 13, color: colors.murekkep500 },
-  bakiye: { fontSize: 34, fontWeight: "600", letterSpacing: -1, color: colors.murekkep900, marginTop: 2 },
+  bakiye: { fontSize: 40, fontWeight: "700", letterSpacing: -1, color: colors.murekkep900, marginTop: 2 },
   not: { fontSize: 12, color: colors.murekkep500, lineHeight: 17, marginTop: spacing.s },
   satir: {
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.m,
     backgroundColor: colors.beyaz,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: colors.murekkep100,
-    padding: spacing.m
+    borderRadius: radius.l,
+    padding: spacing.l
   },
   ad: { fontSize: 14, color: colors.murekkep800 },
   tarih: { fontSize: 12, color: colors.murekkep500, marginTop: 2 },

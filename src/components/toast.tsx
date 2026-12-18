@@ -40,7 +40,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <Baglam.Provider value={goster}>
       {children}
       {mesaj ? (
-        <Animated.View pointerEvents="none" style={[st.kap, { bottom: alt + 72, opacity: opaklik }]}>
+        <Animated.View pointerEvents="none" style={[st.kap, { bottom: alt + 96, opacity: opaklik }]}>
           <View style={[st.kutu, { backgroundColor: arka }]} accessibilityLiveRegion="polite" accessibilityRole="alert">
             <Ionicons name={ikon} size={18} color={colors.beyaz} />
             <Text style={st.yazi}>{mesaj.metin}</Text>
@@ -61,7 +61,7 @@ const st = StyleSheet.create({
     gap: 8,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    borderRadius: radius.m,
+    borderRadius: radius.l,
     maxWidth: 480
   },
   yazi: { color: colors.beyaz, fontSize: 14, fontWeight: "500", flexShrink: 1 }

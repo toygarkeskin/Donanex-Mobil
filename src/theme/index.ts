@@ -40,3 +40,9 @@ export const shadow = {
   shadowOffset: { width: 0, height: 2 },
   elevation: 2
 } as const;
+
+/**
+ * İçeriğin üstünde yüzen cam çubuklar. `boxShadow` yalnızca kutunun dışına
+ * çizilir; eski gölge ayarları saydam zeminin içinden görünürdü.
+ */
+export const floatingShadow = { boxShadow: "0px 6px 24px rgba(0, 0, 0, 0.16)" } as const;

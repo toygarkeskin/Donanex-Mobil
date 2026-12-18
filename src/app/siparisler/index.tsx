@@ -69,9 +69,7 @@ const st = StyleSheet.create({
   kart: {
     gap: spacing.m,
     backgroundColor: colors.beyaz,
-    borderRadius: radius.l,
-    borderWidth: 1,
-    borderColor: colors.murekkep100,
+    borderRadius: radius.xl,
     padding: spacing.l
   },
   numara: { fontSize: 15, fontWeight: "600", color: colors.murekkep900 },

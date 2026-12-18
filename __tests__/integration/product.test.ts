@@ -83,6 +83,16 @@ describe("product variants", () => {
     expect(mockAdd).toHaveBeenCalledWith("p16b", 2);
   });
 
+  it("offers the purchase bar only after the product has been looked at", async () => {
+    const screen = await open();
+    const bar = () => screen.byTestId("floating-bar")?.props;
+    expect(bar()).toMatchObject({ pointerEvents: "none", accessibilityElementsHidden: true });
+    await screen.scrollTo(300);
+    expect(bar()).toMatchObject({ pointerEvents: "auto", accessibilityElementsHidden: false });
+    await screen.scrollTo(0);
+    expect(bar()).toMatchObject({ pointerEvents: "none" });
+  });
+
   it("cannot add a sold out variant", async () => {
     const screen = await open(0);
     await press(screen.button("Stokta yok"));

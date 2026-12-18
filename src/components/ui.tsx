@@ -1,7 +1,6 @@
 import { forwardRef, type ComponentRef, type ReactNode } from "react";
 import {
   ActivityIndicator,
-  Pressable,
   StyleSheet,
   Text,
   TextInput,
@@ -12,7 +11,8 @@ import {
   type ViewStyle
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { spacing, shadow, radius, colors } from "@/theme";
+import { PressScale } from "@/components/motion";
+import { spacing, radius, colors } from "@/theme";
 import type { Tone } from "@/lib/format";
 
 type ButonTuru = "birincil" | "ikincil" | "hayalet" | "tehlike";
@@ -26,7 +26,7 @@ export function Button({
   style,
   disabled,
   ...rest
-}: PressableProps & {
+}: Omit<PressableProps, "style"> & {
   baslik: string;
   tur?: ButonTuru;
   yukleniyor?: boolean;
@@ -37,18 +37,17 @@ export function Button({
   const kapali = disabled || yukleniyor;
   const yaziRengi = tur === "birincil" || tur === "tehlike" ? colors.beyaz : tur === "ikincil" ? colors.marka600 : colors.marka600;
   return (
-    <Pressable
+    <PressScale
       accessibilityRole="button"
       accessibilityState={{ disabled: !!kapali, busy: !!yukleniyor }}
       disabled={kapali}
-      style={({ pressed }) => [
+      style={[
         commonStyles.buton,
         kucuk && commonStyles.butonKucuk,
         tur === "birincil" && { backgroundColor: colors.marka600 },
         tur === "tehlike" && { backgroundColor: colors.kirmizi },
-        tur === "ikincil" && { backgroundColor: "transparent", borderWidth: 1, borderColor: colors.marka600 + "80" },
+        tur === "ikincil" && { backgroundColor: colors.marka50 },
         tur === "hayalet" && { backgroundColor: "transparent" },
-        pressed && { opacity: 0.85 },
         kapali && { opacity: 0.5 },
         style
       ]}
@@ -62,7 +61,7 @@ export function Button({
           <Text style={[commonStyles.butonYazi, kucuk && { fontSize: 13 }, { color: yaziRengi }]}>{baslik}</Text>
         </>
       )}
-    </Pressable>
+    </PressScale>
   );
 }
 
@@ -88,7 +87,7 @@ export function Badge({ etiket, ton = "bilgi" }: { etiket: string; ton?: Tone })
 export function Notice({ children, ton = "uyari" }: { children: ReactNode; ton?: Tone }) {
   return (
     <View
-      style={[commonStyles.uyari, { backgroundColor: TONLAR[ton].arka, borderColor: TONLAR[ton].yazi + "33" }]}
+      style={[commonStyles.uyari, { backgroundColor: TONLAR[ton].arka }]}
       accessibilityRole={ton === "kotu" ? "alert" : undefined}
       accessibilityLiveRegion={ton === "kotu" ? "polite" : "none"}
     >
@@ -108,11 +107,13 @@ export function Pins() {
   );
 }
 
-export function SectionHeader({ baslik, sag }: { baslik: string; sag?: ReactNode }) {
+/** İki tonlu bölüm başlığı: "Son gelenler. Rafta yeni." */
+export function SectionHeader({ baslik, ek, sag }: { baslik: string; ek?: string; sag?: ReactNode }) {
   return (
     <View style={commonStyles.bolumBaslik}>
       <Text style={commonStyles.bolumBaslikYazi} accessibilityRole="header">
         {baslik}
+        {ek ? <Text style={{ color: colors.murekkep500 }}> {ek}</Text> : null}
       </Text>
       {sag}
     </View>
@@ -190,7 +191,7 @@ export const Field = forwardRef<ComponentRef<typeof TextInput>, TextInputProps &
 
 export const commonStyles = StyleSheet.create({
   buton: {
-    minHeight: 48,
+    minHeight: 50,
     paddingHorizontal: spacing.xl,
     borderRadius: radius.tam,
     alignItems: "center",
@@ -199,19 +200,16 @@ export const commonStyles = StyleSheet.create({
     gap: 8
   },
   butonKucuk: { minHeight: 36, paddingHorizontal: spacing.l, borderRadius: radius.tam },
-  butonYazi: { fontSize: 15, fontWeight: "600" },
+  butonYazi: { fontSize: 16, fontWeight: "600" },
   pin: { width: 6, height: 4, borderRadius: 1, backgroundColor: colors.marka600 },
   kart: {
     backgroundColor: colors.beyaz,
-    borderRadius: radius.l,
-    borderWidth: 1,
-    borderColor: colors.murekkep100,
-    padding: spacing.l,
-    ...shadow
+    borderRadius: radius.xl,
+    padding: 20
   },
   rozet: { alignSelf: "flex-start", paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.tam },
   rozetYazi: { fontSize: 11, fontWeight: "700" },
-  uyari: { borderWidth: 1, borderRadius: radius.m, padding: spacing.m },
+  uyari: { borderRadius: radius.l, padding: spacing.l },
   bolumBaslik: {
     flexDirection: "row",
     alignItems: "center",
@@ -219,7 +217,7 @@ export const commonStyles = StyleSheet.create({
     marginBottom: spacing.m,
     paddingHorizontal: spacing.l
   },
-  bolumBaslikYazi: { fontSize: 22, fontWeight: "600", letterSpacing: -0.5, color: colors.murekkep900, flexShrink: 1 },
+  bolumBaslikYazi: { fontSize: 24, fontWeight: "700", letterSpacing: -0.7, lineHeight: 29, color: colors.murekkep900, flexShrink: 1 },
   bos: { alignItems: "center", padding: spacing.xl, gap: 6 },
   bosIkon: {
     width: 56,
@@ -230,13 +228,13 @@ export const commonStyles = StyleSheet.create({
     justifyContent: "center",
     marginBottom: 8
   },
-  bosBaslik: { fontSize: 17, fontWeight: "700", color: colors.murekkep900, textAlign: "center" },
-  bosAciklama: { fontSize: 14, color: colors.murekkep500, textAlign: "center", lineHeight: 20 },
+  bosBaslik: { fontSize: 22, fontWeight: "700", letterSpacing: -0.5, color: colors.murekkep900, textAlign: "center" },
+  bosAciklama: { fontSize: 16, color: colors.murekkep500, textAlign: "center", lineHeight: 22 },
   yukleniyor: { padding: spacing.xxl, alignItems: "center", justifyContent: "center" },
   etiket: { fontSize: 13, fontWeight: "600", color: colors.murekkep700 },
   ipucu: { fontSize: 12, color: colors.murekkep500 },
   alan: {
-    minHeight: 48,
+    minHeight: 52,
     borderWidth: 1,
     borderColor: colors.murekkep200,
     borderRadius: radius.m,

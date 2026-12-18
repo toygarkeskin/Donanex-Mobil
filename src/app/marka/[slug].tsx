@@ -6,6 +6,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { api, isNotFound, queryString } from "@/lib/api";
 import { EmptyState, Badge, Loading, LoadError } from "@/components/ui";
 import { ProductCard, type Product } from "@/features/catalog/product-card";
+import { useGridCellWidth } from "@/hooks/use-grid-cell-width";
 import { ListFooter, usePaginatedList, type Page } from "@/hooks/use-paginated-list";
 import { BrandLogo } from "@/features/catalog/brand-logo";
 import { spacing, radius, colors } from "@/theme";
@@ -28,6 +29,7 @@ export default function MarkaSayfasi() {
   const [marka, setMarka] = useState<Marka | null>(null);
   const [durum, setDurum] = useState<"yukleniyor" | "hazir" | "yok" | "hata">("yukleniyor");
   const [hataMetni, setHataMetni] = useState("");
+  const hucreEni = useGridCellWidth();
 
   const getir = useCallback(
     (no: number) => api.get<Page<Product>>(`/products${queryString({ brand: slug, page: no, pageSize: 20 })}`),
@@ -124,7 +126,7 @@ export default function MarkaSayfasi() {
           </View>
         }
         renderItem={({ item }) => (
-          <View style={{ flex: 1, maxWidth: "50%" }}>
+          <View style={{ width: hucreEni }}>
             <ProductCard urun={item} />
           </View>
         )}
@@ -139,24 +141,20 @@ const st = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.m,
     backgroundColor: colors.beyaz,
-    borderRadius: radius.l,
-    borderWidth: 1,
-    borderColor: colors.murekkep100,
+    borderRadius: radius.xl,
     padding: spacing.l
   },
-  ad: { fontSize: 20, fontWeight: "600", color: colors.murekkep900 },
+  ad: { fontSize: 26, fontWeight: "700", letterSpacing: -0.7, color: colors.murekkep900 },
   sayi: { fontSize: 12, color: colors.marka600, fontWeight: "700" },
-  aciklama: { fontSize: 13, color: colors.murekkep600, lineHeight: 19 },
-  bolum: { fontSize: 16, fontWeight: "600", color: colors.murekkep900 },
+  aciklama: { fontSize: 15, color: colors.murekkep600, lineHeight: 21 },
+  bolum: { fontSize: 20, fontWeight: "700", letterSpacing: -0.4, color: colors.murekkep900 },
   magaza: {
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.m,
     backgroundColor: colors.beyaz,
-    borderRadius: radius.m,
-    borderWidth: 1,
-    borderColor: colors.murekkep100,
-    padding: spacing.m
+    borderRadius: radius.l,
+    padding: spacing.l
   },
   magazaAd: { fontSize: 15, fontWeight: "700", color: colors.murekkep900 },
   kucuk: { fontSize: 12, color: colors.murekkep500 }

@@ -46,9 +46,12 @@ export default function KokDuzen() {
               <Stack
                 screenOptions={{
                   headerTransparent: false,
+                  headerShadowVisible: false,
+                  headerStyle: { backgroundColor: colors.murekkep50 },
                   headerTintColor: colors.marka600,
                   headerTitleStyle: { color: colors.murekkep900, fontWeight: "700" },
                   headerBackTitle: "Geri",
+                  headerBackButtonDisplayMode: "minimal",
                   contentStyle: { backgroundColor: colors.murekkep50 }
                 }}
               >

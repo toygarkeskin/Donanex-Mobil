@@ -1,4 +1,3 @@
-import { errorMessage } from "@/lib/errors";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
@@ -6,8 +5,7 @@ import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { formatMoney, type Money } from "@/lib/format";
 import { imageSource } from "@/lib/server";
-import { useCart } from "@/features/cart/cart";
-import { useToast } from "@/components/toast";
+import { PressScale } from "@/components/motion";
 import { useFavorites } from "@/features/catalog/favorites";
 import { radius, colors } from "@/theme";
 
@@ -32,35 +30,21 @@ export interface Product {
  * Izgara kartı. Web'de fare kartın üstünde gezince fotoğraf değişiyordu;
  * dokunmatik ekranda "üstünde gezinme" yok, bu yüzden kartın sol/sağ
  * yarısına kısa dokunuş değil — uzun basış fotoğrafı değiştiriyor, kısa
- * dokunuş ürünü açıyor (kaydırmayla karışmasın diye).
+ * dokunuş ürünü açıyor (kaydırmayla karışmasın diye). Sepete ekleme bilerek
+ * yalnızca ürün sayfasında.
  */
 export function ProductCard({ urun, genislik }: { urun: Product; genislik?: number }) {
   const router = useRouter();
-  const sepet = useCart();
-  const mesaj = useToast();
   const favori = useFavorites();
   const favoride = favori.var(urun.id);
-  const [ekleniyor, setEkleniyor] = useState(false);
   const [sira, setSira] = useState(0);
 
   const gorseller = urun.previewUrls?.length ? urun.previewUrls : urun.imageUrl ? [urun.imageUrl] : [];
   const tukendi = urun.stock <= 0;
 
-  async function ekle() {
-    setEkleniyor(true);
-    try {
-      await sepet.ekle(urun.id);
-      mesaj(`${urun.name} sepete eklendi.`, "basari");
-    } catch (e) {
-      mesaj(errorMessage(e), "hata");
-    } finally {
-      setEkleniyor(false);
-    }
-  }
-
   return (
-    <Pressable
-      style={({ pressed }) => [st.kart, genislik ? { width: genislik } : { flex: 1 }, pressed && { opacity: 0.92 }]}
+    <PressScale
+      style={[st.kart, genislik ? { width: genislik } : { flex: 1 }]}
       onPress={() => router.push(`/urun/${urun.storeSlug}/${urun.slug}`)}
       onLongPress={() => gorseller.length > 1 && setSira((sira + 1) % gorseller.length)}
       accessibilityRole="link"
@@ -99,35 +83,15 @@ export function ProductCard({ urun, genislik }: { urun: Product; genislik?: numb
         <Text style={st.ad} numberOfLines={2}>
           {urun.name}
         </Text>
-        <View style={st.alt}>
-          <Text style={st.fiyat}>{formatMoney(urun.price)}</Text>
-          {!tukendi ? (
-            <Pressable
-              onPress={ekle}
-              disabled={ekleniyor}
-              style={({ pressed }) => [st.ekle, (pressed || ekleniyor) && { opacity: 0.6 }]}
-              accessibilityRole="button"
-              accessibilityLabel={`${urun.name} sepete ekle`}
-              hitSlop={8}
-            >
-              <Ionicons name={ekleniyor ? "hourglass-outline" : "add"} size={20} color={colors.beyaz} />
-            </Pressable>
-          ) : null}
-        </View>
+        <Text style={st.fiyat}>{formatMoney(urun.price)}</Text>
       </View>
-    </Pressable>
+    </PressScale>
   );
 }
 
 const st = StyleSheet.create({
-  kart: {
-    backgroundColor: colors.beyaz,
-    borderRadius: radius.l,
-    borderWidth: 1,
-    borderColor: colors.murekkep100,
-    padding: 6
-  },
-  gorselKap: { aspectRatio: 1, backgroundColor: colors.urun, borderRadius: radius.m, padding: 10, overflow: "hidden" },
+  kart: { backgroundColor: colors.beyaz, borderRadius: 22, padding: 8 },
+  gorselKap: { aspectRatio: 1, borderRadius: radius.m, padding: 12, overflow: "hidden" },
   gorsel: { flex: 1 },
   cizgiler: { position: "absolute", bottom: 6, left: 12, right: 12, flexDirection: "row", gap: 3 },
   cizgi: { flex: 1, height: 3, borderRadius: 2 },
@@ -155,14 +119,5 @@ const st = StyleSheet.create({
   govde: { paddingHorizontal: 6, paddingTop: 10, paddingBottom: 4, gap: 3, flex: 1 },
   magaza: { fontSize: 11, color: colors.murekkep500 },
   ad: { fontSize: 14, fontWeight: "600", color: colors.murekkep900, minHeight: 36, lineHeight: 18 },
-  alt: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 4 },
-  fiyat: { fontSize: 16, fontWeight: "600", letterSpacing: -0.3, color: colors.murekkep900, flexShrink: 1 },
-  ekle: {
-    width: 36,
-    height: 36,
-    borderRadius: radius.tam,
-    backgroundColor: colors.marka600,
-    alignItems: "center",
-    justifyContent: "center"
-  }
+  fiyat: { fontSize: 16, fontWeight: "600", letterSpacing: -0.3, color: colors.murekkep900, marginTop: 4 }
 });
