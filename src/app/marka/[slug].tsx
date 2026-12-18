@@ -6,6 +6,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { api, isNotFound, queryString } from "@/lib/api";
 import { EmptyState, Badge, Loading, LoadError } from "@/components/ui";
 import { ProductCard, type Product } from "@/features/catalog/product-card";
+import { useGridCellWidth } from "@/hooks/use-grid-cell-width";
 import { ListFooter, usePaginatedList, type Page } from "@/hooks/use-paginated-list";
 import { BrandLogo } from "@/features/catalog/brand-logo";
 import { spacing, radius, colors } from "@/theme";
@@ -28,6 +29,7 @@ export default function MarkaSayfasi() {
   const [marka, setMarka] = useState<Marka | null>(null);
   const [durum, setDurum] = useState<"yukleniyor" | "hazir" | "yok" | "hata">("yukleniyor");
   const [hataMetni, setHataMetni] = useState("");
+  const hucreEni = useGridCellWidth();
 
   const getir = useCallback(
     (no: number) => api.get<Page<Product>>(`/products${queryString({ brand: slug, page: no, pageSize: 20 })}`),
@@ -124,7 +126,7 @@ export default function MarkaSayfasi() {
           </View>
         }
         renderItem={({ item }) => (
-          <View style={{ flex: 1, maxWidth: "50%" }}>
+          <View style={{ width: hucreEni }}>
             <ProductCard urun={item} />
           </View>
         )}

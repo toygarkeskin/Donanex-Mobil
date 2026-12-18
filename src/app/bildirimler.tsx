@@ -84,7 +84,7 @@ export default function Bildirimler() {
         options={{
           headerRight: okunmamis
             ? () => (
-                <Pressable onPress={hepsiOkundu} hitSlop={8} accessibilityRole="button">
+                <Pressable onPress={hepsiOkundu} style={{ paddingHorizontal: spacing.s }} hitSlop={8} accessibilityRole="button">
                   <Text style={{ color: colors.marka600, fontWeight: "700" }}>Tümü okundu</Text>
                 </Pressable>
               )

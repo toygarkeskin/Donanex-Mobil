@@ -7,12 +7,14 @@ import { useSession } from "@/features/auth/session";
 import { useFavorites } from "@/features/catalog/favorites";
 import { EmptyState, Loading } from "@/components/ui";
 import { ProductCard, type Product } from "@/features/catalog/product-card";
+import { useGridCellWidth } from "@/hooks/use-grid-cell-width";
 import { spacing, colors } from "@/theme";
 
 /** Favorilerim (web'deki Hesabım > Favoriler). Kalbi kaldırılan ürün listeden düşer. */
 export default function Favoriler() {
   const { kullanici, hazir } = useSession();
   const favori = useFavorites();
+  const hucreEni = useGridCellWidth();
   const { esitle } = favori;
   const [liste, setListe] = useState<Product[] | null>(null);
   const [hata, setHata] = useState("");
@@ -63,7 +65,7 @@ export default function Favoriler() {
       contentContainerStyle={{ padding: spacing.l, gap: spacing.m, flexGrow: 1 }}
       refreshControl={<RefreshControl refreshing={false} onRefresh={() => void yukle()} tintColor={colors.marka600} />}
       renderItem={({ item }) => (
-        <View style={{ flex: 1, maxWidth: "50%" }}>
+        <View style={{ width: hucreEni }}>
           <ProductCard urun={item} />
         </View>
       )}

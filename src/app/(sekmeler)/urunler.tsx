@@ -11,6 +11,7 @@ import { useTabBarSpace } from "@/components/tab-bar";
 import { followScroll } from "@/components/tab-bar-state";
 import { ListFooter, usePaginatedList, type Page } from "@/hooks/use-paginated-list";
 import { ProductCard, type Product } from "@/features/catalog/product-card";
+import { useGridCellWidth } from "@/hooks/use-grid-cell-width";
 import type { Category } from "@/features/catalog/home-slider";
 import { spacing, radius, colors } from "@/theme";
 
@@ -46,6 +47,7 @@ export default function Urunler() {
   const [siralamaAcik, setSiralamaAcik] = useState(false);
   const alt = useSafeAreaInsets().bottom;
   const altBosluk = useTabBarSpace();
+  const hucreEni = useGridCellWidth();
   const { deger: kaydirma, onScroll } = useScrollValue("y", followScroll);
   // Kartların boyu aynı: ilk kart ölçülür, satırın yeri buradan hesaplanır.
   const [kartBoyu, setKartBoyu] = useState(0);
@@ -159,7 +161,7 @@ export default function Urunler() {
           }
           contentContainerStyle={{ paddingHorizontal: spacing.l, paddingBottom: altBosluk + spacing.s, gap: spacing.m }}
           renderItem={({ item, index }) => (
-            <View style={{ flex: 1, maxWidth: "50%" }} onLayout={index === 0 ? (e) => setKartBoyu(e.nativeEvent.layout.height) : undefined}>
+            <View style={{ width: hucreEni }} onLayout={index === 0 ? (e) => setKartBoyu(e.nativeEvent.layout.height) : undefined}>
               <ScrollItem
                 kaydirma={kaydirma}
                 konum={{ y: LISTE_BASI + Math.floor(index / 2) * (kartBoyu + spacing.m), boy: kartBoyu }}
