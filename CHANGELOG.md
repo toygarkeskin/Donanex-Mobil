@@ -4,6 +4,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-18
+
+The tag now matches the version in `app.json` and `package.json`. Source code only:
+no installable package and no store build.
+
 ### Security
 - A token refresh that overlaps a server address change no longer stores or sends the token for the new address.
 - Signing out no longer leaves the previous cart on screen when reloading fails; exported data is also removed when the server ends the session.
@@ -23,7 +28,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 - Source reorganised into feature folders with English module and export names; route paths are unchanged.
-- Visual refresh matching the website design language.
+- New blue design on every screen: floating round tab bar with frosted glass on iOS, scroll animations, and a buy bar that appears after scrolling a product. Product cards no longer add to the cart directly.
 
 ### Fixed
 - A network error no longer ends the session; requests time out.
