@@ -7,7 +7,7 @@ import { timeAgo } from "@/lib/format";
 import { useSession } from "@/features/auth/session";
 import { useToast } from "@/components/toast";
 import { EmptyState, Loading } from "@/components/ui";
-import { spacing, colors } from "@/theme";
+import { spacing, radius, colors } from "@/theme";
 
 interface Bildirim {
   id: string;
@@ -93,6 +93,7 @@ export default function Bildirimler() {
       />
       <FlatList
         data={liste}
+        contentContainerStyle={{ padding: spacing.l, gap: spacing.s }}
         keyExtractor={(b) => b.id}
         refreshControl={<RefreshControl refreshing={false} onRefresh={yukle} tintColor={colors.marka600} />}
         ListEmptyComponent={<EmptyState ikon="notifications-outline" baslik="Bildirim yok" aciklama="Sipariş, kargo ve soru yanıtları burada görünür." />}
@@ -122,8 +123,7 @@ const st = StyleSheet.create({
     gap: spacing.m,
     padding: spacing.l,
     backgroundColor: colors.beyaz,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.murekkep100,
+    borderRadius: radius.l,
     alignItems: "flex-start"
   },
   okunmamis: { backgroundColor: colors.marka50 },

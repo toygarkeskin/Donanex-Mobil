@@ -397,7 +397,7 @@ export default function Odeme() {
 }
 
 const st = StyleSheet.create({
-  baslik: { fontSize: 16, fontWeight: "600", color: colors.murekkep900 },
+  baslik: { fontSize: 20, fontWeight: "700", letterSpacing: -0.4, color: colors.murekkep900 },
   adresCip: {
     borderWidth: 1,
     borderColor: colors.marka200,

@@ -1,12 +1,11 @@
 import { errorMessage } from "@/lib/errors";
 import { useCallback, useEffect, useState } from "react";
 import { FlatList, StyleSheet, Text, View } from "react-native";
-import { Image } from "expo-image";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { api, isNotFound, queryString } from "@/lib/api";
-import { imageSource } from "@/lib/server";
 import { EmptyState, Loading, LoadError } from "@/components/ui";
 import { ProductCard, type Product } from "@/features/catalog/product-card";
+import { BrandLogo } from "@/features/catalog/brand-logo";
 import { ListFooter, usePaginatedList, type Page } from "@/hooks/use-paginated-list";
 import { spacing, radius, colors } from "@/theme";
 
@@ -82,9 +81,9 @@ export default function MagazaSayfasi() {
         onEndReachedThreshold={0.5}
         ListHeaderComponent={
           <View style={st.ust}>
-            <View style={st.logo}>{magaza.logoUrl ? <Image source={imageSource(magaza.logoUrl)} style={{ flex: 1 }} contentFit="contain" /> : null}</View>
+            <BrandLogo ad={magaza.name} logoUrl={magaza.logoUrl} boyut={72} />
             <View style={{ flex: 1, gap: 4 }}>
-              <Text style={st.ad}>{magaza.name}</Text>
+              <Text style={st.ad} accessibilityRole="header">{magaza.name}</Text>
               {magaza.description ? <Text style={st.aciklama}>{magaza.description}</Text> : null}
               <Text style={st.sayi}>{magaza.productCount} ürün</Text>
             </View>
@@ -106,14 +105,11 @@ const st = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.m,
     backgroundColor: colors.beyaz,
-    borderRadius: radius.l,
-    borderWidth: 1,
-    borderColor: colors.murekkep100,
+    borderRadius: radius.xl,
     padding: spacing.l,
     marginBottom: spacing.s
   },
-  logo: { width: 64, height: 64, borderRadius: radius.m, backgroundColor: colors.murekkep50, padding: 8 },
-  ad: { fontSize: 19, fontWeight: "600", color: colors.murekkep900 },
-  aciklama: { fontSize: 13, color: colors.murekkep600, lineHeight: 19 },
+  ad: { fontSize: 26, fontWeight: "700", letterSpacing: -0.7, color: colors.murekkep900 },
+  aciklama: { fontSize: 15, color: colors.murekkep600, lineHeight: 21 },
   sayi: { fontSize: 12, color: colors.marka600, fontWeight: "700" }
 });

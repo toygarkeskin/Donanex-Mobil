@@ -468,7 +468,7 @@ export default function Ayarlar() {
 }
 
 const st = StyleSheet.create({
-  baslik: { fontSize: 17, fontWeight: "600", color: colors.murekkep900 },
+  baslik: { fontSize: 20, fontWeight: "700", letterSpacing: -0.4, color: colors.murekkep900 },
   metin: { fontSize: 14, color: colors.murekkep700, lineHeight: 20 },
   kucuk: { fontSize: 13, color: colors.murekkep500, lineHeight: 19 },
   satir: {

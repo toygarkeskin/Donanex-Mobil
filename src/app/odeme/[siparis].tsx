@@ -298,7 +298,7 @@ export default function OdemeEkrani() {
 }
 
 const st = StyleSheet.create({
-  sonuc: { fontSize: 20, fontWeight: "600", color: colors.murekkep900 },
+  sonuc: { fontSize: 28, fontWeight: "700", letterSpacing: -0.8, color: colors.murekkep900 },
   aciklama: {
     fontSize: 14,
     color: colors.murekkep500,

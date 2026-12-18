@@ -1,13 +1,15 @@
 import { errorMessage } from "@/lib/errors";
 import { useCallback, useEffect, useState } from "react";
 import {
+  Animated,
   FlatList,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   View,
   useWindowDimensions,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
 } from "react-native";
 import { Image } from "expo-image";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
@@ -19,13 +21,18 @@ import { imageSource } from "@/lib/server";
 import { useCart } from "@/features/cart/cart";
 import { useToast } from "@/components/toast";
 import { useFavorites } from "@/features/catalog/favorites";
-import { EmptyState, Button, Card, Loading, LoadError } from "@/components/ui";
+import { FloatingBar } from "@/components/motion";
+import { ScrollItem, ScrollPhoto, ScrollTitle, useScrollValue } from "@/components/scroll-motion";
+import { EmptyState, Button, Loading, LoadError, SectionHeader } from "@/components/ui";
 import { StarRating } from "@/features/catalog/star-rating";
 import { RecommendationStrip } from "@/features/catalog/recommendation-strip";
 import { ProductReviews, type ReviewSummary } from "@/features/catalog/product-reviews";
 import { ProductQuestions } from "@/features/catalog/product-questions";
 import { ProductCard, type Product } from "@/features/catalog/product-card";
 import { spacing, radius, colors } from "@/theme";
+
+/** Bu kadar kaydırınca (fotoğraf görülmüş olur) satın alma çubuğu gelir. */
+const CUBUK_ESIGI = 140;
 
 interface UrunDetay extends Product {
   description?: string | null;
@@ -58,7 +65,21 @@ export default function UrunSayfasi() {
   const mesaj = useToast();
   const favori = useFavorites();
   const alt = useSafeAreaInsets().bottom;
-  const { width } = useWindowDimensions();
+  const galeriEni = useWindowDimensions().width - spacing.l * 2;
+  // Ürün adı ekrandan çıkınca sabit üst menüde görünür.
+  const [adGizlendi, setAdGizlendi] = useState(false);
+  // Kullanıcı ürünü incelemeden satın alma çubuğu çıkmaz.
+  const [cubukAcik, setCubukAcik] = useState(false);
+  const [gorunenBoy, setGorunenBoy] = useState(0);
+  const [icerikBoyu, setIcerikBoyu] = useState(0);
+  const { deger: kaydirma, onScroll } = useScrollValue(
+    "y",
+    useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
+      const y = e.nativeEvent.contentOffset.y;
+      setAdGizlendi(y > 90);
+      setCubukAcik(y > CUBUK_ESIGI);
+    }, [])
+  );
   const [urun, setUrun] = useState<UrunDetay | null>(null);
   const [durum, setDurum] = useState<"yukleniyor" | "hazir" | "yok" | "hata">(
     "yukleniyor",
@@ -169,63 +190,41 @@ export default function UrunSayfasi() {
     }
   }
 
+  // Büyük ekranda sayfa kaymıyorsa çubuk baştan görünür; yoksa ürün alınamazdı.
+  const kaymaz = gorunenBoy > 0 && icerikBoyu > 0 && icerikBoyu - gorunenBoy <= CUBUK_ESIGI;
+
   return (
     <View style={{ flex: 1 }}>
       <Stack.Screen
-        options={{ title: urun.brandName ?? urun.categoryName ?? "Ürün" }}
+        options={{
+          title: adGizlendi ? urun.name : "",
+          headerRight: () => (
+            <Pressable
+              onPress={() => void favori.degistir(urun.id)}
+              style={st.kalp}
+              accessibilityRole="button"
+              accessibilityLabel={favori.var(urun.id) ? "Favorilerden çıkar" : "Favorilere ekle"}
+              accessibilityState={{ selected: favori.var(urun.id) }}
+              hitSlop={4}
+            >
+              <Ionicons
+                name={favori.var(urun.id) ? "heart" : "heart-outline"}
+                size={24}
+                color={favori.var(urun.id) ? colors.kirmizi : colors.murekkep800}
+              />
+            </Pressable>
+          ),
+        }}
       />
-      <ScrollView contentContainerStyle={{ paddingBottom: 110 + alt }}>
-        <View style={{ backgroundColor: colors.beyaz }}>
-          <Pressable
-            onPress={() => void favori.degistir(urun.id)}
-            style={st.kalp}
-            accessibilityRole="button"
-            accessibilityLabel={favori.var(urun.id) ? "Favorilerden çıkar" : "Favorilere ekle"}
-            accessibilityState={{ selected: favori.var(urun.id) }}
-            hitSlop={8}
-          >
-            <Ionicons
-              name={favori.var(urun.id) ? "heart" : "heart-outline"}
-              size={22}
-              color={favori.var(urun.id) ? colors.kirmizi : colors.murekkep600}
-            />
-          </Pressable>
-          <FlatList
-            horizontal
-            pagingEnabled
-            data={gorseller}
-            keyExtractor={(g, i) => `${g}-${i}`}
-            showsHorizontalScrollIndicator={false}
-            onMomentumScrollEnd={(e) =>
-              setSira(Math.round(e.nativeEvent.contentOffset.x / width))
-            }
-            renderItem={({ item }) => (
-              <View
-                style={{
-                  width,
-                  height: Math.min(width, 420),
-                  padding: spacing.xl,
-                }}
-              >
-                <Image
-                  source={imageSource(item)}
-                  style={{ flex: 1 }}
-                  contentFit="contain"
-                  accessibilityLabel={urun.name}
-                />
-              </View>
-            )}
-          />
-          {gorseller.length > 1 ? (
-            <View style={st.noktalar}>
-              {gorseller.map((_, i) => (
-                <View key={i} style={[st.nokta, i === sira && st.noktaAktif]} />
-              ))}
-            </View>
-          ) : null}
-        </View>
-
-        <View style={{ padding: spacing.l, gap: spacing.s }}>
+      <Animated.ScrollView
+        contentContainerStyle={{ paddingBottom: 110 + alt }}
+        onScroll={onScroll}
+        onLayout={(e) => setGorunenBoy(e.nativeEvent.layout.height)}
+        onContentSizeChange={(_en, boy) => setIcerikBoyu(boy)}
+        scrollEventThrottle={16}
+      >
+        <View style={{ paddingHorizontal: spacing.l, paddingTop: spacing.xs, gap: spacing.s }}>
+          <ScrollTitle kaydirma={kaydirma} style={{ gap: spacing.s }}>
           {urun.brandName ? (
             urun.brandSlug ? (
               <Pressable
@@ -251,6 +250,43 @@ export default function UrunSayfasi() {
               </Text>
             </View>
           ) : null}
+          <Text style={st.fiyat}>{formatMoney(urun.price)}</Text>
+          </ScrollTitle>
+          <ScrollPhoto kaydirma={kaydirma} style={st.galeri}>
+          <FlatList
+            horizontal
+            pagingEnabled
+            data={gorseller}
+            keyExtractor={(g, i) => `${g}-${i}`}
+            showsHorizontalScrollIndicator={false}
+            onMomentumScrollEnd={(e) =>
+              setSira(Math.round(e.nativeEvent.contentOffset.x / galeriEni))
+            }
+            renderItem={({ item }) => (
+              <View
+                style={{
+                  width: galeriEni,
+                  height: Math.min(galeriEni, 380),
+                  padding: spacing.xl,
+                }}
+              >
+                <Image
+                  source={imageSource(item)}
+                  style={{ flex: 1 }}
+                  contentFit="contain"
+                  accessibilityLabel={urun.name}
+                />
+              </View>
+            )}
+          />
+          {gorseller.length > 1 ? (
+            <View style={st.noktalar}>
+              {gorseller.map((_, i) => (
+                <View key={i} style={[st.nokta, i === sira && st.noktaAktif]} />
+              ))}
+            </View>
+          ) : null}
+          </ScrollPhoto>
           {eksenler.length && varyantlar.length > 1
             ? eksenler.map((eksen) => (
                 <View key={eksen} style={{ gap: 6, marginTop: 4 }}>
@@ -296,24 +332,32 @@ export default function UrunSayfasi() {
                 </View>
               ))
             : null}
-          <Text style={st.fiyat}>{formatMoney(urun.price)}</Text>
-          <Text style={[st.stok, tukendi && { color: colors.kirmizi }]}>
-            {tukendi
-              ? "Stokta yok"
-              : urun.stock <= 5
-                ? `Son ${urun.stock} ürün`
-                : "Stokta"}{" "}
-            · Ücretsiz kargo
-          </Text>
-
+          <ScrollItem kaydirma={kaydirma} style={st.liste}>
+          <View style={st.satir}>
+            <Ionicons name="cube-outline" size={22} color={colors.marka600} />
+            <View style={{ flex: 1 }}>
+              <Text style={st.magazaAd}>Kargo ücretsiz</Text>
+              <Text style={st.magazaAciklama}>{urun.storeName} gönderir</Text>
+            </View>
+          </View>
+          <View style={[st.satir, st.ayrac]}>
+            <Ionicons
+              name={tukendi ? "close-circle-outline" : "checkmark-circle-outline"}
+              size={22}
+              color={tukendi ? colors.kirmizi : colors.yesil}
+            />
+            <Text style={[st.magazaAd, tukendi && { color: colors.kirmizi }]}>
+              {tukendi ? "Stokta yok" : urun.stock <= 5 ? `Son ${urun.stock} ürün` : "Stokta"}
+            </Text>
+          </View>
           <Pressable
-            style={st.magaza}
+            style={[st.satir, st.ayrac]}
             onPress={() => router.push(`/magaza/${urun.storeSlug}`)}
             accessibilityRole="link"
           >
             <Ionicons
               name="storefront-outline"
-              size={20}
+              size={22}
               color={colors.marka600}
             />
             <View style={{ flex: 1 }}>
@@ -330,41 +374,34 @@ export default function UrunSayfasi() {
               color={colors.murekkep300}
             />
           </Pressable>
+          </ScrollItem>
 
           {urun.description ? (
-            <Card style={{ marginTop: spacing.s, gap: 6 }}>
+            <ScrollItem kaydirma={kaydirma} style={{ marginTop: spacing.l, gap: 6 }}>
               <Text style={st.bolum}>Ürün açıklaması</Text>
               <Text style={st.aciklama}>{urun.description}</Text>
-            </Card>
+            </ScrollItem>
           ) : null}
         </View>
 
+        <ScrollItem kaydirma={kaydirma}>
         <RecommendationStrip
           baslik="Bunları da sepete ekleyebilirsiniz"
           urunIdleri={[urun.id]}
         />
+        </ScrollItem>
 
-        <View
+        <ScrollItem
+          kaydirma={kaydirma}
           style={{ padding: spacing.l, gap: spacing.xl, marginTop: spacing.s }}
         >
           <ProductReviews urunId={urun.id} ozetGeldi={ozetGeldi} />
           <ProductQuestions urunId={urun.id} />
-        </View>
+        </ScrollItem>
 
         {benzerlerTemiz.length ? (
-          <View>
-            <Text
-              style={[
-                st.bolum,
-                {
-                  paddingHorizontal: spacing.l,
-                  marginBottom: spacing.m,
-                  fontSize: 18,
-                },
-              ]}
-            >
-              Benzer ürünler
-            </Text>
+          <ScrollItem kaydirma={kaydirma}>
+            <SectionHeader baslik="Benzer ürünler." ek="Göz atın." />
             <FlatList
               horizontal
               data={benzerlerTemiz}
@@ -376,11 +413,11 @@ export default function UrunSayfasi() {
               }}
               renderItem={({ item }) => <ProductCard urun={item} genislik={156} />}
             />
-          </View>
+          </ScrollItem>
         ) : null}
-      </ScrollView>
+      </Animated.ScrollView>
 
-      <View style={[st.altBar, { paddingBottom: alt + spacing.s }]}>
+      <FloatingBar gorunur={cubukAcik || kaymaz} alt={Math.max(alt, 14)}>
         {!tukendi ? (
           <View style={st.adet}>
             <Pressable
@@ -420,7 +457,7 @@ export default function UrunSayfasi() {
           onPress={ekle}
           style={{ flex: 1 }}
         />
-      </View>
+      </FloatingBar>
     </View>
   );
 }
@@ -438,20 +475,8 @@ const st = StyleSheet.create({
   secenekSecili: { borderColor: colors.marka600, backgroundColor: colors.marka50 },
   secenekYazi: { fontSize: 14, color: colors.murekkep800 },
   secenekYaziSecili: { color: colors.marka700, fontWeight: "700" },
-  kalp: {
-    position: "absolute",
-    top: spacing.m,
-    right: spacing.m,
-    zIndex: 1,
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: colors.beyaz + "E6",
-    borderWidth: 1,
-    borderColor: colors.murekkep100,
-    alignItems: "center",
-    justifyContent: "center"
-  },
+  kalp: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
+  galeri: { backgroundColor: colors.beyaz, borderRadius: radius.xl, overflow: "hidden", marginVertical: spacing.s },
   noktalar: {
     flexDirection: "row",
     justifyContent: "center",
@@ -465,64 +490,24 @@ const st = StyleSheet.create({
     backgroundColor: colors.murekkep200,
   },
   noktaAktif: { width: 18, backgroundColor: colors.marka600 },
-  marka: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: colors.marka600,
-    letterSpacing: 0.5,
-  },
-  ad: {
-    fontSize: 21,
-    fontWeight: "600",
-    color: colors.murekkep900,
-    lineHeight: 27,
-  },
+  marka: { fontSize: 15, fontWeight: "600", color: colors.marka700 },
+  ad: { fontSize: 32, fontWeight: "700", letterSpacing: -1, color: colors.murekkep900, lineHeight: 36 },
   puan: { flexDirection: "row", alignItems: "center", gap: 6 },
   puanYazi: { fontSize: 13, color: colors.murekkep500 },
-  fiyat: {
-    fontSize: 26,
-    fontWeight: "700",
-    letterSpacing: -0.8,
-    color: colors.murekkep900,
-    marginTop: 4,
-  },
-  stok: { fontSize: 13, color: colors.yesil, fontWeight: "600" },
-  magaza: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.m,
-    backgroundColor: colors.beyaz,
-    borderRadius: radius.l,
-    borderWidth: 1,
-    borderColor: colors.murekkep100,
-    padding: spacing.m,
-    marginTop: spacing.s,
-  },
-  magazaAd: { fontSize: 14, fontWeight: "700", color: colors.murekkep900 },
-  magazaAciklama: { fontSize: 12, color: colors.murekkep500 },
-  bolum: { fontSize: 15, fontWeight: "600", color: colors.murekkep900 },
-  aciklama: { fontSize: 14, color: colors.murekkep700, lineHeight: 21 },
-  altBar: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    bottom: 0,
-    flexDirection: "row",
-    gap: spacing.m,
-    alignItems: "center",
-    backgroundColor: colors.beyaz,
-    borderTopWidth: 1,
-    borderTopColor: colors.murekkep100,
-    paddingHorizontal: spacing.l,
-    paddingTop: spacing.s,
-  },
+  fiyat: { fontSize: 20, fontWeight: "600", letterSpacing: -0.4, color: colors.murekkep900 },
+  liste: { backgroundColor: colors.beyaz, borderRadius: radius.xl, overflow: "hidden", marginTop: spacing.m },
+  satir: { flexDirection: "row", alignItems: "center", gap: spacing.m, minHeight: 60, paddingHorizontal: spacing.l, paddingVertical: spacing.m },
+  ayrac: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.murekkep200 },
+  magazaAd: { fontSize: 16, fontWeight: "600", color: colors.murekkep900 },
+  magazaAciklama: { fontSize: 13, color: colors.murekkep500 },
+  bolum: { fontSize: 20, fontWeight: "700", letterSpacing: -0.4, color: colors.murekkep900 },
+  aciklama: { fontSize: 16, color: colors.murekkep700, lineHeight: 24 },
   adet: {
     flexDirection: "row",
     alignItems: "center",
-    borderWidth: 1,
-    borderColor: colors.murekkep200,
+    backgroundColor: colors.murekkep900 + "0F",
     borderRadius: radius.tam,
-    height: 48,
+    height: 50,
   },
   adetDugme: {
     width: 40,

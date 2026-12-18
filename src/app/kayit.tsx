@@ -72,7 +72,7 @@ export default function Kayit() {
 
 const st = StyleSheet.create({
   kap: { padding: spacing.xl, gap: spacing.l },
-  baslik: { fontSize: 24, fontWeight: "600", color: colors.murekkep900 },
+  baslik: { fontSize: 32, fontWeight: "700", letterSpacing: -0.8, color: colors.murekkep900 },
   alt: { fontSize: 15, color: colors.murekkep500, lineHeight: 22 },
   link: { color: colors.marka600, fontWeight: "700", fontSize: 14 }
 });

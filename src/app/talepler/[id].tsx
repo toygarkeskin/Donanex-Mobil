@@ -182,7 +182,7 @@ const st = StyleSheet.create({
   konu: { fontSize: 17, fontWeight: "600", color: colors.murekkep900 },
   kucuk: { fontSize: 12, color: colors.murekkep500, lineHeight: 17 },
   metin: { fontSize: 14, color: colors.murekkep800, lineHeight: 21, marginTop: 4 },
-  yanit: { backgroundColor: colors.beyaz, borderWidth: 1, borderColor: colors.murekkep100, borderRadius: radius.m, padding: spacing.m },
+  yanit: { backgroundColor: colors.beyaz, borderRadius: radius.l, padding: spacing.l },
   yanitEkip: { borderColor: colors.marka200, backgroundColor: colors.marka50 },
   ekBaslik: { fontSize: 14, fontWeight: "700", color: colors.murekkep900 },
   ek: { flexDirection: "row", alignItems: "center", gap: spacing.s },

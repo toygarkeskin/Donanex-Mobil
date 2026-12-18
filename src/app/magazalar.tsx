@@ -1,12 +1,12 @@
 import { errorMessage } from "@/lib/errors";
 import { useEffect, useState } from "react";
-import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { Image } from "expo-image";
+import { FlatList, StyleSheet, Text, TextInput, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { api, queryString } from "@/lib/api";
-import { imageSource } from "@/lib/server";
 import { EmptyState, Loading } from "@/components/ui";
+import { BrandLogo } from "@/features/catalog/brand-logo";
+import { PressScale } from "@/components/motion";
 import { spacing, radius, colors } from "@/theme";
 
 interface Magaza {
@@ -73,13 +73,13 @@ export default function Magazalar() {
         )
       }
       renderItem={({ item }) => (
-        <Pressable
+        <PressScale
           onPress={() => router.push(`/magaza/${item.slug}`)}
-          style={({ pressed }) => [st.kart, pressed && { opacity: 0.85 }]}
+          style={st.kart}
           accessibilityRole="link"
           accessibilityLabel={`${item.name}, ${item.productCount} ürün`}
         >
-          <View style={st.logo}>{item.logoUrl ? <Image source={imageSource(item.logoUrl)} style={{ flex: 1 }} contentFit="contain" /> : null}</View>
+          <BrandLogo ad={item.name} logoUrl={item.logoUrl} />
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={st.ad}>{item.name}</Text>
             {item.description ? (
@@ -90,7 +90,7 @@ export default function Magazalar() {
             <Text style={st.sayi}>{item.productCount} ürün</Text>
           </View>
           <Ionicons name="chevron-forward" size={18} color={colors.murekkep300} />
-        </Pressable>
+        </PressScale>
       )}
     />
   );
@@ -102,8 +102,6 @@ const st = StyleSheet.create({
     alignItems: "center",
     gap: 8,
     backgroundColor: colors.beyaz,
-    borderWidth: 1,
-    borderColor: colors.murekkep200,
     borderRadius: radius.m,
     paddingHorizontal: spacing.m
   },
@@ -113,13 +111,10 @@ const st = StyleSheet.create({
     alignItems: "center",
     gap: spacing.m,
     backgroundColor: colors.beyaz,
-    borderRadius: radius.l,
-    borderWidth: 1,
-    borderColor: colors.murekkep100,
+    borderRadius: radius.xl,
     padding: spacing.l
   },
-  logo: { width: 52, height: 52, borderRadius: radius.m, backgroundColor: colors.murekkep50, padding: 6 },
-  ad: { fontSize: 16, fontWeight: "600", color: colors.murekkep900 },
+  ad: { fontSize: 17, fontWeight: "700", letterSpacing: -0.3, color: colors.murekkep900 },
   aciklama: { fontSize: 13, color: colors.murekkep600, lineHeight: 18 },
   sayi: { fontSize: 12, color: colors.marka600, fontWeight: "700" }
 });

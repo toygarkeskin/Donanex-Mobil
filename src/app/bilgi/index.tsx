@@ -46,7 +46,7 @@ export default function Bilgiler() {
 }
 
 const st = StyleSheet.create({
-  grup: { backgroundColor: colors.beyaz, borderRadius: radius.l, borderWidth: 1, borderColor: colors.murekkep100, overflow: "hidden" },
+  grup: { backgroundColor: colors.beyaz, borderRadius: radius.xl, overflow: "hidden" },
   satir: {
     flexDirection: "row",
     alignItems: "center",
@@ -56,6 +56,6 @@ const st = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.murekkep100
   },
-  baslik: { fontSize: 15, fontWeight: "700", color: colors.murekkep900 },
+  baslik: { fontSize: 16, fontWeight: "700", color: colors.murekkep900 },
   alt: { fontSize: 13, color: colors.murekkep500, lineHeight: 19 }
 });

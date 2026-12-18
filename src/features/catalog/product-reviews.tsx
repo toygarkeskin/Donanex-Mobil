@@ -334,7 +334,7 @@ export function ProductReviews({ urunId, ozetGeldi }: { urunId: string; ozetGeld
 
 const st = StyleSheet.create({
   baslikSatir: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
-  baslik: { fontSize: 18, fontWeight: "600", color: colors.murekkep900, flexShrink: 1 },
+  baslik: { fontSize: 22, fontWeight: "700", letterSpacing: -0.4, color: colors.murekkep900, flexShrink: 1 },
   ozet: { flexDirection: "row", alignItems: "center" },
   ortalama: { fontSize: 34, fontWeight: "600", color: colors.murekkep900 },
   kucuk: { fontSize: 12, color: colors.murekkep500 },

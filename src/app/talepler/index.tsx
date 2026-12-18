@@ -76,9 +76,7 @@ const st = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: colors.beyaz,
-    borderRadius: radius.l,
-    borderWidth: 1,
-    borderColor: colors.murekkep100,
+    borderRadius: radius.xl,
     padding: spacing.l
   },
   no: { fontSize: 12, fontWeight: "700", color: colors.murekkep500 },

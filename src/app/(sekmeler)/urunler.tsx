@@ -1,9 +1,14 @@
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from "react";
-import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import { useLocalSearchParams } from "expo-router";
+import { Animated, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Tabs, useLocalSearchParams } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { api, queryString } from "@/lib/api";
 import { EmptyState, Loading, LoadError } from "@/components/ui";
+import { SlideUp } from "@/components/motion";
+import { ScrollItem, useScrollValue } from "@/components/scroll-motion";
+import { useTabBarSpace } from "@/components/tab-bar";
+import { followScroll } from "@/components/tab-bar-state";
 import { ListFooter, usePaginatedList, type Page } from "@/hooks/use-paginated-list";
 import { ProductCard, type Product } from "@/features/catalog/product-card";
 import type { Category } from "@/features/catalog/home-slider";
@@ -14,6 +19,9 @@ const SIRALAR = [
   { deger: "price_asc", etiket: "Fiyat artan" },
   { deger: "price_desc", etiket: "Fiyat azalan" }
 ] as const;
+
+/** Izgaranın üstündeki "… ürün" satırının yaklaşık boyu. */
+const LISTE_BASI = 42;
 
 function Cip({ secili, etiket, onPress }: { secili: boolean; etiket: string; onPress: () => void }) {
   return (
@@ -35,6 +43,12 @@ export default function Urunler() {
   const [kategori, setKategori] = useState<string | null>(params.kategori ?? null);
   const [siralama, setSiralama] = useState<string>(params.siralama ?? "newest");
   const [kategoriler, setKategoriler] = useState<Category[]>([]);
+  const [siralamaAcik, setSiralamaAcik] = useState(false);
+  const alt = useSafeAreaInsets().bottom;
+  const altBosluk = useTabBarSpace();
+  const { deger: kaydirma, onScroll } = useScrollValue("y", followScroll);
+  // Kartların boyu aynı: ilk kart ölçülür, satırın yeri buradan hesaplanır.
+  const [kartBoyu, setKartBoyu] = useState(0);
   const aramaKutusu = useRef<ComponentRef<typeof TextInput>>(null);
 
   // Ana sayfadan gelen kategori / sıralama / arama isteği.
@@ -67,6 +81,38 @@ export default function Urunler() {
 
   return (
     <View style={{ flex: 1 }}>
+      <Tabs.Screen
+        options={{
+          headerRight: () => (
+            <Pressable onPress={() => setSiralamaAcik(true)} style={st.sirala} accessibilityRole="button" accessibilityLabel="Sırala" hitSlop={4}>
+              <Ionicons name="swap-vertical" size={20} color={colors.murekkep900} />
+            </Pressable>
+          )
+        }}
+      />
+      <Modal visible={siralamaAcik} transparent animationType="fade" onRequestClose={() => setSiralamaAcik(false)}>
+        <Pressable style={st.perde} onPress={() => setSiralamaAcik(false)} accessibilityRole="button" accessibilityLabel="Kapat" />
+        <SlideUp style={[st.sayfaAlt, { paddingBottom: alt + spacing.l }]}>
+          <Text style={st.sayfaBaslik} accessibilityRole="header">
+            Sırala
+          </Text>
+          {SIRALAR.map((s) => (
+            <Pressable
+              key={s.deger}
+              style={st.secenek}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: siralama === s.deger }}
+              onPress={() => {
+                setSiralama(s.deger);
+                setSiralamaAcik(false);
+              }}
+            >
+              <Text style={st.secenekYazi}>{s.etiket}</Text>
+              {siralama === s.deger ? <Ionicons name="checkmark" size={22} color={colors.marka600} /> : null}
+            </Pressable>
+          ))}
+        </SlideUp>
+      </Modal>
       <View style={st.filtre}>
         <View style={st.arama}>
           <Ionicons name="search" size={18} color={colors.murekkep400} />
@@ -93,27 +139,34 @@ export default function Urunler() {
             <Cip key={k.id} secili={kategori === k.slug} etiket={k.name} onPress={() => setKategori(k.slug)} />
           ))}
         </ScrollView>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={st.cipler}>
-          {SIRALAR.map((s) => (
-            <Cip key={s.deger} secili={siralama === s.deger} etiket={s.etiket} onPress={() => setSiralama(s.deger)} />
-          ))}
-          {liste ? <Text style={st.sayi}>{toplam} ürün</Text> : null}
-        </ScrollView>
       </View>
 
       {!liste && !hata ? <Loading /> : null}
       {hata && !liste ? <LoadError baslik="Ürünler yüklenemedi" mesaj={hata} onTekrar={() => void yenile()} /> : null}
 
       {liste ? (
-        <FlatList
+        <Animated.FlatList
+          onScroll={onScroll}
+          scrollEventThrottle={16}
           data={liste}
           keyExtractor={(u) => u.id}
           numColumns={2}
           columnWrapperStyle={{ gap: spacing.m }}
-          contentContainerStyle={{ padding: spacing.l, gap: spacing.m }}
-          renderItem={({ item }) => (
-            <View style={{ flex: 1, maxWidth: "50%" }}>
-              <ProductCard urun={item} />
+          ListHeaderComponent={
+            <Text style={st.sayi}>
+              {toplam} ürün · {SIRALAR.find((s) => s.deger === siralama)?.etiket ?? "En yeni"}
+            </Text>
+          }
+          contentContainerStyle={{ paddingHorizontal: spacing.l, paddingBottom: altBosluk + spacing.s, gap: spacing.m }}
+          renderItem={({ item, index }) => (
+            <View style={{ flex: 1, maxWidth: "50%" }} onLayout={index === 0 ? (e) => setKartBoyu(e.nativeEvent.layout.height) : undefined}>
+              <ScrollItem
+                kaydirma={kaydirma}
+                konum={{ y: LISTE_BASI + Math.floor(index / 2) * (kartBoyu + spacing.m), boy: kartBoyu }}
+                style={{ flex: 1 }}
+              >
+                <ProductCard urun={item} />
+              </ScrollItem>
             </View>
           )}
           onEndReached={devami}
@@ -134,12 +187,18 @@ export default function Urunler() {
 }
 
 const st = StyleSheet.create({
-  filtre: { backgroundColor: colors.beyaz, borderBottomWidth: 1, borderBottomColor: colors.murekkep100, paddingTop: spacing.m, gap: spacing.s, paddingBottom: spacing.s },
+  filtre: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.murekkep200, gap: 10, paddingBottom: 10 },
+  sirala: { width: 40, height: 40, borderRadius: 20, marginRight: spacing.l, backgroundColor: colors.beyaz, alignItems: "center", justifyContent: "center" },
+  perde: { ...StyleSheet.absoluteFill, backgroundColor: "#00000066" },
+  sayfaAlt: { position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: colors.beyaz, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, padding: spacing.xl },
+  sayfaBaslik: { fontSize: 22, fontWeight: "700", letterSpacing: -0.5, color: colors.murekkep900, marginBottom: spacing.s },
+  secenek: { minHeight: 52, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  secenekYazi: { fontSize: 17, color: colors.murekkep900 },
   arama: {
     marginHorizontal: spacing.l,
     height: 44,
-    borderRadius: radius.tam,
-    backgroundColor: colors.murekkep100,
+    borderRadius: radius.m,
+    backgroundColor: colors.beyaz,
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
@@ -148,15 +207,13 @@ const st = StyleSheet.create({
   aramaAlan: { flex: 1, fontSize: 15, color: colors.murekkep900, height: 44 },
   cipler: { paddingHorizontal: spacing.l, gap: spacing.s, alignItems: "center" },
   cip: {
-    paddingHorizontal: 14,
-    height: 34,
+    paddingHorizontal: spacing.l,
+    height: 38,
     borderRadius: radius.tam,
-    borderWidth: 1,
-    borderColor: colors.murekkep200,
     backgroundColor: colors.beyaz,
     justifyContent: "center"
   },
-  cipSecili: { backgroundColor: colors.marka600, borderColor: colors.marka600 },
-  cipYazi: { fontSize: 13, fontWeight: "600", color: colors.murekkep700 },
-  sayi: { fontSize: 12, color: colors.murekkep500, marginLeft: 4 }
+  cipSecili: { backgroundColor: colors.murekkep900 },
+  cipYazi: { fontSize: 14, fontWeight: "600", color: colors.murekkep700 },
+  sayi: { fontSize: 13, color: colors.murekkep500, marginTop: spacing.m }
 });

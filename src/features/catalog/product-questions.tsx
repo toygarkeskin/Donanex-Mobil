@@ -145,7 +145,7 @@ export function ProductQuestions({ urunId }: { urunId: string }) {
 }
 
 const st = StyleSheet.create({
-  baslik: { fontSize: 18, fontWeight: "600", color: colors.murekkep900 },
+  baslik: { fontSize: 22, fontWeight: "700", letterSpacing: -0.4, color: colors.murekkep900 },
   giris: { flexDirection: "row", alignItems: "center", gap: spacing.s },
   bos: { color: colors.murekkep500, fontSize: 14 },
   satir: { flexDirection: "row", gap: 10 },
