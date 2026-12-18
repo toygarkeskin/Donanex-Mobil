@@ -20,7 +20,7 @@ it is being typed.
 | Stolen refresh token replayed | Server rotation and reuse detection | Valid until first reuse |
 | Order placed twice | Idempotency key, buttons disabled while sending | Key lives 15 minutes on the server |
 | Sensitive data in logs | The app writes no tokens or passwords to logs | Third-party native logs were not audited |
-| Vulnerable dependency | Dependabot, dependency review on pull requests, CodeQL | Development-only advisories remain open |
+| Vulnerable dependency | Dependabot alerts and security updates, dependency review on pull requests, CodeQL | Routine version updates are manual; development-only advisories remain open |
 
 ## Not verified
 

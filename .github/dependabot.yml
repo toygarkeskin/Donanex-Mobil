@@ -1,12 +1,15 @@
-# Daily update pull requests. Packages whose versions are tied to the Expo SDK are
-# ignored here; they are upgraded together with `npx expo install --fix`.
+# Version-update pull requests are switched off (limit 0), so the repository keeps
+# only the test, uat and main branches. Security updates for vulnerable packages are
+# a separate setting and are not affected. To bring routine updates back, raise the
+# limits below. Packages whose versions are tied to the Expo SDK are ignored; they
+# are upgraded together with `npx expo install --fix`.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: daily
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 0
     allow:
       # Also propose transitive updates; the default covers direct dependencies only.
       - dependency-type: "all"
@@ -33,3 +36,4 @@ updates:
     directory: /
     schedule:
       interval: daily
+    open-pull-requests-limit: 0

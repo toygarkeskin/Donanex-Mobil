@@ -28,7 +28,7 @@ See [project structure](../architecture/project-structure.md).
 | `codeql.yml` | CodeQL analysis |
 | `dependency-review.yml` | Blocks pull requests that add vulnerable dependencies |
 
-Dependabot proposes npm and action updates daily; actions are pinned to commits.
+Dependabot version-update pull requests are switched off so that only the `test`, `uat` and `main` branches exist; packages and the commit-pinned actions are updated by hand. Security alerts and security updates stay on.
 
 ## Configuration
 
