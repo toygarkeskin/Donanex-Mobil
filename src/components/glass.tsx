@@ -20,10 +20,10 @@ export function Glass({ yaricap }: { yaricap: number }) {
   }, []);
 
   const cam = Platform.OS !== "android" && !opak;
-  const zemin = cam ? colors.beyaz + "73" : opak ? colors.beyaz : colors.beyaz + "F2";
+  const zemin = cam ? colors.beyaz + "1F" : opak ? colors.beyaz : colors.beyaz + "F2";
   return (
     <View pointerEvents="none" style={[st.dolgu, { borderRadius: yaricap, overflow: "hidden" }]}>
-      {cam ? <BlurView intensity={70} tint="light" style={[st.dolgu, { borderRadius: yaricap, overflow: "hidden" }]} /> : null}
+      {cam ? <BlurView intensity={100} tint="systemThinMaterialLight" style={[st.dolgu, { borderRadius: yaricap, overflow: "hidden" }]} /> : null}
       {/* Camın kenarındaki ışık çizgisi. */}
       <View style={[st.dolgu, st.kenar, { borderRadius: yaricap, backgroundColor: zemin }]} />
     </View>
