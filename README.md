@@ -91,7 +91,7 @@ Store and admin panels stay on the website.
 | Run by a person | Expo Go on an iPhone: opening, products, sign-in | Not yet |
 | Packages | none | none |
 
-There is one tagged release, [v0.1.0](https://github.com/toygarkeskin/Donanex-Mobil/releases/tag/v0.1.0),
+The latest tagged release is [v1.0.0](https://github.com/toygarkeskin/Donanex-Mobil/releases/tag/v1.0.0),
 with source code only: no installable package and no store build. Signing and
 publishing need the owner's accounts
 ([release readiness](docs/audit/release-readiness.md)).
