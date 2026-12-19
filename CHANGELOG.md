@@ -4,7 +4,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-## [1.0.0] - 2026-12-18
+## [1.0.0] - 2026-12-19
 
 The tag now matches the version in `app.json` and `package.json`. Source code only:
 no installable package and no store build.
