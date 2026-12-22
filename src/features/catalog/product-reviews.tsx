@@ -220,6 +220,8 @@ export function ProductReviews({ urunId, ozetGeldi }: { urunId: string; ozetGeld
 
       {formAcik ? (
         <Card style={{ gap: spacing.m }}>
+          {/* Sunucu "bu yorum benim" bilgisini vermiyor; eski metin forma getirilemez. */}
+          {hak?.hasReview ? <Notice>Yazacağınız yeni puan ve metin, önceki yorumunuzun yerine geçer.</Notice> : null}
           <Text style={st.etiket}>Puanınız</Text>
           <StarPicker deger={puan} degisti={setPuan} />
           <Field

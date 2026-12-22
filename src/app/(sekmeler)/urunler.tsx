@@ -38,7 +38,7 @@ function Cip({ secili, etiket, onPress }: { secili: boolean; etiket: string; onP
 }
 
 export default function Urunler() {
-  const params = useLocalSearchParams<{ kategori?: string; siralama?: string; ara?: string; q?: string }>();
+  const params = useLocalSearchParams<{ kategori?: string; siralama?: string; ara?: string; q?: string; an?: string }>();
   const [aranan, setAranan] = useState(params.q ?? "");
   const [arama, setArama] = useState(params.q ?? "");
   const [kategori, setKategori] = useState<string | null>(params.kategori ?? null);
@@ -57,8 +57,13 @@ export default function Urunler() {
   useEffect(() => {
     if (params.kategori !== undefined) setKategori(params.kategori || null);
     if (params.siralama) setSiralama(params.siralama);
-    if (params.ara) setTimeout(() => aramaKutusu.current?.focus(), 300);
-  }, [params.kategori, params.siralama, params.ara]);
+  }, [params.kategori, params.siralama, params.ara, params.an]);
+
+  useEffect(() => {
+    if (!params.ara) return;
+    const t = setTimeout(() => aramaKutusu.current?.focus(), 300);
+    return () => clearTimeout(t);
+  }, [params.ara]);
 
   useEffect(() => {
     api.get<{ items: Category[] }>("/categories").then((r) => setKategoriler(r.items ?? [])).catch(() => {});

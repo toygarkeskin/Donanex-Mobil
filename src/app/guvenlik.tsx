@@ -9,7 +9,7 @@ import { confirmAction } from "@/lib/confirm";
 import { PasskeyManager } from "@/features/auth/passkey-manager";
 import { useSession } from "@/features/auth/session";
 import { useToast } from "@/components/toast";
-import { Button, Card, Loading } from "@/components/ui";
+import { Button, Card, Loading, LoadError } from "@/components/ui";
 import { spacing, radius, colors } from "@/theme";
 
 interface Oturum {
@@ -71,12 +71,15 @@ export default function Guvenlik() {
   const router = useRouter();
   const mesaj = useToast();
   const [veri, setVeri] = useState<Bakis | null>(null);
+  const [hata, setHata] = useState("");
   const [yenileniyor, setYenileniyor] = useState(false);
 
   const yukle = useCallback(async () => {
+    setHata("");
     try {
       setVeri(await api.get<Bakis>("/me/security"));
     } catch (e) {
+      setHata(errorMessage(e));
       mesaj(errorMessage(e), "hata");
     }
   }, [mesaj]);
@@ -86,7 +89,8 @@ export default function Guvenlik() {
   }, [kullanici, yukle]);
 
   if (hazir && !kullanici) return <Redirect href="/giris" />;
-  if (!veri) return <Loading />;
+  if (!veri)
+    return hata ? <LoadError baslik="Güvenlik bilgileri yüklenemedi" mesaj={hata} onTekrar={() => void yukle()} /> : <Loading />;
 
   const seviyeRengi = veri.level === "iyi" ? colors.yesil : veri.level === "orta" ? "#b45309" : colors.kirmizi;
 
