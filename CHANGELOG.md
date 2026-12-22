@@ -12,7 +12,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Choosing the same category on the home screen again applies it in the product list.
 - The unread notification count is refreshed when returning to the home screen.
 - A new sign-in starts with the e-mailed code even if the previous attempt used a recovery code.
-- Editing a review says that the new text replaces the old one.
+- Editing a review says that the new text replaces the old one, and fills in the old text when the server sends it.
+- Notifications, points and stores show an error with a retry button when loading fails.
+- A failed refresh keeps the loaded home screen; late answers of an earlier variant or store search are ignored.
+- A cancelled order is no longer shown as a failed payment.
 
 ## [1.0.0] - 2026-12-19
 

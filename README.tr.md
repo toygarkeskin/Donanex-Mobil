@@ -50,7 +50,7 @@ Arayüz Türkçe, belgeler İngilizcedir; bu dosya README'nin Türkçe karşıl�
   <tr>
     <td width="25%"><img src="docs/screenshots/home.png" alt="Arama, kategori kısayolları ve afiş bulunan ana sayfa"></td>
     <td width="25%"><img src="docs/screenshots/products.png" alt="Arama ve kategori süzgeçli ürün listesi"></td>
-    <td width="25%"><img src="docs/screenshots/product.png" alt="Fiyat, stok ve sepete ekle düğmesi olan ürün sayfası"></td>
+    <td width="25%"><img src="docs/screenshots/product.png" alt="Fiyat, fotoğraf ve stok bilgisi olan ürün sayfası"></td>
     <td width="25%"><img src="docs/screenshots/info.png" alt="Yardım ve bilgi sayfaları"></td>
   </tr>
   <tr>

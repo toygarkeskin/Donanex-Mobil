@@ -5,7 +5,7 @@ import { Redirect, useFocusEffect } from "expo-router";
 import { api } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import { useSession } from "@/features/auth/session";
-import { EmptyState, Card, Loading } from "@/components/ui";
+import { EmptyState, Card, Loading, LoadError } from "@/components/ui";
 import { spacing, colors, radius } from "@/theme";
 
 interface Hareket {
@@ -28,24 +28,20 @@ export default function Puanlar() {
   const [veri, setVeri] = useState<{ balance: number; items: Hareket[] } | null>(null);
   const [hata, setHata] = useState("");
 
-  useFocusEffect(
-    useCallback(() => {
-      if (!kullanici) return;
-      api
-        .get<{ balance: number; items: Hareket[] }>("/me/loyalty")
-        .then((r) => {
-          setVeri({ balance: r.balance ?? 0, items: r.items ?? [] });
-          setHata("");
-        })
-        .catch((e) => {
-          setHata(errorMessage(e));
-          setVeri((o) => o ?? { balance: 0, items: [] });
-        });
-    }, [kullanici])
-  );
+  const yukle = useCallback(() => {
+    if (!kullanici) return;
+    setHata("");
+    api
+      .get<{ balance: number; items: Hareket[] }>("/me/loyalty")
+      .then((r) => setVeri({ balance: r.balance ?? 0, items: r.items ?? [] }))
+      .catch((e) => setHata(errorMessage(e)));
+  }, [kullanici]);
+
+  useFocusEffect(yukle);
 
   if (hazir && !kullanici) return <Redirect href="/giris" />;
-  if (!veri) return <Loading />;
+  // Okunamayan bakiye "0 puan" diye gösterilmez.
+  if (!veri) return hata ? <LoadError baslik="Puanlar yüklenemedi" mesaj={hata} onTekrar={yukle} /> : <Loading />;
 
   return (
     <FlatList

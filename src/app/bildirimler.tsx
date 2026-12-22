@@ -6,7 +6,7 @@ import { api } from "@/lib/api";
 import { timeAgo } from "@/lib/format";
 import { useSession } from "@/features/auth/session";
 import { useToast } from "@/components/toast";
-import { EmptyState, Loading } from "@/components/ui";
+import { EmptyState, Loading, LoadError } from "@/components/ui";
 import { spacing, radius, colors } from "@/theme";
 
 interface Bildirim {
@@ -40,15 +40,17 @@ export default function Bildirimler() {
   const { kullanici, hazir } = useSession();
   const [liste, setListe] = useState<Bildirim[] | null>(null);
   const [okunmamis, setOkunmamis] = useState(0);
+  const [hata, setHata] = useState("");
 
   const yukle = useCallback(async () => {
+    setHata("");
     try {
       const r = await api.get<{ items: Bildirim[]; unread: number }>("/me/notifications");
       setListe(r.items ?? []);
       setOkunmamis(r.unread ?? 0);
     } catch (e) {
+      setHata(errorMessage(e));
       mesaj(errorMessage(e), "hata");
-      setListe((o) => o ?? []);
     }
   }, [mesaj]);
 
@@ -76,7 +78,8 @@ export default function Bildirimler() {
   }
 
   if (hazir && !kullanici) return <Redirect href="/giris" />;
-  if (!liste) return <Loading />;
+  if (!liste)
+    return hata ? <LoadError baslik="Bildirimler yüklenemedi" mesaj={hata} onTekrar={() => void yukle()} /> : <Loading />;
 
   return (
     <>

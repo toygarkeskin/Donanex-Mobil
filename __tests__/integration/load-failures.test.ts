@@ -2,6 +2,9 @@ import { act, createElement } from "react";
 import Home from "@/app/(sekmeler)/index";
 import Products from "@/app/(sekmeler)/urunler";
 import Addresses from "@/app/adresler";
+import Notifications from "@/app/bildirimler";
+import Points from "@/app/puanlar";
+import Stores from "@/app/magazalar";
 import Security from "@/app/guvenlik";
 import Checkout from "@/app/odeme/index";
 import Giris from "@/app/giris";
@@ -19,6 +22,7 @@ jest.mock("expo-router", () => {
   return {
     Redirect: () => null,
     Tabs: { Screen: () => null },
+    Stack: { Screen: () => null },
     useRouter: () => router,
     useLocalSearchParams: () => mockParams,
     useFocusEffect: (effect: () => void) =>
@@ -81,6 +85,20 @@ describe("a failed first load", () => {
     await waitFor(() => expect(screen.text()).toContain("Kayıtlı adresiniz yok"));
   });
 
+  it.each([
+    ["notifications", Notifications, "Bildirim yok"],
+    ["points", Points, "Henüz puan hareketi yok"],
+    ["stores", Stores, "Henüz mağaza yok"],
+  ])("offers a retry instead of an empty list of %s", async (_name, Screen, emptyText) => {
+    get.mockRejectedValue(new Error("ağ yok"));
+    const screen = await render(createElement(Screen));
+    await waitFor(() => expect(screen.button("Tekrar dene")).toBeTruthy());
+    expect(screen.text()).not.toContain(emptyText);
+    get.mockResolvedValue({ items: [], unread: 0, balance: 0 });
+    await press(screen.button("Tekrar dene"));
+    await waitFor(() => expect(screen.text()).toContain(emptyText));
+  });
+
   it("does not claim the cart is empty at checkout", async () => {
     get.mockRejectedValue(new Error("ağ yok"));
     const screen = await render(createElement(Checkout));
@@ -107,6 +125,16 @@ describe("coming back to a screen", () => {
     mockParams = { kategori: "laptop", an: "2" };
     await type(screen.labelled("Ürün ara"), "x"); // any re-render picks up the new parameters
     await waitFor(() => expect(lastRequest()).toContain("category=laptop"));
+  });
+
+  it("keeps the loaded home screen when a refresh fails", async () => {
+    get.mockResolvedValue({ items: [] });
+    const screen = await render(createElement(Home));
+    await waitFor(() => expect(screen.text()).toContain("Son gelenler."));
+    get.mockRejectedValue(new Error("ağ yok"));
+    await screen.pullToRefresh();
+    expect(screen.text()).toContain("Son gelenler.");
+    expect(screen.text()).not.toContain("Mağazaya ulaşılamadı");
   });
 
   it("asks for the unread count again", async () => {
@@ -144,4 +172,31 @@ it("says that editing a review replaces the old one", async () => {
   await waitFor(() => expect(screen.button("Yorumumu düzenle")).toBeTruthy());
   await press(screen.button("Yorumumu düzenle"));
   expect(screen.text()).toContain("önceki yorumunuzun yerine geçer");
+});
+
+it("fills the form with the user's own review", async () => {
+  get.mockImplementation(async (path: string) =>
+    path.includes("yorum-hakki")
+      ? { canReview: true, hasReview: true, message: "", review: { rating: 4, body: "Eski yorum metnim" } }
+      : { items: [], total: 0, page: 1, pages: 1, summary: null },
+  );
+  const screen = await render(createElement(ProductReviews, { urunId: "u1" }));
+  await waitFor(() => expect(screen.button("Yorumumu düzenle")).toBeTruthy());
+  await press(screen.button("Yorumumu düzenle"));
+  const field = screen.labelled("Yorumunuz");
+  expect(field?.props.value ?? field?.props.text).toBe("Eski yorum metnim");
+});
+
+it("ignores a late answer of the previous store search", async () => {
+  const store = (name: string) => ({ items: [{ id: name, slug: name, name, productCount: 1 }] });
+  let answerFirst: (value: unknown) => void = () => {};
+  get.mockImplementation((path: string) =>
+    path.includes("q=yeni") ? Promise.resolve(store("Yeni Mağaza")) : new Promise((resolve) => (answerFirst = resolve)),
+  );
+  const screen = await render(createElement(Stores));
+  await waitFor(() => expect(get).toHaveBeenCalledTimes(1));
+  await type(screen.labelled("Mağaza ara"), "yeni");
+  await waitFor(() => expect(screen.text()).toContain("Yeni Mağaza"));
+  await act(async () => answerFirst(store("Eski Mağaza")));
+  expect(screen.text()).not.toContain("Eski Mağaza");
 });

@@ -18,8 +18,9 @@ import { spacing, colors } from "@/theme";
 type Sonuc = { status: string; inceleme?: boolean };
 
 /** Android'de tarayıcı açılır açılmaz söz çözülür: kullanıcının uygulamaya dönmesi beklenir. */
-function uygulamayaDonus(): Promise<void> {
-  return new Promise((bitir) => {
+function uygulamayaDonus(): { donus: Promise<void>; birak: () => void } {
+  let birak = () => {};
+  const donus = new Promise<void>((bitir) => {
     let ayrildi = false;
     const abone = AppState.addEventListener("change", (durum) => {
       if (durum !== "active") ayrildi = true;
@@ -28,7 +29,9 @@ function uygulamayaDonus(): Promise<void> {
         bitir();
       }
     });
+    birak = () => abone.remove();
   });
+  return { donus, birak };
 }
 
 /**
@@ -121,9 +124,13 @@ export default function OdemeEkrani() {
         },
       );
       if (!isSafePaymentUrl(r.paymentPageUrl, getServerUrl())) throw new Error("Ödeme sayfasının adresi güvenli değil.");
-      const donus = Platform.OS === "android" ? uygulamayaDonus() : null;
-      await WebBrowser.openBrowserAsync(r.paymentPageUrl);
-      await donus;
+      const bekleyen = Platform.OS === "android" ? uygulamayaDonus() : null;
+      try {
+        await WebBrowser.openBrowserAsync(r.paymentPageUrl);
+        await bekleyen?.donus;
+      } finally {
+        bekleyen?.birak();
+      }
       // Tarayıcı kapandı: sonuç sunucuya sorulur (iyzico geri dönüşü işlemiş olur).
       const durum = await durumSor();
       if (durum === "paid" || durum === "completed") {
@@ -134,7 +141,7 @@ export default function OdemeEkrani() {
           "Ödeme tamamlanmadı. Yeniden deneyebilirsiniz; ödeme incelemedeyse sonuç bildirimle gelir.",
           "bilgi",
         );
-      } else if (durum) {
+      } else if (durum === "payment_failed" || durum === "cancelled") {
         setSonuc({ status: durum });
       } else {
         mesaj("Ödeme sonucu öğrenilemedi. Tekrar ödemeden önce siparişinizin durumunu kontrol edin.", "hata");
@@ -212,7 +219,7 @@ export default function OdemeEkrani() {
             color={basarili ? colors.yesil : colors.kirmizi}
           />
           <Text style={st.sonuc}>
-            {basarili ? "Siparişiniz alındı" : "Ödeme başarısız"}
+            {basarili ? "Siparişiniz alındı" : sonuc.status === "cancelled" ? "Sipariş iptal edildi" : "Ödeme başarısız"}
           </Text>
           <Text style={st.aciklama}>
             {basarili

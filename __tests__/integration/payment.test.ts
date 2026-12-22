@@ -66,6 +66,13 @@ describe("return from the payment page", () => {
     expect(mockReload).not.toHaveBeenCalled();
   });
 
+  it("tells a cancelled order apart from a failed payment", async () => {
+    server("cancelled");
+    const screen = await payByCard();
+    await waitFor(() => expect(screen.text()).toContain("Sipariş iptal edildi"));
+    expect(screen.text()).not.toContain("Ödeme başarısız");
+  });
+
   it("warns instead of guessing when the result cannot be read", async () => {
     server(new Error("kopuk"));
     const screen = await payByCard();

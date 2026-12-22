@@ -9,6 +9,7 @@ import { api } from "@/lib/api";
 import { imageSource } from "@/lib/server";
 import { freshProductListRoute } from "@/lib/product-list-route";
 import { useSession } from "@/features/auth/session";
+import { useToast } from "@/components/toast";
 import { HomeSlider, type Banner, type Category } from "@/features/catalog/home-slider";
 import { SectionHeader, EmptyState, Button, Loading } from "@/components/ui";
 import { ProductCard, type Product } from "@/features/catalog/product-card";
@@ -47,6 +48,7 @@ export default function AnaSayfa() {
   const ust = useSafeAreaInsets().top;
   const altBosluk = useTabBarSpace();
   const { kullanici } = useSession();
+  const mesaj = useToast();
   const [kategoriler, setKategoriler] = useState<Category[]>([]);
   const [sonGelenler, setSonGelenler] = useState<Product[]>([]);
   const [bannerlar, setBannerlar] = useState<Banner[]>([]);
@@ -68,7 +70,8 @@ export default function AnaSayfa() {
     }, [])
   );
 
-  const yukle = useCallback(async () => {
+  /** Hata metnini döndürür; başarılıysa null. */
+  const yukle = useCallback(async (): Promise<string | null> => {
     try {
       const [k, u, m, b, r] = await Promise.all([
         api.get<{ items: Category[] }>("/categories"),
@@ -84,9 +87,12 @@ export default function AnaSayfa() {
       setBannerlar(b.items ?? []);
       setMarkalar([...(r.items ?? [])].sort((x, y) => y.productCount - x.productCount));
       setDurum("hazir");
+      return null;
     } catch (e) {
       setHata(errorMessage(e));
-      setDurum("hata");
+      // Yenileme başarısız olunca yüklü vitrin ekranda kalır.
+      setDurum((d) => (d === "hazir" ? d : "hata"));
+      return errorMessage(e);
     }
   }, []);
 
@@ -108,7 +114,8 @@ export default function AnaSayfa() {
   async function yenile() {
     setYenileniyor(true);
     okunmamisOku();
-    await yukle();
+    const sorun = await yukle();
+    if (sorun && durum === "hazir") mesaj(sorun, "hata");
     setYenileniyor(false);
   }
 
