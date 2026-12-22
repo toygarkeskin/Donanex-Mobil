@@ -1,5 +1,5 @@
 import { errorMessage } from "@/lib/errors";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Animated,
   FlatList,
@@ -91,11 +91,16 @@ export default function UrunSayfasi() {
   const [ozet, setOzet] = useState<ReviewSummary | null>(null);
   const [benzerler, setBenzerler] = useState<Product[]>([]);
 
+  /** Seçenek hızlı değişince önceki ürünün geç gelen yanıtı yok sayılır. */
+  const istekNo = useRef(0);
+
   const yukle = useCallback(() => {
+    const no = ++istekNo.current;
     setHataMetni("");
     api
       .get<UrunDetay>(`/products/${magaza}/${urunSlug}`)
       .then((u) => {
+        if (no !== istekNo.current) return;
         setUrun(u);
         setDurum("hazir");
         return api.get<{ items: Product[] }>(
@@ -104,9 +109,10 @@ export default function UrunSayfasi() {
       })
       .then(
         (r) =>
-          r && setBenzerler((r.items ?? []).filter((b) => b.slug !== urunSlug)),
+          r && no === istekNo.current && setBenzerler((r.items ?? []).filter((b) => b.slug !== urunSlug)),
       )
       .catch((e) => {
+        if (no !== istekNo.current) return;
         setHataMetni(errorMessage(e));
         // Ürün geldikten sonra benzer ürünler yüklenemezse sayfa açık kalır.
         setDurum((d) => (d === "hazir" ? d : isNotFound(e) ? "yok" : "hata"));
@@ -117,6 +123,8 @@ export default function UrunSayfasi() {
     setDurum("yukleniyor");
     setSira(0);
     setAdet(1);
+    setBenzerler([]);
+    setOzet(null);
     yukle();
   }, [yukle]);
 

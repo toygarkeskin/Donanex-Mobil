@@ -50,7 +50,7 @@ It is built around three commitments:
   <tr>
     <td width="25%"><img src="docs/screenshots/home.png" alt="Home screen with search, category shortcuts and a banner"></td>
     <td width="25%"><img src="docs/screenshots/products.png" alt="Product list with search and category filters"></td>
-    <td width="25%"><img src="docs/screenshots/product.png" alt="Product page with price, stock and add to cart"></td>
+    <td width="25%"><img src="docs/screenshots/product.png" alt="Product page with price, photo and stock"></td>
     <td width="25%"><img src="docs/screenshots/info.png" alt="Help and information pages"></td>
   </tr>
   <tr>

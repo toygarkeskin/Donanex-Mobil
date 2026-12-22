@@ -342,8 +342,8 @@ export default function Ayarlar() {
           ) : null}
           {sayilar ? (
             <Text style={st.kucuk}>
-              {sayilar.passkeyCount} passkey kayıtlı. Passkey eklemek ve
-              yönetmek web sitesinde: Hesabım › Ayarlar.
+              {sayilar.passkeyCount} passkey kayıtlı. Yeni passkey web
+              sitesinden eklenir; adlandırma ve silme: Hesabım › Güvenlik.
             </Text>
           ) : null}
           {sayilar ? (

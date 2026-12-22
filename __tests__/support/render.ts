@@ -33,6 +33,7 @@ export async function render(element: ReactElement) {
   const textOf = (node: HostNode): string => node.children.map((c) => (typeof c === "string" ? c : textOf(c))).join("");
 
   return {
+    rerender: (next: ReactElement) => act(async () => root.render(next)),
     /** The button whose label contains `label`, or `undefined`. */
     button: (label: string) => nodes().find((n) => n.props.accessibilityRole === "button" && textOf(n).includes(label)),
     /** The first node with this accessibility label: inputs and icon buttons. */
@@ -47,6 +48,13 @@ export async function render(element: ReactElement) {
         nodes()
           .find((n) => typeof n.props.onScroll === "function")
           ?.props.onScroll({ nativeEvent: { contentOffset: { x: 0, y } } });
+      }),
+    /** Pulls the list down to refresh it. */
+    pullToRefresh: () =>
+      act(async () => {
+        const list = nodes().find((n) => typeof n.props.onRefresh === "function" || n.props.refreshControl);
+        if (!list) throw new Error("nothing to refresh");
+        await (list.props.onRefresh ?? list.props.refreshControl.props.onRefresh)();
       }),
     busyButton: () => nodes().find((n) => n.props.accessibilityState?.busy === true),
     text: () => textOf(root.container as unknown as HostNode),

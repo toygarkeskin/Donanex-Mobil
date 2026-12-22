@@ -41,7 +41,8 @@ export function ProductQuestions({ urunId }: { urunId: string }) {
   const { kullanici } = useSession();
   const mesaj = useToast();
   const [sayfa, setSayfa] = useState<Sayfa | null>(null);
-  const [yukHata, setYukHata] = useState(false);
+  /** Yüklenemeyen sayfanın numarası; "Tekrar dene" aynı sayfayı ister. */
+  const [yukHata, setYukHata] = useState<number | null>(null);
   const [metin, setMetin] = useState("");
   const [gonderiliyor, setGonderiliyor] = useState(false);
 
@@ -50,9 +51,9 @@ export function ProductQuestions({ urunId }: { urunId: string }) {
       try {
         const yeni = await api.get<Sayfa>(`/urunler/${urunId}/sorular?page=${no}&pageSize=5`);
         setSayfa((onceki) => (no === 1 || !onceki ? yeni : { ...yeni, items: mergeById(onceki.items, yeni.items) }));
-        setYukHata(false);
+        setYukHata(null);
       } catch {
-        setYukHata(true);
+        setYukHata(no);
       }
     },
     [urunId]
@@ -95,10 +96,10 @@ export function ProductQuestions({ urunId }: { urunId: string }) {
         </Card>
       )}
 
-      {yukHata ? (
+      {yukHata !== null ? (
         <View style={{ gap: spacing.s }}>
           <Notice ton="kotu">Sorular yüklenemedi.</Notice>
-          <Button tur="ikincil" kucuk baslik="Tekrar dene" onPress={() => void yukle(sayfa ? sayfa.page + 1 : 1)} />
+          <Button tur="ikincil" kucuk baslik="Tekrar dene" onPress={() => void yukle(yukHata)} />
         </View>
       ) : null}
 

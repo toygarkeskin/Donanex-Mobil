@@ -1,14 +1,15 @@
-import { createElement } from "react";
+import { act, createElement } from "react";
 import ProductPage from "@/app/urun/[magaza]/[urun]";
 import { api } from "@/lib/api";
 import { press, render, waitFor } from "../support/render";
 
+let mockSlug = "ram-16-black";
 const mockReplace = jest.fn();
 const mockAdd = jest.fn(async () => {});
 
 jest.mock("expo-router", () => ({
   Stack: { Screen: () => null },
-  useLocalSearchParams: () => ({ magaza: "shop", urun: "ram-16-black" }),
+  useLocalSearchParams: () => ({ magaza: "shop", urun: mockSlug }),
   useRouter: () => ({ replace: mockReplace, push: jest.fn() }),
 }));
 jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ bottom: 0 }) }));
@@ -67,6 +68,22 @@ describe("product variants", () => {
     const screen = await open();
     await press(screen.radio("32"));
     expect(mockReplace).toHaveBeenCalledWith("/urun/shop/ram-32-black");
+  });
+
+  it("ignores the late answer of the variant shown before", async () => {
+    const answers: Record<string, (value: unknown) => void> = {};
+    get.mockImplementation((path: string) =>
+      path.startsWith("/products/") ? new Promise((resolve) => (answers[path] = resolve)) : Promise.resolve({ items: [] }),
+    );
+    mockSlug = "ram-16-black";
+    const screen = await render(createElement(ProductPage));
+    mockSlug = "ram-32-black";
+    await screen.rerender(createElement(ProductPage));
+    await act(async () => answers["/products/shop/ram-32-black"]({ ...product(3), name: "Yeni seçenek" }));
+    await act(async () => answers["/products/shop/ram-16-black"]({ ...product(3), name: "Eski seçenek" }));
+    mockSlug = "ram-16-black";
+    expect(screen.text()).toContain("Yeni seçenek");
+    expect(screen.text()).not.toContain("Eski seçenek");
   });
 
   it("falls back to a sibling with the chosen value when the exact combination is missing", async () => {

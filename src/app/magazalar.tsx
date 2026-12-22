@@ -4,7 +4,7 @@ import { FlatList, StyleSheet, Text, TextInput, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { api, queryString } from "@/lib/api";
-import { EmptyState, Loading } from "@/components/ui";
+import { EmptyState, Loading, LoadError } from "@/components/ui";
 import { BrandLogo } from "@/features/catalog/brand-logo";
 import { PressScale } from "@/components/motion";
 import { spacing, radius, colors } from "@/theme";
@@ -24,23 +24,29 @@ export default function Magazalar() {
   const [arama, setArama] = useState("");
   const [liste, setListe] = useState<Magaza[] | null>(null);
   const [hata, setHata] = useState("");
+  const [deneme, setDeneme] = useState(0);
 
   useEffect(() => {
+    // Önceki aramanın geç gelen yanıtı yenisinin üstüne yazmasın.
+    let iptal = false;
     // Her tuşta değil, yazma durunca: kısa bekleme isteği azaltıyor.
     const zaman = setTimeout(() => {
       api
         .get<{ items: Magaza[] }>(`/storefront/stores${queryString({ q: arama.trim() })}`)
         .then((r) => {
+          if (iptal) return;
           setListe(r.items);
           setHata("");
         })
         .catch((e) => {
-          setHata(errorMessage(e));
-          setListe((o) => o ?? []);
+          if (!iptal) setHata(errorMessage(e));
         });
     }, 250);
-    return () => clearTimeout(zaman);
-  }, [arama]);
+    return () => {
+      iptal = true;
+      clearTimeout(zaman);
+    };
+  }, [arama, deneme]);
 
   return (
     <FlatList
@@ -62,12 +68,23 @@ export default function Magazalar() {
               accessibilityLabel="Mağaza ara"
             />
           </View>
-          {hata ? <Text style={{ color: colors.kirmizi }}>{hata}</Text> : null}
+          {hata && liste ? <Text style={{ color: colors.kirmizi }}>{hata}</Text> : null}
         </View>
       }
       ListEmptyComponent={
         liste === null ? (
-          <Loading />
+          hata ? (
+            <LoadError
+              baslik="Mağazalar yüklenemedi"
+              mesaj={hata}
+              onTekrar={() => {
+                setHata("");
+                setDeneme((n) => n + 1);
+              }}
+            />
+          ) : (
+            <Loading />
+          )
         ) : (
           <EmptyState ikon="storefront-outline" baslik={arama ? "Aramanıza uygun mağaza yok" : "Henüz mağaza yok"} />
         )

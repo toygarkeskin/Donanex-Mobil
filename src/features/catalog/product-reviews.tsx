@@ -62,7 +62,8 @@ export function ProductReviews({ urunId, ozetGeldi }: { urunId: string; ozetGeld
   const { kullanici } = useSession();
   const mesaj = useToast();
   const [sayfa, setSayfa] = useState<Sayfa | null>(null);
-  const [yukHata, setYukHata] = useState(false);
+  /** Yüklenemeyen sayfanın numarası; "Tekrar dene" aynı sayfayı ister. */
+  const [yukHata, setYukHata] = useState<number | null>(null);
   const [formAcik, setFormAcik] = useState(false);
   const [puan, setPuan] = useState(0);
   const [metin, setMetin] = useState("");
@@ -71,7 +72,7 @@ export function ProductReviews({ urunId, ozetGeldi }: { urunId: string; ozetGeld
   /** Şikayet gerekçesi seçimi açık olan yorumun kimliği. */
   const [raporAcik, setRaporAcik] = useState<string | null>(null);
   /** Yorum hakkı sunucudan sorulur (yazma uçlarıyla aynı kural); uygulama kendi başına tahmin etmez. */
-  const [hak, setHak] = useState<{ canReview: boolean; hasReview: boolean; message: string } | null>(null);
+  const [hak, setHak] = useState<{ canReview: boolean; hasReview: boolean; message: string; review?: { rating: number; body: string } | null } | null>(null);
 
   const hakOku = useCallback(async () => {
     if (!kullanici) {
@@ -94,10 +95,10 @@ export function ProductReviews({ urunId, ozetGeldi }: { urunId: string; ozetGeld
       try {
         const yeni = await api.get<Sayfa>(`/urunler/${urunId}/yorumlar?page=${no}&pageSize=5`);
         setSayfa((onceki) => (no === 1 || !onceki ? yeni : { ...yeni, items: mergeById(onceki.items, yeni.items) }));
-        setYukHata(false);
+        setYukHata(null);
         ozetGeldi?.(yeni.summary);
       } catch {
-        setYukHata(true);
+        setYukHata(no);
       }
     },
     [urunId, ozetGeldi]
@@ -148,6 +149,15 @@ export function ProductReviews({ urunId, ozetGeldi }: { urunId: string; ozetGeld
     }
   }
 
+  /** Kişinin önceki yorumu forma gelir; yarım kalmış taslağın üstüne yazılmaz. */
+  function formuAc() {
+    if (hak?.review && !puan && !metin) {
+      setPuan(hak.review.rating);
+      setMetin(hak.review.body);
+    }
+    setFormAcik(true);
+  }
+
   async function gonder() {
     if (!puan) return mesaj("Lütfen bir puan seçin.", "hata");
     if (metin.trim().length < 10) return mesaj("Yorum en az 10 karakter olmalı.", "hata");
@@ -190,7 +200,7 @@ export function ProductReviews({ urunId, ozetGeldi }: { urunId: string; ozetGeld
           Değerlendirmeler {sayfa?.total ? `(${sayfa.total})` : ""}
         </Text>
         {kullanici && !formAcik && hak?.canReview ? (
-          <Button kucuk tur="ikincil" baslik={hak.hasReview ? "Yorumumu düzenle" : "Yorum yaz"} ikon="create-outline" onPress={() => setFormAcik(true)} />
+          <Button kucuk tur="ikincil" baslik={hak.hasReview ? "Yorumumu düzenle" : "Yorum yaz"} ikon="create-outline" onPress={formuAc} />
         ) : null}
         {!kullanici ? <Button kucuk tur="ikincil" baslik="Yorum için giriş yap" onPress={() => router.push("/giris")} /> : null}
       </View>
@@ -220,7 +230,6 @@ export function ProductReviews({ urunId, ozetGeldi }: { urunId: string; ozetGeld
 
       {formAcik ? (
         <Card style={{ gap: spacing.m }}>
-          {/* Sunucu "bu yorum benim" bilgisini vermiyor; eski metin forma getirilemez. */}
           {hak?.hasReview ? <Notice>Yazacağınız yeni puan ve metin, önceki yorumunuzun yerine geçer.</Notice> : null}
           <Text style={st.etiket}>Puanınız</Text>
           <StarPicker deger={puan} degisti={setPuan} />
@@ -263,10 +272,10 @@ export function ProductReviews({ urunId, ozetGeldi }: { urunId: string; ozetGeld
         </Card>
       ) : null}
 
-      {yukHata ? (
+      {yukHata !== null ? (
         <View style={{ gap: spacing.s }}>
           <Notice ton="kotu">Yorumlar yüklenemedi.</Notice>
-          <Button tur="ikincil" kucuk baslik="Tekrar dene" onPress={() => void yukle(sayfa ? sayfa.page + 1 : 1)} />
+          <Button tur="ikincil" kucuk baslik="Tekrar dene" onPress={() => void yukle(yukHata)} />
         </View>
       ) : null}
 

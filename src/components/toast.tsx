@@ -27,7 +27,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       if (Platform.OS === "ios") AccessibilityInfo.announceForAccessibility(metin);
       Animated.timing(opaklik, { toValue: 1, duration: 150, useNativeDriver: YEREL_SURUCU }).start();
       zaman.current = setTimeout(() => {
-        Animated.timing(opaklik, { toValue: 0, duration: 200, useNativeDriver: YEREL_SURUCU }).start(() => setMesaj(null));
+        Animated.timing(opaklik, { toValue: 0, duration: 200, useNativeDriver: YEREL_SURUCU }).start(({ finished }) => {
+          // Kaybolurken yeni mesaj geldiyse o silinmez.
+          if (finished) setMesaj(null);
+        });
       }, 3200);
     },
     [opaklik]
