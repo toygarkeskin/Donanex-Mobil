@@ -6,6 +6,7 @@ import { PressScale, useReducedMotion } from "@/components/motion";
 import { useScrollValue } from "@/components/scroll-motion";
 import { imageSource } from "@/lib/server";
 import { webPathToRoute } from "@/lib/page-content";
+import { freshProductListRoute } from "@/lib/product-list-route";
 import { spacing, radius, colors } from "@/theme";
 
 export interface Category {
@@ -109,7 +110,7 @@ export function HomeSlider({ kategoriler, bannerlar }: { kategoriler: Category[]
         <Animated.View style={{ transform: [{ scale: ara(index, [0.92, 1, 0.92]) ?? 1 }] }}>
         <PressScale
           style={[st.slayt, { width: genislik }]}
-          onPress={() => router.push((item.hedef ?? (item.kategori ? `/urunler?kategori=${item.kategori}` : "/urunler")) as never)}
+          onPress={() => router.push(freshProductListRoute(item.hedef ?? (item.kategori ? `/urunler?kategori=${item.kategori}` : "/urunler")) as never)}
           accessibilityRole="link"
           accessibilityLabel={`${item.baslik}. ${item.dugme}`}
         >

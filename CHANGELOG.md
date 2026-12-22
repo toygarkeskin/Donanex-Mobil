@@ -4,6 +4,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Security
+- Build and test tools use patched `plist` and `parse5` versions. Neither is part of the app.
+
+### Fixed
+- Security, address and checkout screens show an error with a retry button when loading fails, instead of loading forever or claiming the list is empty.
+- Choosing the same category on the home screen again applies it in the product list.
+- The unread notification count is refreshed when returning to the home screen.
+- A new sign-in starts with the e-mailed code even if the previous attempt used a recovery code.
+- Editing a review says that the new text replaces the old one.
+
 ## [1.0.0] - 2026-12-19
 
 The tag now matches the version in `app.json` and `package.json`. Source code only:

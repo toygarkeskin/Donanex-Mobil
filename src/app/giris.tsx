@@ -62,6 +62,9 @@ export default function Giris() {
       if (!sonuc) return bitti();
       setBekleyen(sonuc);
       setKod("");
+      // Her yeni giriş e-posta koduyla başlar; önceki denemenin kurtarma ekranı kalmaz.
+      setKurtarma(false);
+      setKurtarmaKodu("");
       setBekleme(30);
       setTimeout(() => kodAlani.current?.focus(), 250);
     } catch (e) {

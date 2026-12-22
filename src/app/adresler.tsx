@@ -6,7 +6,7 @@ import { Redirect } from "expo-router";
 import { api } from "@/lib/api";
 import { useSession } from "@/features/auth/session";
 import { useToast } from "@/components/toast";
-import { Field, EmptyState, Button, Card, Loading } from "@/components/ui";
+import { Field, EmptyState, Button, Card, Loading, LoadError } from "@/components/ui";
 import { spacing, colors } from "@/theme";
 
 interface Adres {
@@ -28,16 +28,18 @@ export default function Adresler() {
   const { kullanici, hazir } = useSession();
   const mesaj = useToast();
   const [liste, setListe] = useState<Adres[] | null>(null);
+  const [hata, setHata] = useState("");
   const [duzenlenen, setDuzenlenen] = useState<string | "yeni" | null>(null);
   const [form, setForm] = useState<Form>(BOS);
   const [kaydediliyor, setKaydediliyor] = useState(false);
 
   const yukle = useCallback(async () => {
+    setHata("");
     try {
       setListe((await api.get<{ items: Adres[] }>("/me/addresses")).items);
     } catch (e) {
+      setHata(errorMessage(e));
       mesaj(errorMessage(e), "hata");
-      setListe((o) => o ?? []);
     }
   }, [mesaj]);
 
@@ -46,7 +48,9 @@ export default function Adresler() {
   }, [kullanici, yukle]);
 
   if (hazir && !kullanici) return <Redirect href="/giris" />;
-  if (!liste) return <Loading />;
+  // "Adresiniz yok" yalnızca sunucu boş liste döndürünce söylenir.
+  if (!liste)
+    return hata ? <LoadError baslik="Adresler yüklenemedi" mesaj={hata} onTekrar={() => void yukle()} /> : <Loading />;
 
   const alan = (ad: keyof Form) => (deger: string) => setForm((f) => ({ ...f, [ad]: deger }));
 

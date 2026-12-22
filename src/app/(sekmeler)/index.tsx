@@ -2,11 +2,12 @@ import { errorMessage } from "@/lib/errors";
 import { useCallback, useEffect, useState } from "react";
 import { Animated, FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
 import { Image } from "expo-image";
-import { useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { api } from "@/lib/api";
 import { imageSource } from "@/lib/server";
+import { freshProductListRoute } from "@/lib/product-list-route";
 import { useSession } from "@/features/auth/session";
 import { HomeSlider, type Banner, type Category } from "@/features/catalog/home-slider";
 import { SectionHeader, EmptyState, Button, Loading } from "@/components/ui";
@@ -93,16 +94,20 @@ export default function AnaSayfa() {
     void yukle();
   }, [yukle]);
 
-  useEffect(() => {
+  const okunmamisOku = useCallback(() => {
     if (!kullanici) return;
     api
       .get<{ unread: number }>("/me/notifications/unread-count")
       .then((r) => setOkunmamis(r.unread ?? 0))
       .catch(() => {});
-  }, [kullanici, durum]);
+  }, [kullanici]);
+
+  // Bildirimler okunup dönülünce rozet eski sayıda kalmasın.
+  useFocusEffect(okunmamisOku);
 
   async function yenile() {
     setYenileniyor(true);
+    okunmamisOku();
     await yukle();
     setYenileniyor(false);
   }
@@ -188,7 +193,7 @@ export default function AnaSayfa() {
               <PressScale
                 oran={0.94}
                 style={st.kategori}
-                onPress={() => router.push(`/urunler?kategori=${item.slug}`)}
+                onPress={() => router.push(freshProductListRoute(`/urunler?kategori=${item.slug}`) as never)}
                 accessibilityRole="link"
                 accessibilityLabel={`${item.name}, ${item.productCount} ürün`}
               >
@@ -213,7 +218,7 @@ export default function AnaSayfa() {
               baslik="Son gelenler."
               ek="Rafta yeni."
               sag={
-                <Pressable onPress={() => router.push("/urunler?siralama=newest")} hitSlop={12} accessibilityRole="link">
+                <Pressable onPress={() => router.push(freshProductListRoute("/urunler?kategori=&siralama=newest") as never)} hitSlop={12} accessibilityRole="link">
                   <Text style={st.tumu}>Tümü</Text>
                 </Pressable>
               }

@@ -17,7 +17,7 @@ import { rememberPlacedOrder } from "@/features/orders/placed-order";
 import { useSession } from "@/features/auth/session";
 import { useCart } from "@/features/cart/cart";
 import { useToast } from "@/components/toast";
-import { Field, EmptyState, Button, Card, Notice } from "@/components/ui";
+import { Field, EmptyState, Button, Card, Notice, LoadError } from "@/components/ui";
 import { spacing, radius, colors } from "@/theme";
 
 interface Kupon {
@@ -185,6 +185,10 @@ export default function Odeme() {
       setGonderiliyor(false);
     }
   }
+
+  // Okunamayan sepet boş sayılmaz.
+  if (sepet.yuklendi && sepet.hata && !sepet.items.length)
+    return <LoadError baslik="Sepet yüklenemedi" mesaj={sepet.hata} onTekrar={() => void sepet.yukle()} />;
 
   if (sepet.yuklendi && !sepet.items.length)
     return (
