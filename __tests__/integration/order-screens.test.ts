@@ -1,4 +1,5 @@
 import { createElement } from "react";
+import { Alert } from "react-native";
 import Orders from "@/app/siparisler/index";
 import OrderPage from "@/app/siparisler/[no]";
 import ReturnRequest from "@/app/iade-talebi";
@@ -88,6 +89,38 @@ describe("order page", () => {
     const screen = await render(createElement(OrderPage));
     await press(screen.button("Ödemeye devam et"));
     expect(mockPush).toHaveBeenCalledWith("/odeme/o1");
+  });
+
+  const pack = (status: string) => ({ ...order().packages[0], id: status, status });
+
+  it.each([
+    ["pending_payment", ["pending"], true],
+    ["paid", ["pending"], true],
+    ["paid", ["shipped", "preparing"], true],
+    ["paid", ["shipped"], false],
+    ["completed", ["delivered", "cancelled"], false],
+    ["cancelled", ["cancelled"], false],
+  ])("%s order with %j packages can be cancelled: %s", async (status, packages, cancellable) => {
+    get.mockResolvedValue(order({ status, packages: packages.map(pack) }));
+    const screen = await render(createElement(OrderPage));
+    expect(!!screen.button("Siparişi iptal et")).toBe(cancellable);
+    expect(!!screen.button("Ödemeye devam et")).toBe(status === "pending_payment");
+  });
+
+  it("cancels after a confirmation that names what stays", async () => {
+    const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+    get.mockResolvedValueOnce(order({ status: "paid", packages: [pack("shipped"), pack("preparing")] }));
+    get.mockResolvedValue(order({ status: "paid", packages: [pack("shipped"), pack("cancelled")] }));
+    post.mockResolvedValue({});
+    const screen = await render(createElement(OrderPage));
+    await press(screen.button("Siparişi iptal et"));
+    expect(post).not.toHaveBeenCalled();
+    expect(alert.mock.calls[0][1]).toContain("yalnızca kargoya verilmemiş paketleri");
+
+    alert.mock.calls[0][2]?.find((b) => b.text === "İptal et")?.onPress?.();
+    await waitFor(() => expect(screen.button("Siparişi iptal et")).toBeUndefined());
+    expect(post).toHaveBeenCalledWith("/me/orders/o1/cancel");
+    alert.mockRestore();
   });
 
   it("says an unknown order does not exist", async () => {

@@ -38,15 +38,32 @@ describe("brand initials", () => {
 });
 
 describe("notifications", () => {
-  it("opens the ticket list from a support notification", async () => {
+  const tap = async (url: string) => {
     post.mockResolvedValue({});
-    get.mockResolvedValue({
-      unread: 1,
-      items: [{ id: "n1", title: "Destek yanıtı", url: "/hesabim/talepler", createdAt: "2026-12-01T10:00:00Z" }],
-    });
+    get.mockResolvedValue({ unread: 1, items: [{ id: "n1", title: "Bildirim başlığı", url, createdAt: "2026-12-01T10:00:00Z" }] });
     const screen = await render(createElement(Notifications));
-    await waitFor(() => expect(screen.button("Destek yanıtı")).toBeDefined());
-    await press(screen.button("Destek yanıtı"));
-    expect(mockPush).toHaveBeenCalledWith("/talepler");
+    await waitFor(() => expect(screen.button("Bildirim başlığı")).toBeDefined());
+    await press(screen.button("Bildirim başlığı"));
+  };
+
+  // Every customer address the server writes into a notification.
+  it.each([
+    ["/hesabim/talepler", "/talepler"],
+    ["/hesabim/ayarlar", "/ayarlar"],
+    ["/hesabim/guvenlik", "/guvenlik"],
+    ["/hesabim/magaza-basvurusu", "/magaza-basvurusu"],
+    ["/hesabim/siparisler", "/siparisler"],
+    ["/hesabim/siparisler/PZ-2026-000001", "/siparisler/PZ-2026-000001"],
+    ["/hesabim", "/siparisler"],
+    ["/urunler/shop/mouse#sorular", "/urun/shop/mouse"],
+  ])("%s opens %s", async (url, route) => {
+    await tap(url);
+    expect(mockPush).toHaveBeenCalledWith(route);
+  });
+
+  it("only marks a store panel notification as read", async () => {
+    await tap("/magaza/s1/siparisler/PZ-2026-000001");
+    expect(post).toHaveBeenCalledWith("/me/notifications/n1/read");
+    expect(mockPush).not.toHaveBeenCalled();
   });
 });

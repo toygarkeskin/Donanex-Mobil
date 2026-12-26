@@ -16,6 +16,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Notifications, points and stores show an error with a retry button when loading fails.
 - A failed refresh keeps the loaded home screen; late answers of an earlier variant or store search are ignored.
 - A cancelled order is no longer shown as a failed payment.
+- Banner links to the product list apply their search, store, brand, price, stock and sort filters; each one can be removed on the screen. A link from the home screen replaces the previous search and filters, as on the website.
+- Pages added in the web panel open in the app, with a retry button when loading fails.
+- Settings, security, store application and order list notifications open their screen.
+- A paid order can be cancelled while a package has not been shipped, as on the website.
 
 ## [1.0.0] - 2026-12-19
 

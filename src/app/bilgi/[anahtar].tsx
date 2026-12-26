@@ -2,35 +2,64 @@ import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { INFO_PAGES, type InfoPage as BilgiIcerigi } from "@/content/info-pages";
-import { api } from "@/lib/api";
+import { api, isNotFound } from "@/lib/api";
+import { errorMessage } from "@/lib/errors";
 import { parsePageContent } from "@/lib/page-content";
-import { EmptyState, Notice } from "@/components/ui";
+import { EmptyState, Loading, LoadError, Notice } from "@/components/ui";
 import { spacing, colors } from "@/theme";
 
-/** Tek bilgilendirme sayfası; metin web'dekiyle aynı kaynaktan (bkz. content/info-pages). */
+/**
+ * Tek bilgilendirme sayfası; metin web'dekiyle aynı kaynaktan (bkz. content/info-pages).
+ * Panelden açılan ek sayfanın (web'de /sayfa/<adres>) koddaki metni yoktur.
+ */
 export default function BilgiSayfasi() {
   const { anahtar } = useLocalSearchParams<{ anahtar: string }>();
-  const varsayilan = INFO_PAGES[anahtar];
   // Panelden yayınlanmış metin varsa o; yoksa (404/ağ hatası) koddaki varsayılan.
-  const [yayinda, setYayinda] = useState<{ anahtar: string; sayfa: BilgiIcerigi } | null>(null);
+  const [sonuc, setSonuc] = useState<{ anahtar: string; sayfa?: BilgiIcerigi; hata?: string } | null>(null);
+  const [deneme, setDeneme] = useState(0);
   useEffect(() => {
     let iptal = false;
     api
       .get<{ title: string; description?: string | null; body: string }>(`/pages/${encodeURIComponent(anahtar)}`)
       .then((v) => {
-        if (iptal || !v?.title) return;
-        setYayinda({
+        if (iptal) return;
+        setSonuc({
           anahtar,
-          sayfa: { baslik: v.title, aciklama: v.description ?? undefined, bolumler: parsePageContent(v.body), ornekMetin: false }
+          sayfa: v?.title
+            ? { baslik: v.title, aciklama: v.description ?? undefined, bolumler: parsePageContent(v.body), ornekMetin: false }
+            : undefined
         });
       })
-      .catch(() => {});
+      .catch((e) => {
+        if (!iptal) setSonuc({ anahtar, hata: isNotFound(e) ? undefined : errorMessage(e) });
+      });
     return () => {
       iptal = true;
     };
-  }, [anahtar]);
-  const sayfa = yayinda?.anahtar === anahtar ? yayinda.sayfa : varsayilan;
-  if (!sayfa) return <EmptyState ikon="information-circle-outline" baslik="Sayfa bulunamadı" />;
+  }, [anahtar, deneme]);
+  const guncel = sonuc?.anahtar === anahtar ? sonuc : null;
+  const sayfa = guncel?.sayfa ?? INFO_PAGES[anahtar];
+  if (!sayfa) {
+    if (!guncel) return <Loading />;
+    if (guncel.hata)
+      return (
+        <LoadError
+          baslik="Sayfa yüklenemedi"
+          mesaj={guncel.hata}
+          onTekrar={() => {
+            setSonuc(null);
+            setDeneme((d) => d + 1);
+          }}
+        />
+      );
+    return (
+      <EmptyState
+        ikon="information-circle-outline"
+        baslik="Sayfa bulunamadı"
+        aciklama="Bu sayfa kaldırılmış ya da henüz yayınlanmamış olabilir."
+      />
+    );
+  }
 
   return (
     <>

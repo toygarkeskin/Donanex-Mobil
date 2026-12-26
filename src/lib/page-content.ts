@@ -43,6 +43,21 @@ export function parsePageContent(metin: unknown): InfoSection[] {
 }
 
 /**
+ * Web'deki ürün listesi süzgeçlerinin uygulamadaki adı. Uygulamada `ara` arama
+ * kutusunu açar, aranan metin `q` ile gider. Burada olmayan ad (ör. `sayfa`) atılır.
+ */
+const SUZGEC_ADLARI = new Map([
+  ["ara", "q"],
+  ["kategori", "kategori"],
+  ["magaza", "magaza"],
+  ["marka", "marka"],
+  ["min", "min"],
+  ["max", "max"],
+  ["stokta", "stokta"],
+  ["sirala", "siralama"],
+]);
+
+/**
  * Banner bağlantısı site içi web yoludur; uygulamadaki ekran yoluna çevirilir.
  * Tanınmayan yol null döner (banner tıklanınca ürün listesine gidilir).
  */
@@ -50,13 +65,18 @@ export function webPathToRoute(
   yol: string | null | undefined,
 ): string | null {
   if (!yol || !yol.startsWith("/") || yol.startsWith("//")) return null;
-  const govde = yol.split(/[?#]/)[0];
-  const sorgu = yol.includes("?") ? yol.split("?")[1].split("#")[0] : "";
-  const ek = sorgu ? `?${sorgu}` : "";
+  const [, govde, sorgu = ""] = yol.match(/^([^?#]*)(?:\?([^#]*))?/)!;
   const p = govde.replace(/\/+$/, "") || "/";
   let m: RegExpMatchArray | null;
   if (p === "/") return "/";
-  if (p === "/urunler") return `/urunler${ek}`;
+  if (p === "/urunler") {
+    const suzgecler = sorgu.split("&").flatMap((parca) => {
+      const [, ad = "", deger] = parca.match(/^([^=]*)=(.+)$/) ?? [];
+      const yeniAd = SUZGEC_ADLARI.get(ad);
+      return yeniAd ? [`${yeniAd}=${deger}`] : [];
+    });
+    return suzgecler.length ? `/urunler?${suzgecler.join("&")}` : "/urunler";
+  }
   if ((m = p.match(/^\/urunler\/([^/]+)\/([^/]+)$/)))
     return `/urun/${m[1]}/${m[2]}`;
   if (p === "/magazalar") return "/magazalar";
@@ -70,5 +90,7 @@ export function webPathToRoute(
     ))
   )
     return `/bilgi/${m[1]}`;
+  // Panelden açılan ek sayfa.
+  if ((m = p.match(/^\/sayfa\/([a-z0-9-]+)$/))) return `/bilgi/${m[1]}`;
   return null;
 }

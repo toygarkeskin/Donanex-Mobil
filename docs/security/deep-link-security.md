@@ -10,6 +10,6 @@ app can register the same one.
 | Actions from parameters | Opening a link alone places, cancels or deletes nothing and does not change the server; each needs a tap |
 | Server address | The `sunucu` screen does not take the address from a link |
 | Protected screens | Redirect to sign-in without a session; authorization is checked by the server |
-| Links in notifications and banners | Only known relative website paths are mapped to screens (`webPathToRoute`, tested) |
+| Links in notifications and banners | Only known relative website paths and product filters are mapped to screens (`webPathToRoute`, tested) |
 
 Universal Links and Android App Links are not configured; they need a domain.
