@@ -5,7 +5,7 @@ tested, the screens are not.
 
 | Capability | Notes |
 |---|---|
-| Orders | History and detail, cancellation |
+| Orders | History and detail; packages not yet shipped can be cancelled |
 | Returns | Only for delivered quantities still returnable |
 | Warranty | Claims within the warranty period |
 | Notifications | In-app list and preferences; no push |

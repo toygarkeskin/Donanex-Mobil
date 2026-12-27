@@ -4,6 +4,7 @@ import { Tabs, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { api, queryString } from "@/lib/api";
+import { readProductListFilters } from "@/lib/product-list-route";
 import { EmptyState, Loading, LoadError } from "@/components/ui";
 import { SlideUp } from "@/components/motion";
 import { ScrollItem, useScrollValue } from "@/components/scroll-motion";
@@ -18,31 +19,38 @@ import { spacing, radius, colors } from "@/theme";
 const SIRALAR = [
   { deger: "newest", etiket: "En yeni" },
   { deger: "price_asc", etiket: "Fiyat artan" },
-  { deger: "price_desc", etiket: "Fiyat azalan" }
+  { deger: "price_desc", etiket: "Fiyat azalan" },
+  { deger: "name_asc", etiket: "İsme göre" }
 ] as const;
 
 /** Izgaranın üstündeki "… ürün" satırının yaklaşık boyu. */
 const LISTE_BASI = 42;
 
-function Cip({ secili, etiket, onPress }: { secili: boolean; etiket: string; onPress: () => void }) {
+/** `kaldir`: seçim değil, dokununca kalkan filtre. */
+function Cip({ secili, etiket, kaldir, onPress }: { secili?: boolean; etiket: string; kaldir?: boolean; onPress: () => void }) {
   return (
     <Pressable
       onPress={onPress}
       style={[st.cip, secili && st.cipSecili]}
       accessibilityRole="button"
-      accessibilityState={{ selected: secili }}
+      accessibilityLabel={kaldir ? `${etiket} filtresini kaldır` : undefined}
+      accessibilityState={kaldir ? undefined : { selected: !!secili }}
     >
       <Text style={[st.cipYazi, secili && { color: colors.beyaz }]}>{etiket}</Text>
+      {kaldir ? <Ionicons name="close" size={16} color={colors.murekkep500} /> : null}
     </Pressable>
   );
 }
 
 export default function Urunler() {
-  const params = useLocalSearchParams<{ kategori?: string; siralama?: string; ara?: string; q?: string; an?: string }>();
-  const [aranan, setAranan] = useState(params.q ?? "");
-  const [arama, setArama] = useState(params.q ?? "");
-  const [kategori, setKategori] = useState<string | null>(params.kategori ?? null);
-  const [siralama, setSiralama] = useState<string>(params.siralama ?? "newest");
+  const params = useLocalSearchParams();
+  const adres = readProductListFilters(params);
+  const [aranan, setAranan] = useState(adres.q);
+  const [arama, setArama] = useState(adres.q);
+  const [kategori, setKategori] = useState<string | null>(adres.kategori || null);
+  const [siralama, setSiralama] = useState(adres.siralama);
+  const [ek, setEk] = useState(adres.ek);
+  const { magaza, marka, min, max, stokta } = ek;
   const [kategoriler, setKategoriler] = useState<Category[]>([]);
   const [siralamaAcik, setSiralamaAcik] = useState(false);
   const alt = useSafeAreaInsets().bottom;
@@ -53,11 +61,23 @@ export default function Urunler() {
   const [kartBoyu, setKartBoyu] = useState(0);
   const aramaKutusu = useRef<ComponentRef<typeof TextInput>>(null);
 
-  // Ana sayfadan gelen kategori / sıralama / arama isteği.
-  useEffect(() => {
-    if (params.kategori !== undefined) setKategori(params.kategori || null);
-    if (params.siralama) setSiralama(params.siralama);
-  }, [params.kategori, params.siralama, params.ara, params.an]);
+  // Sekme açık kalır: yeni bir adresle gelince süzgeçler, web'deki gibi, adresten baştan kurulur.
+  const ziyaret = JSON.stringify(params);
+  const [islenen, setIslenen] = useState(ziyaret);
+  if (ziyaret !== islenen) {
+    setIslenen(ziyaret);
+    // Parametresiz gelişte (ör. boş sepetten) liste bırakıldığı gibi kalır.
+    if (ziyaret !== "{}") {
+      setKategori(adres.kategori || null);
+      setEk(adres.ek);
+      // Arama düğmesi yazılan metni ve sıralamayı korur.
+      if (!params.ara) {
+        setAranan(adres.q);
+        setArama(adres.q);
+        setSiralama(adres.siralama);
+      }
+    }
+  }
 
   useEffect(() => {
     if (!params.ara) return;
@@ -77,14 +97,43 @@ export default function Urunler() {
 
   const getir = useCallback(
     (no: number) =>
-      api.get<Page<Product>>(`/products${queryString({ q: arama || null, category: kategori, sort: siralama, page: no, pageSize: 20 })}`),
-    [arama, kategori, siralama]
+      api.get<Page<Product>>(
+        `/products${queryString({
+          q: arama,
+          category: kategori,
+          store: magaza,
+          brand: marka,
+          minPrice: min,
+          maxPrice: max,
+          inStock: stokta,
+          sort: siralama,
+          page: no,
+          pageSize: 20
+        })}`
+      ),
+    [arama, kategori, magaza, marka, min, max, stokta, siralama]
   );
   const { liste, toplam, hata, ekYukleniyor, yenile, devami, tekrarDene } = usePaginatedList(getir);
 
   useEffect(() => {
     void yenile();
   }, [yenile]);
+
+  // Mağaza ve marka adı ürünlerden okunur; yeni liste yüklenirken ad kaybolmasın diye son dolu liste tutulur.
+  const [sonListe, setSonListe] = useState(liste);
+  if (liste?.length && liste !== sonListe) setSonListe(liste);
+  const etiketler: Record<keyof typeof ek, (deger: string) => string> = {
+    magaza: (d) => sonListe?.find((u) => u.storeSlug === d)?.storeName ?? d,
+    marka: (d) => sonListe?.find((u) => u.brandSlug === d)?.brandName ?? d,
+    min: (d) => `En az ${d} ₺`,
+    max: (d) => `En çok ${d} ₺`,
+    stokta: () => "Stokta olanlar"
+  };
+  const ekFiltreler = (Object.keys(ek) as (keyof typeof ek)[]).flatMap((tur) =>
+    ek[tur].split(",").filter(Boolean).map((deger) => ({ tur, deger }))
+  );
+  const filtreyiKaldir = (tur: keyof typeof ek, deger: string) =>
+    setEk((e) => ({ ...e, [tur]: e[tur].split(",").filter((d) => d !== deger).join(",") }));
 
   return (
     <View style={{ flex: 1 }}>
@@ -143,9 +192,16 @@ export default function Urunler() {
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={st.cipler}>
           <Cip secili={!kategori} etiket="Tümü" onPress={() => setKategori(null)} />
           {kategoriler.map((k) => (
-            <Cip key={k.id} secili={kategori === k.slug} etiket={k.name} onPress={() => setKategori(k.slug)} />
+            <Cip key={k.id} secili={!!kategori?.split(",").includes(k.slug)} etiket={k.name} onPress={() => setKategori(k.slug)} />
           ))}
         </ScrollView>
+        {ekFiltreler.length ? (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={st.cipler}>
+            {ekFiltreler.map(({ tur, deger }) => (
+              <Cip key={`${tur}:${deger}`} kaldir etiket={etiketler[tur](deger)} onPress={() => filtreyiKaldir(tur, deger)} />
+            ))}
+          </ScrollView>
+        ) : null}
       </View>
 
       {!liste && !hata ? <Loading /> : null}
@@ -183,7 +239,13 @@ export default function Urunler() {
             <EmptyState
               ikon="search-outline"
               baslik="Sonuç bulunamadı"
-              aciklama={arama ? `"${arama}" için ürün yok. Başka bir kelime deneyin.` : "Bu kategoride henüz ürün yok."}
+              aciklama={
+                ekFiltreler.length
+                  ? "Filtreleri kaldırmayı ya da farklı bir arama yapmayı deneyin."
+                  : arama
+                    ? `"${arama}" için ürün yok. Başka bir kelime deneyin.`
+                    : "Bu kategoride henüz ürün yok."
+              }
             />
           }
           ListFooterComponent={<ListFooter yukleniyor={ekYukleniyor} hata={hata} onTekrar={tekrarDene} />}
@@ -218,7 +280,9 @@ const st = StyleSheet.create({
     height: 38,
     borderRadius: radius.tam,
     backgroundColor: colors.beyaz,
-    justifyContent: "center"
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6
   },
   cipSecili: { backgroundColor: colors.murekkep900 },
   cipYazi: { fontSize: 14, fontWeight: "600", color: colors.murekkep700 },

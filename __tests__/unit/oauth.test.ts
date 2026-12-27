@@ -41,6 +41,17 @@ describe("bildirim bağlantısı", () => {
   it("web yolunu uygulama ekranına çevirir", () => {
     expect(webPathToRoute("/urunler/magaza/urun")).toBe("/urun/magaza/urun");
     expect(webPathToRoute("/markalar/x")).toBe("/marka/x");
+    expect(webPathToRoute("/sayfa/kis-kampanyasi")).toBe("/bilgi/kis-kampanyasi");
+  });
+
+  it("ürün listesi süzgeçlerini uygulamadaki adlarına çevirir, bilinmeyeni atar", () => {
+    expect(webPathToRoute("/urunler")).toBe("/urunler");
+    expect(webPathToRoute("/urunler?kategori=mouse#liste")).toBe("/urunler?kategori=mouse");
+    expect(webPathToRoute("/urunler?ara=oyuncu+mouse&sirala=price_asc")).toBe("/urunler?q=oyuncu+mouse&siralama=price_asc");
+    expect(webPathToRoute("/urunler?magaza=a&marka=b,c&min=1&max=2&stokta=true")).toBe(
+      "/urunler?magaza=a&marka=b,c&min=1&max=2&stokta=true",
+    );
+    expect(webPathToRoute("/urunler?sayfa=3&an=1&constructor=x&marka=")).toBe("/urunler");
   });
 
   it("dış adresi ve bilinmeyen yolu açmaz", () => {

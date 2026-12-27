@@ -18,6 +18,16 @@ interface Bildirim {
   createdAt: string;
 }
 
+/** Hesap bölümünün ekranları; web'de /hesabim da Siparişlerim'i açar. */
+const HESAP_EKRANLARI: Record<string, string> = {
+  "/hesabim": "/siparisler",
+  "/hesabim/siparisler": "/siparisler",
+  "/hesabim/talepler": "/talepler",
+  "/hesabim/ayarlar": "/ayarlar",
+  "/hesabim/guvenlik": "/guvenlik",
+  "/hesabim/magaza-basvurusu": "/magaza-basvurusu"
+};
+
 /*
  * Bildirimlerdeki adresler web sitesinin adresleri. Uygulamada karşılığı
  * olanlar uygulama ekranına çevriliyor; olmayanlar (ör. mağaza paneli)
@@ -30,8 +40,7 @@ function uygulamaAdresi(url?: string | null): string | null {
   if (m) return `/urun/${m[1]}/${m[2]}`;
   m = yol.match(/\/siparisler\/([^/?]+)$/);
   if (m && yol.startsWith("/hesabim")) return `/siparisler/${m[1]}`;
-  if (yol === "/hesabim/talepler") return "/talepler";
-  return null;
+  return HESAP_EKRANLARI[yol] ?? null;
 }
 
 export default function Bildirimler() {

@@ -10,6 +10,9 @@ import { EmptyState, Button, Notice, Loading, LoadError } from "@/components/ui"
 import { OrderDetail, type Order } from "@/features/orders/order-detail";
 import { spacing } from "@/theme";
 
+/** Müşteri kargoya verilmemiş paketi iptal edebilir (sunucudaki kuralla aynı). */
+const IPTAL_EDILEBILIR = ["pending", "preparing"];
+
 export default function SiparisSayfasi() {
   const { no } = useLocalSearchParams<{ no: string }>();
   const router = useRouter();
@@ -51,8 +54,14 @@ export default function SiparisSayfasi() {
     setIptalEdiliyor(true);
     try {
       await api.post(`/me/orders/${siparis.id}/cancel`);
-      setSiparis(await api.get<Order>(`/me/orders/${no}`));
-      mesaj("Sipariş iptal edildi, stok iade edildi.", "basari");
+      const yeni = await api.get<Order>(`/me/orders/${no}`);
+      setSiparis(yeni);
+      mesaj(
+        yeni.status === "cancelled"
+          ? "Sipariş iptal edildi, stok iade edildi."
+          : "Kargoya verilmemiş paketler iptal edildi, stok iade edildi.",
+        "basari"
+      );
     } catch (e) {
       mesaj(errorMessage(e), "hata");
     } finally {
@@ -61,9 +70,13 @@ export default function SiparisSayfasi() {
   }
 
   function iptalSor() {
+    // Kargodaki ya da teslim edilmiş paket iptal edilmez; onayda bu açıkça yazar.
+    const tamami = siparis?.packages.every((p) => p.status === "cancelled" || IPTAL_EDILEBILIR.includes(p.status));
     confirmAction(
       "Siparişi iptal et",
-      `${siparis?.orderNumber} numaralı sipariş iptal edilecek. Bu işlem geri alınamaz.`,
+      tamami
+        ? `${siparis?.orderNumber} numaralı sipariş iptal edilecek. Bu işlem geri alınamaz.`
+        : `${siparis?.orderNumber} numaralı siparişin yalnızca kargoya verilmemiş paketleri iptal edilecek. Bu işlem geri alınamaz.`,
       "İptal et",
       () => void iptal()
     );
@@ -104,8 +117,10 @@ export default function SiparisSayfasi() {
             edilir ve ürünler stoğa geri döner.
           </Notice>
           <Button baslik="Ödemeye devam et" onPress={() => router.push(`/odeme/${siparis.id}`)} />
-          <Button baslik="Siparişi iptal et" tur="tehlike" yukleniyor={iptalEdiliyor} onPress={iptalSor} />
         </>
+      ) : null}
+      {siparis.packages.some((p) => IPTAL_EDILEBILIR.includes(p.status)) ? (
+        <Button baslik="Siparişi iptal et" tur="tehlike" yukleniyor={iptalEdiliyor} onPress={iptalSor} />
       ) : null}
     </ScrollView>
   );

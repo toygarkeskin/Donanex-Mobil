@@ -7,7 +7,7 @@ hand since the restructure.
 | Screen | What it does |
 |---|---|
 | Home | Slider, banners, categories, recommendations |
-| Products | Search, category filter, paging |
+| Products | Search, category filter, sorting, paging; store, brand, price and stock filters come from links |
 | Product | Gallery, variants, stock, reviews with photos, questions and answers, similar products, favourites |
 | Stores, store, brand | Listings by seller or brand |
 
