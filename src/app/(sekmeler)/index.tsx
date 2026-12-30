@@ -18,6 +18,8 @@ import { followScroll } from "@/components/tab-bar-state";
 import { PressScale } from "@/components/motion";
 import { useTabBarSpace } from "@/components/tab-bar";
 import { BrandLogo } from "@/features/catalog/brand-logo";
+import { NewYearBanner, NewYearHat, NewYearLights } from "@/features/new-year/decorations";
+import { useNewYear } from "@/features/new-year/new-year";
 import { spacing, radius, colors } from "@/theme";
 
 interface Magaza {
@@ -49,6 +51,7 @@ export default function AnaSayfa() {
   const altBosluk = useTabBarSpace();
   const { kullanici } = useSession();
   const mesaj = useToast();
+  const { yenile: yilbasiYenile } = useNewYear();
   const [kategoriler, setKategoriler] = useState<Category[]>([]);
   const [sonGelenler, setSonGelenler] = useState<Product[]>([]);
   const [bannerlar, setBannerlar] = useState<Banner[]>([]);
@@ -114,6 +117,7 @@ export default function AnaSayfa() {
   async function yenile() {
     setYenileniyor(true);
     okunmamisOku();
+    void yilbasiYenile();
     const sorun = await yukle();
     if (sorun && durum === "hazir") mesaj(sorun, "hata");
     setYenileniyor(false);
@@ -140,6 +144,7 @@ export default function AnaSayfa() {
             <View style={st.logoKutu}>
               <Text style={st.logoHarf}>D</Text>
             </View>
+            <NewYearHat />
           </View>
           <Text style={st.logoYazi}>Donanex</Text>
         </View>
@@ -164,6 +169,7 @@ export default function AnaSayfa() {
         <Text style={st.aramaYazi}>Ürün, marka veya mağaza ara</Text>
       </Pressable>
       </View>
+      <NewYearLights />
 
     <Animated.ScrollView
       onScroll={onScroll}
@@ -173,6 +179,7 @@ export default function AnaSayfa() {
       refreshControl={<RefreshControl refreshing={yenileniyor} onRefresh={yenile} tintColor={colors.marka600} />}
     >
 
+      <NewYearBanner />
       {durum === "yukleniyor" ? <Loading yazi="Vitrin hazırlanıyor…" /> : null}
       {durum === "hata" ? (
         <EmptyState ikon="cloud-offline-outline" baslik="Mağazaya ulaşılamadı" aciklama={hata}>

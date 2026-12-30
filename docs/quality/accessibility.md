@@ -9,6 +9,9 @@ TalkBack was done**, and no WCAG conformance is claimed.
 - Labels and hints on form fields.
 - Error notices marked as alerts; toasts are also announced on iOS.
 - The home slider and reveal animations respect "reduce motion".
+- New Year decorations are hidden from screen readers and never catch touches.
+  With "reduce motion" there is no snow and the lights stay still; everyone else
+  can stop the movement from the greeting.
 
 ## Contrast (`src/theme/index.ts`)
 

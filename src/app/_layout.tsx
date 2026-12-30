@@ -8,6 +8,7 @@ import { loadGuestCartId } from "@/lib/api";
 import { SessionProvider } from "@/features/auth/session";
 import { CartProvider } from "@/features/cart/cart";
 import { FavoritesProvider } from "@/features/catalog/favorites";
+import { NewYearProvider } from "@/features/new-year/new-year";
 import { ToastProvider } from "@/components/toast";
 import { Loading, LoadError } from "@/components/ui";
 import { deleteDataExports } from "@/features/account/data-export";
@@ -43,6 +44,7 @@ export default function KokDuzen() {
           <SessionProvider>
             <CartProvider>
               <FavoritesProvider>
+              <NewYearProvider>
               <Stack
                 screenOptions={{
                   headerTransparent: false,
@@ -85,6 +87,7 @@ export default function KokDuzen() {
                 <Stack.Screen name="bilgi/index" options={{ title: "Yardım ve bilgiler" }} />
                 <Stack.Screen name="bilgi/[anahtar]" options={{ title: "Bilgi" }} />
               </Stack>
+              </NewYearProvider>
               </FavoritesProvider>
             </CartProvider>
           </SessionProvider>

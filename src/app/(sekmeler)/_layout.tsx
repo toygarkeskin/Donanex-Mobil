@@ -2,6 +2,7 @@ import { Tabs } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { TabBar } from "@/components/tab-bar";
 import { useCart } from "@/features/cart/cart";
+import { NewYearSnow } from "@/features/new-year/decorations";
 import { colors } from "@/theme";
 
 type IkonAdi = keyof typeof Ionicons.glyphMap;
@@ -16,6 +17,7 @@ const ikon = (dolu: IkonAdi, bos: IkonAdi) =>
 export default function SekmeDuzeni() {
   const sepet = useCart();
   return (
+    <>
     <Tabs
       tabBar={(p) => <TabBar {...p} />}
       screenOptions={{
@@ -38,5 +40,7 @@ export default function SekmeDuzeni() {
       />
       <Tabs.Screen name="hesap" options={{ title: "Hesabım", tabBarIcon: ikon("person", "person-outline") }} />
     </Tabs>
+    <NewYearSnow />
+    </>
   );
 }
