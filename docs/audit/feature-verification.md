@@ -15,13 +15,13 @@ are from an iPhone with Expo Go ([details](test-results.md#on-a-device)).
 | Token refresh and storage | yes | yes | yes (restore, outage) | no |
 | Home, products, search, filters | yes | no | partly | partly (iPhone, products load) |
 | Product, variants, reviews, questions | yes | variant choice and quantity only | no | no |
-| Stores and brands | yes | no | no | no |
+| Stores and brands | yes | store list and search | no | no |
 | Guest cart and merge at sign-in | yes | server totals, load failure, re-read after sign-in | yes | no |
 | Checkout and simulated payment | yes | total and idempotency key, price change, double submit | yes | no |
 | Provider (iyzico) payment page | yes | URL check, result after returning | no | no |
-| Orders, cancellation, returns, warranty | yes | eligibility rules | no | no |
+| Orders, cancellation, returns, warranty | yes | eligibility rules, screens | no | no |
 | Notifications | yes | link mapping | no | no |
-| Support tickets and attachments | yes | attachment rules | no | no |
+| Support tickets and attachments | yes | attachment rules, new ticket | no | no |
 | QR sign-in approval | yes | token parsing | no | no |
 | Data export, account deletion | yes | export clean-up, deletion confirmation | no | no |
 | Passkeys (list, rename, delete) | yes | no | no | no |

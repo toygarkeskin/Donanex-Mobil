@@ -28,6 +28,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - After a failed payment the app no longer sends the customer back to a cart that is already empty.
 - The points screen says that points are spent on the website, not in the app.
 - Favourites show an error with a retry button when loading fails, and two more security events have a readable name.
+- The store list loads every page instead of stopping after the first 50 stores.
+- A finished cancellation is no longer reported as failed when the order cannot be read again.
+- The order list shows the new status after returning from an order that was cancelled or paid.
+- Notification preferences cannot be changed while they are being saved, so no change is lost.
 
 ## [1.0.0] - 2026-12-19
 

@@ -54,6 +54,13 @@ export default function SiparisSayfasi() {
     setIptalEdiliyor(true);
     try {
       await api.post(`/me/orders/${siparis.id}/cancel`);
+    } catch (e) {
+      mesaj(errorMessage(e), "hata");
+      setIptalEdiliyor(false);
+      return;
+    }
+    // İptal bitti: buradan sonraki hata iptalin değil, yalnızca yeniden okumanın hatasıdır.
+    try {
       const yeni = await api.get<Order>(`/me/orders/${no}`);
       setSiparis(yeni);
       mesaj(
@@ -63,7 +70,9 @@ export default function SiparisSayfasi() {
         "basari"
       );
     } catch (e) {
-      mesaj(errorMessage(e), "hata");
+      mesaj("Kargoya verilmemiş paketler iptal edildi, stok iade edildi.", "basari");
+      setHataMetni(errorMessage(e));
+      setDurum("hata");
     } finally {
       setIptalEdiliyor(false);
     }

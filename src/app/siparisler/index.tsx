@@ -1,6 +1,6 @@
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
-import { Redirect, useRouter } from "expo-router";
+import { Redirect, useFocusEffect, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { api } from "@/lib/api";
 import { ORDER_STATUS, formatMoney, formatDate } from "@/lib/format";
@@ -20,6 +20,24 @@ export default function Siparisler() {
   useEffect(() => {
     if (kullanici) void yenile();
   }, [kullanici, yenile]);
+
+  // Açılan sipariş bu arada iptal edildiyse ya da ödendiyse liste yenilenir; değişmediyse kaydırma yeri korunur.
+  const acilan = useRef<Order | null>(null);
+  useFocusEffect(
+    useCallback(() => {
+      const onceki = acilan.current;
+      if (!kullanici || !onceki) return;
+      acilan.current = null;
+      api
+        .get<Order>(`/me/orders/${onceki.orderNumber}`)
+        .then((s) => {
+          if (s.status !== onceki.status) void yenile();
+        })
+        .catch(() => {
+          /* liste olduğu gibi kalır; aşağı çekerek yenilenebilir */
+        });
+    }, [kullanici, yenile])
+  );
 
   if (hazir && !kullanici) return <Redirect href="/giris" />;
   if (!liste)
@@ -43,7 +61,14 @@ export default function Siparisler() {
         const urunSayisi = item.packages?.reduce((t, p) => t + p.items.length, 0) ?? 0;
         return (
           <View style={st.kart}>
-            <Pressable style={st.satir} onPress={() => router.push(`/siparisler/${item.orderNumber}`)} accessibilityRole="link">
+            <Pressable
+              style={st.satir}
+              onPress={() => {
+                acilan.current = item;
+                router.push(`/siparisler/${item.orderNumber}`);
+              }}
+              accessibilityRole="link"
+            >
               <View style={{ flex: 1, gap: 4 }}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                   <Text style={st.numara}>{item.orderNumber}</Text>

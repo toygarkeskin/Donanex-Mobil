@@ -36,6 +36,8 @@ export async function render(element: ReactElement) {
     rerender: (next: ReactElement) => act(async () => root.render(next)),
     /** The button whose label contains `label`, or `undefined`. */
     button: (label: string) => nodes().find((n) => n.props.accessibilityRole === "button" && textOf(n).includes(label)),
+    /** The link whose text contains `label`, or `undefined`. */
+    link: (label: string) => nodes().find((n) => n.props.accessibilityRole === "link" && textOf(n).includes(label)),
     /** The first node with this accessibility label: inputs and icon buttons. */
     labelled: (label: string) => nodes().find((n) => n.props.accessibilityLabel === label && typeof n.type === "string"),
     lastLabelled: (label: string) => nodes().filter((n) => n.props.accessibilityLabel === label && typeof n.type === "string").pop(),
@@ -49,6 +51,24 @@ export async function render(element: ReactElement) {
           .find((n) => typeof n.props.onScroll === "function")
           ?.props.onScroll({ nativeEvent: { contentOffset: { x: 0, y } } });
       }),
+    /**
+     * Scrolls a list far enough to ask for the next page. Like a device, it reports the content length and
+     * more than one scroll event: the first only lets the list work out which rows are on the screen.
+     */
+    scrollToEnd: async () => {
+      for (const y of [1200, 1300]) {
+        await act(async () => {
+          const list = nodes().find((n) => typeof n.props.onScroll === "function");
+          if (!list) throw new Error("nothing to scroll");
+          list.props.onContentSizeChange(390, 2000);
+          list.props.onScroll({
+            timeStamp: Date.now(),
+            nativeEvent: { contentOffset: { x: 0, y }, contentSize: { width: 390, height: 2000 }, layoutMeasurement: { width: 390, height: 700 } },
+          });
+          await new Promise((resolve) => setTimeout(resolve, 100));
+        });
+      }
+    },
     /** Pulls the list down to refresh it. */
     pullToRefresh: () =>
       act(async () => {
