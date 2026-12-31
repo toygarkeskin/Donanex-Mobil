@@ -7,6 +7,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { PressScale, springTo, useReducedMotion } from "@/components/motion";
 import { Glass } from "@/components/glass";
 import { expandTabBar, useTabBarMinimized } from "@/components/tab-bar-state";
+import { NewYearSnowCap } from "@/features/new-year/decorations";
 import { colors, floatingShadow } from "@/theme";
 
 const YUKSEKLIK = 64;
@@ -120,6 +121,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
           ]}
         >
           <Glass yaricap={YUKSEKLIK / 2} />
+          <NewYearSnowCap yaricap={YUKSEKLIK / 2} />
           <View style={st.kirp} accessibilityRole="tablist">
             <Animated.View
               style={[st.sira, { width: tamEn - IC_BOSLUK * 2, transform: [{ translateX: Animated.multiply(kuculme, ortala) }] }]}
@@ -178,6 +180,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
           accessibilityLabel="Ürün ara"
         >
           <Glass yaricap={YUKSEKLIK / 2} />
+          <NewYearSnowCap yaricap={YUKSEKLIK / 2} />
           <Ionicons name="search" size={25} color={colors.murekkep800} />
         </PressScale>
       </Animated.View>

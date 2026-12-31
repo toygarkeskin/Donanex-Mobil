@@ -22,6 +22,9 @@ token names are Turkish (`marka` brand, `murekkep` ink, `yesil` green,
 Contrast ratios are in [accessibility](../quality/accessibility.md). There is no
 dark theme.
 
+`newYearColors` is used only by the New Year decorations, never by regular
+screens.
+
 ## Spacing, shape, depth
 
 | Scale | Values |
@@ -41,4 +44,5 @@ Shared building blocks are in `src/components/`:
 | `EmptyState`, `Loading`, `LoadError` | `ui.tsx` | Every list has all three |
 | Toast | `toast.tsx` | Also announced on iOS |
 | `CopyableValue` | `copyable-value.tsx` | Order number and tracking code |
+| New Year decorations | `../features/new-year/decorations.tsx` | Drawn only while the panel setting is on |
 | Scroll reveal | `reveal.tsx` | Respects "reduce motion" |

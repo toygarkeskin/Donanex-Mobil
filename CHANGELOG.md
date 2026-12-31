@@ -4,6 +4,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- New Year look: when it is switched on in the web panel, the app adds a greeting, falling snow, a string of lights, a hat on the logo and snow on the tab bar. It ends when the panel switches it off or its last day passes; otherwise the app looks as before.
+
 ### Security
 - Build and test tools use patched `plist` and `parse5` versions. Neither is part of the app.
 

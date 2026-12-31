@@ -16,6 +16,7 @@ src/
     auth/          OAuth + PKCE, token storage and refresh, session, passkeys
     cart/          cart state
     catalog/       product card, reviews, questions, favourites, home slider
+    new-year/      New Year setting and decorations
     orders/        order view, one-time tracking code
     support/       ticket attachments
   hooks/           paginated list

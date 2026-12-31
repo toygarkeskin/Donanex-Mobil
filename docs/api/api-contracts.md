@@ -35,6 +35,7 @@ guest cart 30 days. A rotated refresh token presented again revokes the chain.
 |---|
 | `GET /api/products`, `/products/:storeSlug/:productSlug` |
 | `GET /api/categories`, `/brands`, `/brands/:slug`, `/banners`, `/pages/:slug`, `/oneriler` |
+| `GET /api/site-settings/newyear` (`data` is `null` when off; an older server answers `400`) |
 | `GET /api/storefront/stores`, `/storefront/stores/:slug` |
 | `GET`, `POST /api/urunler/:productId/yorumlar`, `/sorular`; `GET …/yorum-hakki` |
 | `POST /api/urunler/:productId/yorumlar/:reviewId/fotograflar`, `/rapor` |

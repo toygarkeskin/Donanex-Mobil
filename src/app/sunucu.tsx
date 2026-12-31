@@ -8,6 +8,7 @@ import { confirmAction } from "@/lib/confirm";
 import { useToast } from "@/components/toast";
 import { useSession } from "@/features/auth/session";
 import { useCart } from "@/features/cart/cart";
+import { useNewYear } from "@/features/new-year/new-year";
 import { clearGuestCartId } from "@/lib/api";
 import { Field, Button, Card, Notice } from "@/components/ui";
 import { spacing, colors } from "@/theme";
@@ -22,6 +23,7 @@ export default function SunucuAyari() {
   const mesaj = useToast();
   const { cikis } = useSession();
   const sepet = useCart();
+  const { yenile: yilbasiYenile } = useNewYear();
   const [adres, setAdres] = useState(getServerUrl());
   const [deneniyor, setDeneniyor] = useState(false);
   const [hata, setHata] = useState("");
@@ -47,6 +49,7 @@ export default function SunucuAyari() {
       await cikis();
       await clearGuestCartId();
       await setServerUrl(yeni);
+      void yilbasiYenile();
       await sepet.yukle();
       mesaj("Sunucu adresi kaydedildi.", "basari");
       router.replace("/");

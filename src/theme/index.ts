@@ -30,6 +30,16 @@ export const colors = {
   amberAcik: "#fffbeb"
 } as const;
 
+/** Yalnızca yılbaşı süsleri (src/features/new-year); normal görünümde kullanılmaz. */
+export const newYearColors = {
+  kirmizi: "#b3182a",
+  altin: "#ffce5c",
+  kablo: "#325c3b",
+  kar: "#cbddf2",
+  karGolgesi: "#b9cde6",
+  isiklar: ["#e33244", "#f5b52e", "#2f9e5b", "#3f8fe0"]
+} as const;
+
 export const spacing = { xs: 4, s: 8, m: 12, l: 16, xl: 24, xxl: 32 } as const;
 export const radius = { s: 10, m: 14, l: 20, xl: 28, tam: 999 } as const;
 
