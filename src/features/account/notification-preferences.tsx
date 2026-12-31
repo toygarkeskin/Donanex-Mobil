@@ -91,6 +91,7 @@ export function NotificationPreferences() {
                     <Text style={st.metin}>E-posta</Text>
                     <Switch
                       value={k.email}
+                      disabled={kaydediliyor}
                       onValueChange={(v) => ayarla(k.topic, "email", v)}
                       trackColor={{ true: colors.marka600 }}
                       accessibilityLabel={`${b?.ad ?? k.topic}: e-posta`}
@@ -100,6 +101,7 @@ export function NotificationPreferences() {
                     <Text style={st.metin}>Uygulama içi</Text>
                     <Switch
                       value={k.inApp}
+                      disabled={kaydediliyor}
                       onValueChange={(v) => ayarla(k.topic, "inApp", v)}
                       trackColor={{ true: colors.marka600 }}
                       accessibilityLabel={`${b?.ad ?? k.topic}: uygulama içi`}

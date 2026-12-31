@@ -198,6 +198,16 @@ it("fills the form with the user's own review", async () => {
   expect(field?.props.value ?? field?.props.text).toBe("Eski yorum metnim");
 });
 
+it("loads the stores after the first page", async () => {
+  const page = (no: number, name: string) => ({ items: [{ id: name, slug: name, name, productCount: 1 }], page: no, pages: 2, total: 2 });
+  get.mockImplementation(async (path: string) => (path.includes("page=2") ? page(2, "Zirve Donanım") : page(1, "Ada Bilgisayar")));
+  const screen = await render(createElement(Stores));
+  await waitFor(() => expect(screen.text()).toContain("Ada Bilgisayar"));
+  await screen.scrollToEnd();
+  await waitFor(() => expect(screen.text()).toContain("Zirve Donanım"));
+  expect(screen.text()).toContain("Ada Bilgisayar");
+});
+
 it("ignores a late answer of the previous store search", async () => {
   const store = (name: string) => ({ items: [{ id: name, slug: name, name, productCount: 1 }] });
   let answerFirst: (value: unknown) => void = () => {};

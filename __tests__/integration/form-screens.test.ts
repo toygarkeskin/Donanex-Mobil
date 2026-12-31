@@ -1,8 +1,9 @@
-import { createElement } from "react";
+import { act, createElement } from "react";
 import Addresses from "@/app/adresler";
 import Support from "@/app/destek";
 import StoreApplication from "@/app/magaza-basvurusu";
 import Register from "@/app/kayit";
+import { NotificationPreferences } from "@/features/account/notification-preferences";
 import { api } from "@/lib/api";
 import { press, render, type, waitFor } from "../support/render";
 
@@ -25,7 +26,7 @@ jest.mock("@/components/toast", () => {
 });
 jest.mock("@/lib/api", () => ({ api: Object.assign(jest.fn(), { get: jest.fn(), post: jest.fn(), put: jest.fn(), delete: jest.fn() }) }));
 
-const { get, post } = api as unknown as Record<"get" | "post", jest.Mock>;
+const { get, post, put } = api as unknown as Record<"get" | "post" | "put", jest.Mock>;
 
 jest.setTimeout(30_000);
 beforeEach(() => {
@@ -102,6 +103,23 @@ describe("store application", () => {
     });
     expect(screen.text()).toContain("Başvurunuz alındı.");
     expect(mockRefresh).toHaveBeenCalled();
+  });
+});
+
+describe("notification preferences", () => {
+  it("cannot be changed while they are being saved, so no change is lost", async () => {
+    get.mockResolvedValue({ topics: [{ topic: "shipping", email: true, inApp: true }] });
+    let answer: (value: unknown) => void = () => {};
+    put.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    const screen = await render(createElement(NotificationPreferences));
+    const email = () => screen.labelled("Kargo adımları: e-posta");
+    await waitFor(() => expect(email()).toBeDefined());
+    await act(async () => email()!.props.onChange({ nativeEvent: { value: false } }));
+    await press(screen.button("Tercihlerimi kaydet"));
+    expect(put).toHaveBeenCalledWith("/me/notification-preferences", { topics: [{ topic: "shipping", email: false, inApp: true }] });
+    expect(email()!.props.disabled).toBe(true);
+    await act(async () => answer({}));
+    expect(email()!.props.disabled).toBeFalsy();
   });
 });
 

@@ -1,7 +1,8 @@
 # After the sale
 
-**Implemented**; the rules that decide what can be returned or claimed are
-tested, the screens are not.
+**Implemented**; the rules that decide what can be returned or claimed and the
+order, return, warranty and support screens have automated tests. None has been
+tried on a device.
 
 | Capability | Notes |
 |---|---|

@@ -1,4 +1,4 @@
-import { createElement } from "react";
+import { act, createElement } from "react";
 import { Alert } from "react-native";
 import Orders from "@/app/siparisler/index";
 import OrderPage from "@/app/siparisler/[no]";
@@ -9,7 +9,9 @@ import { press, render, type, waitFor } from "../support/render";
 
 const mockPush = jest.fn();
 const mockBack = jest.fn();
+const mockToast = jest.fn();
 let mockParams: Record<string, string> = {};
+const mockFocus: (() => void)[] = [];
 
 jest.mock("expo-router", () => {
   const { useEffect } = jest.requireActual("react");
@@ -19,7 +21,11 @@ jest.mock("expo-router", () => {
     Stack: { Screen: () => null },
     useRouter: () => router,
     useLocalSearchParams: () => mockParams,
-    useFocusEffect: (effect: () => void) => useEffect(effect, [effect]),
+    useFocusEffect: (effect: () => void) =>
+      useEffect(() => {
+        mockFocus.push(effect);
+        return effect();
+      }, [effect]),
   };
 });
 jest.mock("@/features/auth/session", () => {
@@ -27,7 +33,7 @@ jest.mock("@/features/auth/session", () => {
   return { useSession: () => session };
 });
 jest.mock("@/components/toast", () => {
-  const toast = jest.fn();
+  const toast = (...args: unknown[]) => mockToast(...args);
   return { useToast: () => toast };
 });
 // The icon font renders a glyph as text, which would end up in the radio labels.
@@ -63,6 +69,7 @@ const order = (changes: object = {}) => ({
 jest.setTimeout(30_000);
 beforeEach(() => {
   jest.clearAllMocks();
+  mockFocus.length = 0;
   mockParams = { no: "PZ-2026-000001", paket: "pk1" };
 });
 
@@ -80,6 +87,32 @@ describe("order list", () => {
     await waitFor(() => expect(screen.text()).toContain("offline"));
     await press(screen.button("Tekrar dene"));
     await waitFor(() => expect(screen.text()).toContain("Henüz siparişiniz yok"));
+  });
+});
+
+describe("coming back to the order list", () => {
+  const openAndReturn = async (statusNow: string) => {
+    const list = (status: string) => ({ items: [order({ status })], page: 1, pages: 1 });
+    get.mockResolvedValue(list("paid"));
+    const screen = await render(createElement(Orders));
+    await waitFor(() => expect(screen.text()).toContain("PZ-2026-000001"));
+    await press(screen.link("PZ-2026-000001"));
+    get.mockReset();
+    get.mockImplementation(async (path: string) => (path.includes("?page=") ? list(statusNow) : order({ status: statusNow })));
+    await act(async () => mockFocus.at(-1)?.());
+    return screen;
+  };
+  const listRequests = () => get.mock.calls.filter(([path]) => String(path).includes("?page="));
+
+  it("shows the new status of an order that changed meanwhile", async () => {
+    const screen = await openAndReturn("cancelled");
+    await waitFor(() => expect(screen.text()).toContain("İptal edildi"));
+  });
+
+  it("keeps the list, and so the place in it, when nothing changed", async () => {
+    await openAndReturn("paid");
+    expect(get).toHaveBeenCalledTimes(1);
+    expect(listRequests()).toHaveLength(0);
   });
 });
 
@@ -121,6 +154,24 @@ describe("order page", () => {
     await waitFor(() => expect(screen.button("Siparişi iptal et")).toBeUndefined());
     expect(post).toHaveBeenCalledWith("/me/orders/o1/cancel");
     alert.mockRestore();
+  });
+
+  it("does not report a finished cancellation as failed when the order cannot be read again", async () => {
+    const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+    get.mockResolvedValueOnce(order({ status: "paid", packages: [pack("preparing")] })).mockRejectedValueOnce(new Error("ağ yok"));
+    get.mockResolvedValue(order({ status: "cancelled", packages: [pack("cancelled")] }));
+    post.mockResolvedValue({});
+    const screen = await render(createElement(OrderPage));
+    await press(screen.button("Siparişi iptal et"));
+    await act(async () => alert.mock.calls[0][2]?.find((b) => b.text === "İptal et")?.onPress?.());
+    alert.mockRestore();
+
+    expect(mockToast).toHaveBeenCalledWith(expect.stringContaining("iptal edildi"), "basari");
+    expect(mockToast).not.toHaveBeenCalledWith(expect.anything(), "hata");
+    expect(screen.button("Siparişi iptal et")).toBeUndefined();
+    await press(screen.button("Tekrar dene"));
+    await waitFor(() => expect(screen.button("Tekrar dene")).toBeUndefined());
+    expect(post).toHaveBeenCalledTimes(1);
   });
 
   it("says an unknown order does not exist", async () => {

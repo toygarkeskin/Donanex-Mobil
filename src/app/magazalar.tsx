@@ -1,5 +1,4 @@
-import { errorMessage } from "@/lib/errors";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { FlatList, StyleSheet, Text, TextInput, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -7,6 +6,7 @@ import { api, queryString } from "@/lib/api";
 import { EmptyState, Loading, LoadError } from "@/components/ui";
 import { BrandLogo } from "@/features/catalog/brand-logo";
 import { PressScale } from "@/components/motion";
+import { ListFooter, usePaginatedList, type Page } from "@/hooks/use-paginated-list";
 import { spacing, radius, colors } from "@/theme";
 
 interface Magaza {
@@ -22,31 +22,27 @@ interface Magaza {
 export default function Magazalar() {
   const router = useRouter();
   const [arama, setArama] = useState("");
-  const [liste, setListe] = useState<Magaza[] | null>(null);
-  const [hata, setHata] = useState("");
-  const [deneme, setDeneme] = useState(0);
+  const [aranan, setAranan] = useState("");
+
+  // Her tuşta değil, yazma durunca: kısa bekleme isteği azaltıyor.
+  useEffect(() => {
+    const zaman = setTimeout(() => setAranan(arama.trim()), 250);
+    return () => clearTimeout(zaman);
+  }, [arama]);
+
+  const getir = useCallback(
+    async (no: number): Promise<Page<Magaza>> => {
+      const r = await api.get<{ items: Magaza[]; page?: number; pages?: number }>(`/storefront/stores${queryString({ q: aranan, page: no })}`);
+      // Eski sunucu bu listeyi sayfalamıyor: gelen tek sayfadır.
+      return { items: r.items, page: r.page ?? 1, pages: r.pages ?? 1 };
+    },
+    [aranan]
+  );
+  const { liste, hata, ekYukleniyor, yenile, devami, tekrarDene } = usePaginatedList(getir);
 
   useEffect(() => {
-    // Önceki aramanın geç gelen yanıtı yenisinin üstüne yazmasın.
-    let iptal = false;
-    // Her tuşta değil, yazma durunca: kısa bekleme isteği azaltıyor.
-    const zaman = setTimeout(() => {
-      api
-        .get<{ items: Magaza[] }>(`/storefront/stores${queryString({ q: arama.trim() })}`)
-        .then((r) => {
-          if (iptal) return;
-          setListe(r.items);
-          setHata("");
-        })
-        .catch((e) => {
-          if (!iptal) setHata(errorMessage(e));
-        });
-    }, 250);
-    return () => {
-      iptal = true;
-      clearTimeout(zaman);
-    };
-  }, [arama, deneme]);
+    void yenile();
+  }, [yenile]);
 
   return (
     <FlatList
@@ -55,38 +51,31 @@ export default function Magazalar() {
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={{ padding: spacing.l, gap: spacing.m }}
       ListHeaderComponent={
-        <View style={{ gap: spacing.s }}>
-          <View style={st.arama}>
-            <Ionicons name="search" size={18} color={colors.murekkep400} />
-            <TextInput
-              value={arama}
-              onChangeText={setArama}
-              placeholder="Mağaza ara"
-              placeholderTextColor={colors.murekkep400}
-              style={st.aramaAlan}
-              returnKeyType="search"
-              accessibilityLabel="Mağaza ara"
-            />
-          </View>
-          {hata && liste ? <Text style={{ color: colors.kirmizi }}>{hata}</Text> : null}
+        <View style={st.arama}>
+          <Ionicons name="search" size={18} color={colors.murekkep400} />
+          <TextInput
+            value={arama}
+            onChangeText={setArama}
+            placeholder="Mağaza ara"
+            placeholderTextColor={colors.murekkep400}
+            style={st.aramaAlan}
+            returnKeyType="search"
+            accessibilityLabel="Mağaza ara"
+          />
         </View>
       }
+      onEndReached={() => void devami()}
+      onEndReachedThreshold={0.5}
+      ListFooterComponent={liste ? <ListFooter yukleniyor={ekYukleniyor} hata={hata} onTekrar={tekrarDene} /> : undefined}
       ListEmptyComponent={
         liste === null ? (
           hata ? (
-            <LoadError
-              baslik="Mağazalar yüklenemedi"
-              mesaj={hata}
-              onTekrar={() => {
-                setHata("");
-                setDeneme((n) => n + 1);
-              }}
-            />
+            <LoadError baslik="Mağazalar yüklenemedi" mesaj={hata} onTekrar={() => void yenile()} />
           ) : (
             <Loading />
           )
         ) : (
-          <EmptyState ikon="storefront-outline" baslik={arama ? "Aramanıza uygun mağaza yok" : "Henüz mağaza yok"} />
+          <EmptyState ikon="storefront-outline" baslik={aranan ? "Aramanıza uygun mağaza yok" : "Henüz mağaza yok"} />
         )
       }
       renderItem={({ item }) => (
