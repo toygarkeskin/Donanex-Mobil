@@ -55,6 +55,8 @@ describe("notifications", () => {
     ["/hesabim/siparisler", "/siparisler"],
     ["/hesabim/siparisler/PZ-2026-000001", "/siparisler/PZ-2026-000001"],
     ["/hesabim", "/siparisler"],
+    ["/hesabim/favoriler", "/favoriler"],
+    ["/destek", "/destek"],
     ["/urunler/shop/mouse#sorular", "/urun/shop/mouse"],
   ])("%s opens %s", async (url, route) => {
     await tap(url);

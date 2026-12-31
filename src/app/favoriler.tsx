@@ -5,7 +5,7 @@ import { Redirect, useFocusEffect } from "expo-router";
 import { api } from "@/lib/api";
 import { useSession } from "@/features/auth/session";
 import { useFavorites } from "@/features/catalog/favorites";
-import { EmptyState, Loading } from "@/components/ui";
+import { EmptyState, Loading, LoadError } from "@/components/ui";
 import { ProductCard, type Product } from "@/features/catalog/product-card";
 import { useGridCellWidth } from "@/hooks/use-grid-cell-width";
 import { spacing, colors } from "@/theme";
@@ -70,11 +70,15 @@ export default function Favoriler() {
         </View>
       )}
       ListEmptyComponent={
-        <EmptyState
-          ikon="heart-outline"
-          baslik={hata ? "Favoriler yüklenemedi" : "Henüz favoriniz yok"}
-          aciklama={hata || "Beğendiğiniz ürünlerin kalbine dokunun; burada toplanır."}
-        />
+        hata ? (
+          <LoadError baslik="Favoriler yüklenemedi" mesaj={hata} onTekrar={() => void yukle()} />
+        ) : (
+          <EmptyState
+            ikon="heart-outline"
+            baslik="Henüz favoriniz yok"
+            aciklama="Beğendiğiniz ürünlerin kalbine dokunun; burada toplanır."
+          />
+        )
       }
     />
   );

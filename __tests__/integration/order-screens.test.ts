@@ -152,6 +152,24 @@ describe("return request", () => {
     expect(mockBack).toHaveBeenCalled();
   });
 
+  it("estimates the refund after the coupon, rounded per unit like the server", async () => {
+    const base = order();
+    const items = [{ ...base.packages[0].items[0], discount: { cents: 301 } }];
+    get.mockResolvedValue({ ...base, packages: [{ ...base.packages[0], items }] });
+    const screen = await render(createElement(ReturnRequest));
+    await press(screen.labelled("Mouse bir artır"));
+    // 2 × (1000 − ⌈301 / 2⌉)
+    expect(screen.text()).toContain("Tahmini iade tutarı: ₺16,98");
+    expect(screen.text()).not.toContain("puan kullandınız");
+  });
+
+  it("says that the points part comes back as points", async () => {
+    get.mockResolvedValue(order({ loyaltyDiscount: { cents: 500 } }));
+    const screen = await render(createElement(ReturnRequest));
+    expect(screen.text()).toContain("Tahmini iade tutarı: ₺10,00");
+    expect(screen.text()).toContain("puan kullandınız");
+  });
+
   it("asks for an explanation when the reason is 'other'", async () => {
     get.mockResolvedValue(order());
     const screen = await render(createElement(ReturnRequest));

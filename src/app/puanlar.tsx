@@ -53,8 +53,9 @@ export default function Puanlar() {
           <Text style={st.etiket}>Puan bakiyeniz</Text>
           <Text style={st.bakiye}>{veri.balance}</Text>
           <Text style={st.not}>
-            Teslim edilen siparişlerinizde her 10 TL için 1 puan kazanırsınız. Ödemede 1 puan 0,50 TL değerindedir; siparişin en çok yarısı puanla
-            ödenebilir. İptal ve iadede kullanılan puan geri verilir.
+            Teslim edilen siparişlerinizde her 10 TL için 1 puan kazanırsınız. 1 puan 0,50 TL değerindedir ve siparişin en çok yarısı puanla
+            ödenebilir. Puanlar şimdilik uygulamada değil, web sitesindeki ödeme adımında kullanılır; kartlı ödeme açıkken orada da
+            kullanılamaz. İptal ve iadede kullanılan puan geri verilir.
           </Text>
           {hata ? <Text style={{ color: colors.kirmizi, marginTop: spacing.s }}>{hata}</Text> : null}
         </Card>

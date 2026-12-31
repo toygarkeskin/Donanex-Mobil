@@ -61,7 +61,11 @@ export default function IadeTalebiEkrani() {
   if (!siparis || !paket) return <Loading />;
 
   const secilen = kalemler.filter((i) => (adetler[i.productId] ?? 0) > 0);
-  const tutar = secilen.reduce((t, i) => t + Number(i.unitPrice?.cents ?? 0) * (adetler[i.productId] ?? 0), 0);
+  // Yalnızca tahmin; iadeyi sunucu hesaplar. Kupon indirimi sunucudaki gibi birime yukarı yuvarlanarak düşülür.
+  const tutar = secilen.reduce(
+    (t, i) => t + (Number(i.unitPrice?.cents ?? 0) - Math.ceil(Number(i.discount?.cents ?? 0) / i.quantity)) * (adetler[i.productId] ?? 0),
+    0
+  );
   const degistir = (id: string, fark: number, enFazla: number) =>
     setAdetler((a) => ({ ...a, [id]: Math.min(enFazla, Math.max(0, (a[id] ?? 0) + fark)) }));
 
@@ -172,7 +176,12 @@ export default function IadeTalebiEkrani() {
         </Notice>
         {hata ? <Notice ton="kotu">{hata}</Notice> : null}
 
-        <Text style={st.tutar}>İade tutarı: {formatMoney({ cents: tutar })}</Text>
+        <View style={{ gap: 4 }}>
+          <Text style={st.tutar}>Tahmini iade tutarı: {formatMoney({ cents: tutar })}</Text>
+          {siparis.loyaltyDiscount?.cents ? (
+            <Text style={st.kucuk}>Bu siparişte puan kullandınız: puan payı para olarak değil, puan olarak geri verilir.</Text>
+          ) : null}
+        </View>
         <Button baslik="Talebi gönder" yukleniyor={gidiyor} disabled={!secilen.length} onPress={gonder} />
       </ScrollView>
     </KeyboardAvoidingView>

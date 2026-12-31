@@ -45,8 +45,10 @@ const OLAY: Record<string, string> = {
   "user.trusted_devices_forgotten": "Hatırlanan cihazlar unutuldu",
   "user.signin_failed": "Hatalı parolayla giriş denemesi",
   "user.signin_blocked": "Askıdaki hesaba giriş denemesi",
+  "user.signin_throttled": "Çok fazla deneme: giriş bekletildi",
   "user.sessions_revoked_by_admin": "Yönetici bütün oturumları kapattı",
   "user.recovery_codes_generated": "Kurtarma kodları yenilendi",
+  "user.data_exported": "Kişisel veriler indirildi",
   "user.recovery_code_used": "Kurtarma koduyla giriş yapıldı",
   "user.device_pairing_approved": "QR ile yeni cihaza giriş onaylandı",
   "user.device_pairing_denied": "QR giriş isteği reddedildi"

@@ -26,6 +26,10 @@ export interface Order {
   status: string;
   placedAt: string;
   total: Money;
+  /** Kupon ve puan indirimi; `total` bunları zaten düşmüş. */
+  discount?: Money;
+  loyaltyDiscount?: Money;
+  loyaltyPointsUsed?: number;
   note?: string | null;
   /** Yalnızca hesaptaki siparişte; eski siparişlerde null, misafir takibinde yok. */
   trackingCode?: string | null;
@@ -42,6 +46,8 @@ export interface Order {
     storeName: string;
     status: string;
     subtotal: Money;
+    discount?: Money;
+    couponCode?: string | null;
     carrier?: string | null;
     trackingNumber?: string | null;
     trackingUrl?: string | null;
@@ -53,6 +59,8 @@ export interface Order {
       quantity: number;
       unitPrice: Money;
       lineTotal: Money;
+      /** Kalemin tamamına düşen kupon indirimi. */
+      discount?: Money;
     }[];
     /** Yalnızca hesaptaki siparişte (misafir takibinde yok). */
     returnableUntil?: string | null;
@@ -95,6 +103,12 @@ export function OrderDetail({
         </View>
         <Text style={st.kucuk}>{formatDate(siparis.placedAt)}</Text>
         <Text style={st.toplam}>{formatMoney(siparis.total)}</Text>
+        {siparis.discount?.cents ? <Text style={st.indirim}>Kupon indirimi −{formatMoney(siparis.discount)}</Text> : null}
+        {siparis.loyaltyDiscount?.cents ? (
+          <Text style={st.indirim}>
+            Puan indirimi −{formatMoney(siparis.loyaltyDiscount)} ({siparis.loyaltyPointsUsed} puan)
+          </Text>
+        ) : null}
       </Card>
 
       {siparis.packages.map((paket) => {
@@ -134,6 +148,11 @@ export function OrderDetail({
                 <Text style={st.tutar}>{formatMoney(k.lineTotal)}</Text>
               </View>
             ))}
+            {paket.discount?.cents ? (
+              <Text style={st.indirim}>
+                Kupon {paket.couponCode} · −{formatMoney(paket.discount)}
+              </Text>
+            ) : null}
             {paket.carrier || paket.trackingNumber ? (
               <Pressable
                 disabled={!takip}
@@ -310,6 +329,7 @@ const st = StyleSheet.create({
   ad: { fontSize: 13, fontWeight: "600", color: colors.murekkep800 },
   tutar: { fontSize: 14, fontWeight: "700", color: colors.murekkep900 },
   kucuk: { fontSize: 12, color: colors.murekkep500 },
+  indirim: { fontSize: 13, color: colors.yesil },
   kargo: {
     backgroundColor: colors.marka50,
     borderRadius: radius.s,

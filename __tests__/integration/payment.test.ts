@@ -73,6 +73,14 @@ describe("return from the payment page", () => {
     expect(screen.text()).not.toContain("Ödeme başarısız");
   });
 
+  it("does not send the customer to the emptied cart after a failed payment", async () => {
+    server("payment_failed");
+    const screen = await payByCard();
+    await waitFor(() => expect(screen.text()).toContain("Ödeme başarısız"));
+    expect(screen.text()).toContain("ürünleri tekrar sepete ekleyin");
+    expect(screen.text()).not.toContain("Sepetinize dönüp");
+  });
+
   it("warns instead of guessing when the result cannot be read", async () => {
     server(new Error("kopuk"));
     const screen = await payByCard();

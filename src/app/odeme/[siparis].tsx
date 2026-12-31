@@ -224,7 +224,7 @@ export default function OdemeEkrani() {
           <Text style={st.aciklama}>
             {basarili
               ? "Satıcılar siparişinizi hazırlamaya başlayacak. Kargo bilgisi bildirim olarak gelecek."
-              : "Stok iade edildi. Sepetinize dönüp yeniden deneyebilirsiniz."}
+              : "Stok iade edildi. Sepetiniz siparişe dönüştüğü için boş; yeniden denemek için ürünleri tekrar sepete ekleyin."}
           </Text>
           <View style={{ alignSelf: "stretch", gap: 8, marginTop: spacing.s }}>
             {kullanici ? (

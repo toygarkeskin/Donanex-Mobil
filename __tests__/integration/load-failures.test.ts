@@ -67,6 +67,17 @@ beforeEach(() => {
   mockFocus.length = 0;
 });
 
+it("names data export and throttled sign-in in the security history", async () => {
+  const event = (id: string, action: string) => ({ id, action, createdAt: "2026-12-01T10:00:00Z", method: null, ip: null });
+  get.mockResolvedValue({
+    score: 80, level: "iyi", checks: [], sessions: [], passkeyCount: 0, trustedDeviceCount: 0,
+    events: [event("1", "user.data_exported"), event("2", "user.signin_throttled")],
+  });
+  const screen = await render(createElement(Security));
+  await waitFor(() => expect(screen.text()).toContain("Kişisel veriler indirildi"));
+  expect(screen.text()).toContain("Çok fazla deneme: giriş bekletildi");
+});
+
 describe("a failed first load", () => {
   it("offers a retry on the security screen", async () => {
     get.mockRejectedValue(new Error("ağ yok"));

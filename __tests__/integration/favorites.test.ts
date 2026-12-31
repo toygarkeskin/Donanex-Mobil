@@ -3,7 +3,7 @@ import { act } from "react";
 import Favorites from "@/app/favoriler";
 import { FavoritesProvider } from "@/features/catalog/favorites";
 import { api } from "@/lib/api";
-import { render, waitFor } from "../support/render";
+import { press, render, waitFor } from "../support/render";
 
 const mockUser = { id: "u1" };
 
@@ -58,6 +58,16 @@ describe("favourites screen", () => {
     await open();
     await waitFor(() => expect(screen.text()).toContain("Klavye"));
     expect(screen.text()).toContain("Ekran kartı");
+  });
+
+  it("offers a retry when the list cannot be loaded", async () => {
+    get.mockRejectedValue(new Error("Ağ yok."));
+    const { screen, open } = await openScreenAfterStart();
+    await open();
+    await waitFor(() => expect(screen.text()).toContain("Favoriler yüklenemedi"));
+    get.mockResolvedValue({ items: [{ id: "a", name: "Ekran kartı" }] });
+    await press(screen.button("Tekrar dene"));
+    await waitFor(() => expect(screen.text()).toContain("Ekran kartı"));
   });
 
   it("shows the list even when loading at app start failed", async () => {
