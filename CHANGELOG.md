@@ -20,6 +20,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Pages added in the web panel open in the app, with a retry button when loading fails.
 - Settings, security, store application and order list notifications open their screen.
 - A paid order can be cancelled while a package has not been shipped, as on the website.
+- Notifications about several favourites and about a suspended store open their screen.
+- Order details show the coupon and points discounts, and the refund shown in a return request is an estimate that takes the coupon into account.
+- After a failed payment the app no longer sends the customer back to a cart that is already empty.
+- The points screen says that points are spent on the website, not in the app.
+- Favourites show an error with a retry button when loading fails, and two more security events have a readable name.
 
 ## [1.0.0] - 2026-12-19
 

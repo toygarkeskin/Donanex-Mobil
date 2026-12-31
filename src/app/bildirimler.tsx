@@ -18,14 +18,16 @@ interface Bildirim {
   createdAt: string;
 }
 
-/** Hesap bölümünün ekranları; web'de /hesabim da Siparişlerim'i açar. */
+/** Hesap bölümünün ve desteğin ekranları; web'de /hesabim da Siparişlerim'i açar. */
 const HESAP_EKRANLARI: Record<string, string> = {
   "/hesabim": "/siparisler",
   "/hesabim/siparisler": "/siparisler",
   "/hesabim/talepler": "/talepler",
   "/hesabim/ayarlar": "/ayarlar",
   "/hesabim/guvenlik": "/guvenlik",
-  "/hesabim/magaza-basvurusu": "/magaza-basvurusu"
+  "/hesabim/magaza-basvurusu": "/magaza-basvurusu",
+  "/hesabim/favoriler": "/favoriler",
+  "/destek": "/destek"
 };
 
 /*
