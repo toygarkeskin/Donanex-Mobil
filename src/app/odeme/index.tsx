@@ -13,6 +13,7 @@ import { useRouter } from "expo-router";
 import * as Crypto from "expo-crypto";
 import { api, ApiError } from "@/lib/api";
 import { formatMoney } from "@/lib/format";
+import { maxRedeemablePoints, type LoyaltyRule } from "@/features/orders/loyalty";
 import { rememberPlacedOrder } from "@/features/orders/placed-order";
 import { useSession } from "@/features/auth/session";
 import { useCart } from "@/features/cart/cart";
@@ -64,8 +65,23 @@ export default function Odeme() {
   const [kupon, setKupon] = useState<Kupon | null>(null);
   const [kuponHata, setKuponHata] = useState("");
   const [kuponSoruluyor, setKuponSoruluyor] = useState(false);
-  const odenecek =
+  // Sadakat puanı: kupondan sonra uygulanır. Kartlı ödeme açıkken sunucu kabul etmez, alan hiç görünmez.
+  const [puanKurali, setPuanKurali] = useState<LoyaltyRule | null>(null);
+  const [puanGirdisi, setPuanGirdisi] = useState("");
+  const kuponluTutar =
     Number(sepet.subtotal?.cents ?? 0) - Number(kupon?.discount.cents ?? 0);
+  const azamiPuan = kullanici ? maxRedeemablePoints(puanKurali, kuponluTutar) : 0;
+  const puan = Math.min(Number(puanGirdisi) || 0, azamiPuan);
+  const puanIndirimi = puan * (puanKurali?.pointValueCents ?? 0);
+  const odenecek = kuponluTutar - puanIndirimi;
+
+  async function puanKuraliniOku() {
+    const [odeme, kural] = await Promise.all([
+      api.get<{ mode: string }>("/payments/methods"),
+      api.get<LoyaltyRule>("/me/loyalty"),
+    ]);
+    setPuanKurali(odeme.mode === "iyzico" ? null : kural);
+  }
 
   async function kuponUygula(kod = kuponGirdisi) {
     setKuponHata("");
@@ -119,6 +135,8 @@ export default function Odeme() {
         if (r.items?.length) adresKullan(r.items[0]);
       })
       .catch(() => {});
+    // Okunamazsa puan alanı gizli kalır; sipariş puansız verilebilir.
+    puanKuraliniOku().catch(() => setPuanKurali(null));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kullaniciId]);
 
@@ -137,6 +155,7 @@ export default function Odeme() {
           // Ekranda gösterilen toplam: sunucuda farklıysa sipariş açılmaz, yeni toplam gösterilir.
           expectedTotalCents: sepet.subtotal ? odenecek : null,
           couponCode: kupon?.code ?? null,
+          loyaltyPoints: puan || undefined,
           contact: {
             email: form.email.trim(),
             fullName: form.fullName.trim(),
@@ -178,6 +197,10 @@ export default function Odeme() {
         setKuponHata(errorMessage(e));
         mesaj(errorMessage(e), "hata");
         return;
+      }
+      if (puan) {
+        // Bakiye başka yerde harcanmış ya da kartlı ödeme açılmış olabilir: güncel kural okunur.
+        await puanKuraliniOku().catch(() => setPuanKurali(null));
       }
       setHata(errorMessage(e));
       mesaj(errorMessage(e), "hata");
@@ -341,6 +364,27 @@ export default function Odeme() {
           {kuponHata ? <Text style={st.kuponHata}>{kuponHata}</Text> : null}
         </Card>
 
+        {azamiPuan > 0 ? (
+          <Card style={{ gap: spacing.m }}>
+            <Text style={st.baslik}>Puan</Text>
+            <View style={{ flexDirection: "row", gap: spacing.s, alignItems: "flex-end" }}>
+              <View style={{ flex: 1 }}>
+                <Field
+                  etiket="Kullanılacak puan"
+                  value={puanGirdisi}
+                  onChangeText={(v) => setPuanGirdisi(v.replace(/\D/g, ""))}
+                  keyboardType="number-pad"
+                  maxLength={9}
+                />
+              </View>
+              <Button baslik="En çok" tur="ikincil" onPress={() => setPuanGirdisi(String(azamiPuan))} />
+            </View>
+            <Text style={st.kuponAlt}>
+              Bakiyeniz {puanKurali?.balance} puan; bu siparişte en çok {azamiPuan} puan kullanabilirsiniz.
+            </Text>
+          </Card>
+        ) : null}
+
         <Card style={{ gap: spacing.s }}>
           <View style={st.satir}>
             <Text style={st.etiket}>{sepet.itemCount} ürün</Text>
@@ -352,6 +396,12 @@ export default function Odeme() {
               <Text style={[st.deger, { color: colors.yesil }]}>
                 −{formatMoney(kupon.discount)}
               </Text>
+            </View>
+          ) : null}
+          {puan ? (
+            <View style={st.satir}>
+              <Text style={st.etiket}>Puan indirimi ({puan} puan)</Text>
+              <Text style={[st.deger, { color: colors.yesil }]}>−{formatMoney(puanIndirimi)}</Text>
             </View>
           ) : null}
           <View style={st.satir}>
@@ -407,8 +457,9 @@ const st = StyleSheet.create({
     borderColor: colors.marka200,
     backgroundColor: colors.marka50,
     borderRadius: radius.tam,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
+    paddingHorizontal: spacing.l,
+    minHeight: 44,
+    justifyContent: "center",
   },
   adresCipYazi: { color: colors.marka700, fontWeight: "600", fontSize: 13 },
   satir: { flexDirection: "row", justifyContent: "space-between" },

@@ -9,7 +9,7 @@ this repository never changes it. The paths the app depends on are listed in
 
 In order of precedence (`src/lib/server.ts`):
 
-1. The address saved on the **Hesabım → Sunucu adresi** screen.
+1. The address saved on the **Hesabım → Sunucu adresi** screen (not in store builds).
 2. `EXPO_PUBLIC_API_URL` (required for a standalone build).
 3. In the web preview, the page's own origin.
 4. In Expo Go, the development computer on port 8090; otherwise `localhost:8090`.

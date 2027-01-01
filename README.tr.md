@@ -74,11 +74,11 @@ sunucudaki deneme verisiyle alındı. Cihaz fotoğrafı değildir.
 |---|---|---|---|
 | **Vitrin** | Slayt, kategoriler, markalar, mağazalar, arama, süzgeçler, seçenekler, yorumlar, sorular, öneriler | Seçenek ve adet | Çevrimdışı gezinme |
 | **Sepet** | Misafir sepeti, girişte birleştirme, kupon | İstek sırası, birleştirme, yükleme hatası | Çevrimdışı sepet |
-| **Ödeme** | Fiyat değişiminde onay, benzetim ya da sağlayıcı ödeme sayfası, takip kodu | Sipariş ve ödeme ekranları | Sadakat puanıyla ödeme |
+| **Ödeme** | Fiyat değişiminde onay, sadakat puanı, benzetim ya da sağlayıcı ödeme sayfası, takip kodu | Sipariş, puan ve ödeme ekranları | — |
 | **Giriş** | E-posta kodu, kurtarma kodları, QR onayı, oturumlar, güvenilen cihazlar | Jeton kuralları, kurtarma koduyla giriş | Passkey ile giriş ve passkey ekleme |
 | **Hesap** | Adresler, favoriler, puanlar, veri dökümü, hesap silme | Ayarlar ve adres ekranları | — |
 | **Satış sonrası** | Siparişler, iptal, iade, garanti, bildirimler, destek talepleri | Sipariş, iade, garanti ve destek ekranları | Push bildirimi, PDF ek indirme |
-| **Sunucu adresi** | Uygulamadan değiştirilir; kullanılmadan önce denetlenir | Evet | Universal / App Links |
+| **Sunucu adresi** | Geliştirme ve deneme derlemelerinde değiştirilir; kullanılmadan önce denetlenir | Evet | Universal / App Links |
 
 Mağaza ve yönetici panelleri web sitesindedir.
 

@@ -7,7 +7,8 @@ import { STORAGE_KEYS, settingsStore } from "@/lib/storage";
  * Uygulama hangi Donanex sunucusuna bağlanacak?
  *
  * Sıra:
- *  1. Kullanıcının "Sunucu adresi" ekranında girdiği adres (ör. tünel adresi).
+ *  1. Kullanıcının "Sunucu adresi" ekranında girdiği adres (ör. tünel adresi);
+ *     yalnızca adresin değiştirilebildiği derlemelerde (canChangeServer).
  *  2. EXPO_PUBLIC_API_URL ortam değişkeni (bağımsız derlemelerde zorunlu).
  *  3. Web önizlemesi: sayfanın kendi adresi (önizleme vekili API'yi aynı
  *     adresten veriyor).
@@ -16,6 +17,12 @@ import { STORAGE_KEYS, settingsStore } from "@/lib/storage";
  *     aynı makinede, 8090 portunda.
  */
 let taban = "";
+
+/**
+ * Sunucu adresi uygulamadan değiştirilebilir mi? Geliştirmede ve iç deneme derlemesinde evet.
+ * Mağaza sürümünde hayır: kandırılan kullanıcı parolasını başka bir sunucuya gönderebilirdi.
+ */
+export const canChangeServer = () => __DEV__ || process.env.EXPO_PUBLIC_ALLOW_SERVER_CHANGE === "1";
 
 function varsayilan(): string {
   const ortam = process.env.EXPO_PUBLIC_API_URL;
@@ -28,7 +35,8 @@ function varsayilan(): string {
 export const normalizeServerUrl = (adres: string) => adres.trim().replace(/\/+$/, "");
 
 export async function loadServerUrl(): Promise<string> {
-  const kayitli = await settingsStore.get(STORAGE_KEYS.sunucu);
+  // Eski bir deneme derlemesinden kalan kayıt da mağaza sürümünde kullanılmaz.
+  const kayitli = canChangeServer() ? await settingsStore.get(STORAGE_KEYS.sunucu) : null;
   taban = "";
   if (kayitli) {
     try {
@@ -47,6 +55,7 @@ export const getDefaultServerUrl = varsayilan;
 
 /** `null` kayıtlı adresi siler (varsayılana döner). Geçersiz adres hata atar. */
 export async function setServerUrl(adres: string | null): Promise<string> {
+  if (!canChangeServer()) throw new Error("Bu sürümde sunucu adresi değiştirilemez.");
   if (adres && adres.trim()) await settingsStore.set(STORAGE_KEYS.sunucu, resolveServerUrl(adres));
   else await settingsStore.del(STORAGE_KEYS.sunucu);
   return loadServerUrl();

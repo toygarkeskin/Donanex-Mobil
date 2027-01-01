@@ -7,7 +7,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 - New Year look: when it is switched on in the web panel, the app adds a greeting, falling snow, a string of lights, a hat on the logo and snow on the tab bar. It ends when the panel switches it off or its last day passes; otherwise the app looks as before.
 
+- Loyalty points can be spent at checkout, up to the limit the server sets. They cannot be used while card payment is on, as on the website.
+
 ### Security
+- The server address can no longer be changed in store builds, also not from a link; an address saved by an earlier test build is ignored.
+- An EAS build stops when no https server address is set, instead of producing an app that cannot reach a server.
 - Build and test tools use patched `plist` and `parse5` versions. Neither is part of the app.
 
 ### Fixed
@@ -26,11 +30,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Notifications about several favourites and about a suspended store open their screen.
 - Order details show the coupon and points discounts, and the refund shown in a return request is an estimate that takes the coupon into account.
 - After a failed payment the app no longer sends the customer back to a cart that is already empty.
-- The points screen says that points are spent on the website, not in the app.
 - Favourites show an error with a retry button when loading fails, and two more security events have a readable name.
 - The store list loads every page instead of stopping after the first 50 stores.
 - A finished cancellation is no longer reported as failed when the order cannot be read again.
 - The order list shows the new status after returning from an order that was cancelled or paid.
+- Older notifications load while scrolling instead of only the last 15.
+- Small buttons, quantity controls, category chips and rating stars have a touch area of at least 44 points.
+- The payment information page also describes card payment, and the account screen shows the real app version.
 - Notification preferences cannot be changed while they are being saved, so no change is lost.
 
 ## [1.0.0] - 2026-12-19

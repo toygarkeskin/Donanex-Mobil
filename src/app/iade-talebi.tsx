@@ -195,7 +195,7 @@ const st = StyleSheet.create({
   gorsel: { width: 48, height: 48, borderRadius: radius.s, backgroundColor: colors.beyaz, borderWidth: 1, borderColor: colors.murekkep100, padding: 3 },
   ad: { fontSize: 13, fontWeight: "600", color: colors.murekkep800 },
   sayac: { flexDirection: "row", alignItems: "center", borderWidth: 1, borderColor: colors.murekkep200, borderRadius: radius.s },
-  sayacTus: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
+  sayacTus: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   sayacYazi: { minWidth: 22, textAlign: "center", fontWeight: "700", color: colors.murekkep900 },
   secenek: {
     flexDirection: "row",

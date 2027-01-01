@@ -174,6 +174,6 @@ const st = StyleSheet.create({
   secenekSecili: { borderColor: colors.marka600, backgroundColor: colors.marka50 },
   adetSatiri: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   sayac: { flexDirection: "row", alignItems: "center", borderWidth: 1, borderColor: colors.murekkep200, borderRadius: radius.s },
-  sayacTus: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
+  sayacTus: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   sayacYazi: { minWidth: 22, textAlign: "center", fontWeight: "700", color: colors.murekkep900 }
 });

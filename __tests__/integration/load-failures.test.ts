@@ -198,6 +198,23 @@ it("fills the form with the user's own review", async () => {
   expect(field?.props.value ?? field?.props.text).toBe("Eski yorum metnim");
 });
 
+it("loads older notifications and keeps the opened one read", async () => {
+  const notification = (id: string, title: string) => ({ id, title, createdAt: "2026-12-01T10:00:00Z", readAt: null, url: null });
+  get.mockImplementation(async (path: string) =>
+    path.includes("page=2")
+      ? { items: [notification("2", "Eski bildirim")], unread: 2, page: 2, pages: 2 }
+      : { items: [notification("1", "Yeni bildirim")], unread: 2, page: 1, pages: 2 },
+  );
+  (api as unknown as { post: jest.Mock }).post.mockResolvedValue({});
+  const screen = await render(createElement(Notifications));
+  await waitFor(() => expect(screen.button("Yeni bildirim")).toBeDefined());
+  await press(screen.button("Yeni bildirim"));
+  await screen.scrollToEnd();
+  await waitFor(() => expect(screen.button("Eski bildirim")).toBeDefined());
+  expect(screen.labelled("Yeni bildirim")).toBeDefined();
+  expect(screen.labelled("Okunmamış. Eski bildirim")).toBeDefined();
+});
+
 it("loads the stores after the first page", async () => {
   const page = (no: number, name: string) => ({ items: [{ id: name, slug: name, name, productCount: 1 }], page: no, pages: 2, total: 2 });
   get.mockImplementation(async (path: string) => (path.includes("page=2") ? page(2, "Zirve Donanım") : page(1, "Ada Bilgisayar")));

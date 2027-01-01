@@ -27,7 +27,7 @@ backend.
 | Production backend over https | Blocked | None exists |
 | Signing, EAS project, developer accounts | Blocked | See [EAS configuration](../release/eas-configuration.md) |
 | Store listing, privacy declarations | Blocked | Owner decision |
-| Push notifications, passkey registration, loyalty payment | Not implemented | |
+| Push notifications, passkey registration | Not implemented | |
 | Tablet layout, dark theme | Not implemented | |
 
 ## Before a release
