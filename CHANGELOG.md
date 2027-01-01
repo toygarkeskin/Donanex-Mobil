@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 - New Year look: when it is switched on in the web panel, the app adds a greeting, falling snow, a string of lights, a hat on the logo and snow on the tab bar. It ends when the panel switches it off or its last day passes; otherwise the app looks as before.
 
+- Authenticator app (TOTP): the sign-in code can come from an app such as Google Authenticator instead of an e-mail. It is switched on and off in the settings and appears only when the server supports it.
 - Loyalty points can be spent at checkout, up to the limit the server sets. They cannot be used while card payment is on, as on the website.
 
 ### Security

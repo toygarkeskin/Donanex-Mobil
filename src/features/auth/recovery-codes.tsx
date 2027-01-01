@@ -47,45 +47,22 @@ export function RecoveryCodes({
     }
   }
 
-  async function kopyala() {
-    const metin = `Donanex kurtarma kodları${eposta ? ` (${eposta})` : ""}\nHer kod bir kez kullanılır. Güvenli bir yerde saklayın.\n\n${kodlar.join("\n")}\n`;
-    try {
-      await Clipboard.setStringAsync(metin, { android: { isSensitive: true } });
-      mesaj("Kodlar panoya kopyalandı.", "basari");
-    } catch {
-      mesaj("Kopyalanamadı; kodları elle not alın.", "bilgi");
-    }
-  }
-
   return (
     <View style={{ gap: spacing.s }}>
       <Text style={st.kucuk}>
-        {kalan ? `${kalan} kurtarma kodu kaldı.` : "Kurtarma kodu oluşturulmadı."} E-postanıza erişemezseniz girişte bu
+        {kalan ? `${kalan} kurtarma kodu kaldı.` : "Kurtarma kodu oluşturulmadı."} E-postanıza ya da doğrulama uygulamanıza erişemezseniz girişte bu
         kodlardan birini kullanırsınız; her kod bir kez geçerlidir.
       </Text>
 
       {kodlar.length ? (
-        <View style={{ gap: spacing.s }}>
-          <Notice>
-            Bu kodları şimdi kaydedin; bir daha gösterilmez. Yeni bir set oluşturursanız bu kodlar geçersiz olur.
-          </Notice>
-          <View style={st.kutu}>
-            {kodlar.map((k) => (
-              <Text key={k} selectable style={st.kod}>
-                {k}
-              </Text>
-            ))}
-          </View>
-          <Button baslik="Kodların hepsini kopyala" tur="ikincil" ikon="copy-outline" onPress={kopyala} />
-          <Button
-            baslik="Kodları kaydettim"
-            tur="ikincil"
-            onPress={() => {
-              setKodlar([]);
-              setAcik(false);
-            }}
-          />
-        </View>
+        <RecoveryCodeList
+          kodlar={kodlar}
+          eposta={eposta}
+          onKaydedildi={() => {
+            setKodlar([]);
+            setAcik(false);
+          }}
+        />
       ) : acik ? (
         <View style={{ gap: spacing.s }}>
           <Field
@@ -117,6 +94,36 @@ export function RecoveryCodes({
           onPress={() => setAcik(true)}
         />
       )}
+    </View>
+  );
+}
+
+/** Yeni üretilen kodlar: bir kez gösterilir, kopyalanabilir. */
+export function RecoveryCodeList({ kodlar, eposta, onKaydedildi }: { kodlar: string[]; eposta?: string; onKaydedildi: () => void }) {
+  const mesaj = useToast();
+
+  async function kopyala() {
+    const metin = `Donanex kurtarma kodları${eposta ? ` (${eposta})` : ""}\nHer kod bir kez kullanılır. Güvenli bir yerde saklayın.\n\n${kodlar.join("\n")}\n`;
+    try {
+      await Clipboard.setStringAsync(metin, { android: { isSensitive: true } });
+      mesaj("Kodlar panoya kopyalandı.", "basari");
+    } catch {
+      mesaj("Kopyalanamadı; kodları elle not alın.", "bilgi");
+    }
+  }
+
+  return (
+    <View style={{ gap: spacing.s }}>
+      <Notice>Bu kodları şimdi kaydedin; bir daha gösterilmez. Yeni bir set oluşturursanız bu kodlar geçersiz olur.</Notice>
+      <View style={st.kutu}>
+        {kodlar.map((k) => (
+          <Text key={k} selectable style={st.kod}>
+            {k}
+          </Text>
+        ))}
+      </View>
+      <Button baslik="Kodların hepsini kopyala" tur="ikincil" ikon="copy-outline" onPress={kopyala} />
+      <Button baslik="Kodları kaydettim" tur="ikincil" onPress={onKaydedildi} />
     </View>
   );
 }

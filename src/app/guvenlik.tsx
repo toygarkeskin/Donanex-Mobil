@@ -50,6 +50,8 @@ const OLAY: Record<string, string> = {
   "user.recovery_codes_generated": "Kurtarma kodları yenilendi",
   "user.data_exported": "Kişisel veriler indirildi",
   "user.recovery_code_used": "Kurtarma koduyla giriş yapıldı",
+  "user.totp_enabled": "Doğrulama uygulaması açıldı",
+  "user.totp_disabled": "Doğrulama uygulaması kapatıldı",
   "user.device_pairing_approved": "QR ile yeni cihaza giriş onaylandı",
   "user.device_pairing_denied": "QR giriş isteği reddedildi"
 };

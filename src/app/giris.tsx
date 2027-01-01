@@ -17,7 +17,8 @@ import { Field, Button, Notice } from "@/components/ui";
 import { spacing, radius, colors } from "@/theme";
 
 /**
- * İki adımlı giriş: parola, ardından e-postaya gelen 6 haneli kod. Kod
+ * İki adımlı giriş: parola, ardından e-postaya gelen ya da (açıksa) doğrulama
+ * uygulamasındaki 6 haneli kod. Kod
  * alanı "one-time-code" olarak işaretli: iOS ve Android e-postadaki kodu
  * klavyenin üstünde öneriyor.
  */
@@ -28,6 +29,7 @@ export default function Giris() {
   const [email, setEmail] = useState("");
   const [parola, setParola] = useState("");
   const [bekleyen, setBekleyen] = useState<CodeRequired | null>(null);
+  const uygulamaKodu = bekleyen?.method === "totp";
   const [kod, setKod] = useState("");
   // E-postaya erişilemiyorsa: kurtarma kodu ("ABCD-EFGH", web'de Ayarlar'da üretilir).
   const [kurtarma, setKurtarma] = useState(false);
@@ -219,19 +221,21 @@ export default function Giris() {
                     hitSlop={8}
                     accessibilityRole="button"
                   >
-                    <Text style={st.link}>E-posta koduna dön</Text>
+                    <Text style={st.link}>{uygulamaKodu ? "Uygulama koduna dön" : "E-posta koduna dön"}</Text>
                   </Pressable>
                 </View>
               </>
             ) : (
               <>
                 <Text style={st.baslik}>Doğrulama kodu</Text>
-                <Text style={st.alt}>
-                  <Text style={{ fontWeight: "700", color: colors.murekkep800 }}>
-                    {bekleyen.maskedEmail}
-                  </Text>{" "}
-                  adresine 6 haneli bir kod gönderdik. Kod 10 dakika geçerli.
-                </Text>
+                {uygulamaKodu ? (
+                  <Text style={st.alt}>Doğrulama uygulamanızda Donanex için görünen 6 haneli kodu girin.</Text>
+                ) : (
+                  <Text style={st.alt}>
+                    <Text style={{ fontWeight: "700", color: colors.murekkep800 }}>{bekleyen.maskedEmail}</Text> adresine 6
+                    haneli bir kod gönderdik. Kod 10 dakika geçerli.
+                  </Text>
+                )}
                 {hata ? <Notice ton="kotu">{hata}</Notice> : null}
                 <TextInput
                   ref={kodAlani}
@@ -251,7 +255,9 @@ export default function Giris() {
                   accessibilityLabel="Doğrulama kodu"
                 />
                 <Text style={st.ipucu}>
-                  E-postayı göremiyorsanız gereksiz klasörüne bakın.
+                  {uygulamaKodu
+                    ? "Kod 30 saniyede bir değişir. Kabul edilmezse telefonunuzun saatinin otomatik olduğuna bakın."
+                    : "E-postayı göremiyorsanız gereksiz klasörüne bakın."}
                 </Text>
                 <Button
                   baslik="Giriş yap"
@@ -267,7 +273,7 @@ export default function Giris() {
                   >
                     <Text style={st.ikincil}>← Farklı hesap</Text>
                   </Pressable>
-                  <Pressable
+                  {uygulamaKodu ? null : <Pressable
                     onPress={yenidenGonder}
                     disabled={bekleme > 0}
                     hitSlop={8}
@@ -283,7 +289,7 @@ export default function Giris() {
                         ? `Yeni kod (${bekleme} sn)`
                         : "Kodu yeniden gönder"}
                     </Text>
-                  </Pressable>
+                  </Pressable>}
                 </View>
                 <Pressable
                   onPress={() => {
@@ -296,7 +302,7 @@ export default function Giris() {
                   style={{ alignSelf: "center", marginTop: 8 }}
                 >
                   <Text style={st.ikincil}>
-                    E-postanıza erişemiyor musunuz?{" "}
+                    {uygulamaKodu ? "Uygulamanıza erişemiyor musunuz?" : "E-postanıza erişemiyor musunuz?"}{" "}
                     <Text style={st.link}>Kurtarma kodu kullanın</Text>
                   </Text>
                 </Pressable>

@@ -18,6 +18,7 @@ import { useSession } from "@/features/auth/session";
 import { useToast } from "@/components/toast";
 import { Field, Button, Card, Notice } from "@/components/ui";
 import { NotificationPreferences } from "@/features/account/notification-preferences";
+import { AuthenticatorApp } from "@/features/auth/authenticator-app";
 import { RecoveryCodes } from "@/features/auth/recovery-codes";
 import { spacing, colors } from "@/theme";
 
@@ -52,6 +53,7 @@ export default function Ayarlar() {
     passkeyCount: number;
     trustedDeviceCount: number;
     recoveryCodesRemaining?: number;
+    totpEnabled?: boolean;
   } | null>(null);
 
   useEffect(() => {
@@ -66,6 +68,7 @@ export default function Ayarlar() {
           passkeyCount: number;
           trustedDeviceCount: number;
           recoveryCodesRemaining?: number;
+          totpEnabled?: boolean;
         }>("/me/security"),
       );
     } catch {
@@ -321,9 +324,10 @@ export default function Ayarlar() {
             <Text style={[st.rozet, st.rozetIyi]}>Her zaman açık</Text>
           </View>
           <Text style={st.metin}>
-            Parolayla girişte ikinci adım olarak e-postanıza 6 haneli bir kod
-            gönderiyoruz; kod 10 dakika geçerli ve kod olmadan giriş
-            yapılamıyor. Bu koruma kapatılamaz.
+            {sayilar?.totpEnabled
+              ? "Parolayla girişte ikinci adım olarak doğrulama uygulamanızdaki 6 haneli kod soruluyor."
+              : "Parolayla girişte ikinci adım olarak e-postanıza 6 haneli bir kod gönderiyoruz; kod 10 dakika geçerli."}{" "}
+            Kod olmadan giriş yapılamıyor; bu koruma kapatılamaz.
           </Text>
           <Text style={st.metin}>
             {sayilar === null
@@ -345,6 +349,14 @@ export default function Ayarlar() {
               {sayilar.passkeyCount} passkey kayıtlı. Yeni passkey web
               sitesinden eklenir; adlandırma ve silme: Hesabım › Güvenlik.
             </Text>
+          ) : null}
+          {/* Eski sunucu bu alanı göndermez; o zaman seçenek hiç çıkmaz. */}
+          {sayilar?.totpEnabled !== undefined ? (
+            <AuthenticatorApp
+              acik={sayilar.totpEnabled}
+              eposta={kullanici?.email}
+              onDegisti={() => void sayilariYukle()}
+            />
           ) : null}
           {sayilar ? (
             <RecoveryCodes
