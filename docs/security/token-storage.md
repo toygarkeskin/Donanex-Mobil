@@ -13,6 +13,8 @@ On iOS the Keychain survives uninstalling an app. The first start after an
 installation therefore deletes any stored token.
 
 In the web preview `expo-secure-store` is unavailable and the token falls back to
-`localStorage`. The web build is for development only.
+`localStorage`. That build is for development only. The read-only browser demo
+(`EXPO_PUBLIC_DEMO=1`) uses `sessionStorage`, so the token goes with the tab; it
+belongs to a shared example account that cannot change anything.
 
 Updating from a version that stored the bare token requires **one new sign-in**.

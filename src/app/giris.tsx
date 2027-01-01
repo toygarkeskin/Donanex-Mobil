@@ -14,6 +14,7 @@ import { useRouter } from "expo-router";
 import { useSession, type CodeRequired } from "@/features/auth/session";
 import { useToast } from "@/components/toast";
 import { Field, Button, Notice } from "@/components/ui";
+import { DEMO } from "@/lib/demo";
 import { spacing, radius, colors } from "@/theme";
 
 /**
@@ -22,7 +23,7 @@ import { spacing, radius, colors } from "@/theme";
  * isteyebilir. Kod alanı "one-time-code" olarak işaretli: iOS ve Android e-postadaki kodu
  * klavyenin üstünde öneriyor.
  */
-export default function Giris() {
+function ParolaylaGiris() {
   const router = useRouter();
   const oturum = useSession();
   const mesaj = useToast();
@@ -319,6 +320,43 @@ export default function Giris() {
     </KeyboardAvoidingView>
   );
 }
+
+/** Tarayıcı demosu: parola sorulmaz, örnek müşteri hesabı salt okunur açılır. */
+function DemoGiris() {
+  const router = useRouter();
+  const { demoGiris, hazir } = useSession();
+  const mesaj = useToast();
+  const [hata, setHata] = useState("");
+  const [gonderiliyor, setGonderiliyor] = useState(false);
+
+  async function gir() {
+    setHata("");
+    setGonderiliyor(true);
+    try {
+      await demoGiris();
+      mesaj("Demo hesabı açıldı.", "basari");
+      router.replace("/hesap");
+    } catch (e) {
+      setHata(errorMessage(e));
+    } finally {
+      setGonderiliyor(false);
+    }
+  }
+
+  return (
+    <ScrollView contentContainerStyle={st.kap}>
+      <Text style={st.baslik}>Demo hesabı</Text>
+      <Text style={st.alt}>
+        Parola gerekmez. Örnek bir müşterinin siparişlerini, bildirimlerini ve ayarlarını gezersiniz. Hiçbir değişiklik kaydedilmez.
+      </Text>
+      {hata ? <Notice ton="kotu">{hata}</Notice> : null}
+      <Button baslik="Müşteri olarak gez" yukleniyor={gonderiliyor} disabled={!hazir} onPress={gir} />
+      <Text style={st.ipucu}>Kişiler ve siparişler örnektir. IP adresiniz demo oturumuna yazılmaz.</Text>
+    </ScrollView>
+  );
+}
+
+export default DEMO ? DemoGiris : ParolaylaGiris;
 
 const st = StyleSheet.create({
   kap: { padding: spacing.xl, gap: spacing.l },

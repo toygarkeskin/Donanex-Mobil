@@ -1,32 +1,36 @@
 import { Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as SecureStore from "expo-secure-store";
+import { DEMO } from "@/lib/demo";
 
 /*
  * İki ayrı depo:
  *  - gizli: yenileme jetonu. Telefonda işletim sisteminin şifreli deposu
  *    (Keychain / Keystore). Web önizlemesinde SecureStore yok; orada
- *    localStorage'a düşülüyor (yalnızca geliştirme önizlemesi).
+ *    localStorage'a düşülüyor (yalnızca geliştirme önizlemesi). Tarayıcı demosunda
+ *    jeton sekmeyle birlikte silinsin diye sessionStorage kullanılıyor.
  *  - ayar: sunucu adresi, misafir sepet kimliği gibi gizli olmayan değerler.
  */
+const webDepo = () => (DEMO ? globalThis.sessionStorage : globalThis.localStorage);
+
 const webGizli = {
   async get(k: string) {
     try {
-      return globalThis.localStorage?.getItem(k) ?? null;
+      return webDepo()?.getItem(k) ?? null;
     } catch {
       return null;
     }
   },
   async set(k: string, v: string) {
     try {
-      globalThis.localStorage?.setItem(k, v);
+      webDepo()?.setItem(k, v);
     } catch {
       /* depo kapalı */
     }
   },
   async del(k: string) {
     try {
-      globalThis.localStorage?.removeItem(k);
+      webDepo()?.removeItem(k);
     } catch {
       /* depo kapalı */
     }

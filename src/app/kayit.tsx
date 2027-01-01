@@ -1,14 +1,15 @@
 import { errorMessage } from "@/lib/errors";
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text } from "react-native";
-import { useRouter } from "expo-router";
+import { Redirect, useRouter } from "expo-router";
 import { useSession } from "@/features/auth/session";
 import { useToast } from "@/components/toast";
 import { Field, Button, Notice } from "@/components/ui";
+import { DEMO } from "@/lib/demo";
 import { spacing, colors } from "@/theme";
 
 /** Kayıt: hesap açılınca oturum da açılıyor; misafir sepeti hesaba taşınıyor. */
-export default function Kayit() {
+function Kayit() {
   const router = useRouter();
   const { kayitOl } = useSession();
   const mesaj = useToast();
@@ -76,3 +77,8 @@ const st = StyleSheet.create({
   alt: { fontSize: 15, color: colors.murekkep500, lineHeight: 22 },
   link: { color: colors.marka600, fontWeight: "700", fontSize: 14 }
 });
+
+/** Tarayıcı demosunda kişisel bilgi istenmez. */
+const DemoyaYonlendir = () => <Redirect href="/giris" />;
+
+export default DEMO ? DemoyaYonlendir : Kayit;

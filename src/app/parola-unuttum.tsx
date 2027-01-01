@@ -1,9 +1,10 @@
 import { errorMessage } from "@/lib/errors";
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text } from "react-native";
-import { useRouter } from "expo-router";
+import { Redirect, useRouter } from "expo-router";
 import { api } from "@/lib/api";
 import { Field, Button, Notice } from "@/components/ui";
+import { DEMO } from "@/lib/demo";
 import { spacing, colors } from "@/theme";
 
 /**
@@ -11,7 +12,7 @@ import { spacing, colors } from "@/theme";
  * olmadığı bu uçtan anlaşılamıyor (hesap sayımını engeller). Bağlantı
  * e-postayla gelir ve web sitesinde açılır; yeni parola orada belirlenir.
  */
-export default function ParolaUnuttum() {
+function ParolaUnuttum() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [sonuc, setSonuc] = useState("");
@@ -66,3 +67,8 @@ export default function ParolaUnuttum() {
 const st = StyleSheet.create({
   alt: { fontSize: 14, color: colors.murekkep600, lineHeight: 20 }
 });
+
+/** Tarayıcı demosunda kişisel bilgi istenmez. */
+const DemoyaYonlendir = () => <Redirect href="/giris" />;
+
+export default DEMO ? DemoyaYonlendir : ParolaUnuttum;

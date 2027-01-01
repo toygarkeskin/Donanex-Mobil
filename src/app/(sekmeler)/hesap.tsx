@@ -7,6 +7,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { api } from "@/lib/api";
 import { canChangeServer, getServerUrl } from "@/lib/server";
 import { useSession } from "@/features/auth/session";
+import { DEMO } from "@/lib/demo";
 import { Button, Card } from "@/components/ui";
 import { PressScale } from "@/components/motion";
 import { Reveal } from "@/components/reveal";
@@ -118,9 +119,9 @@ export default function Hesap() {
       ) : (
         <Card style={{ gap: spacing.m }}>
           <Text style={st.ad}>{"Donanex’e hoş geldiniz"}</Text>
-          <Text style={st.eposta}>Siparişlerinizi takip etmek, yorum yazmak ve soru sormak için giriş yapın.</Text>
-          <Button baslik="Giriş yap" ikon="log-in-outline" onPress={() => router.push("/giris")} disabled={!hazir} />
-          <Button baslik="Kayıt ol" tur="ikincil" onPress={() => router.push("/kayit")} disabled={!hazir} />
+          <Text style={st.eposta}>{DEMO ? "Örnek bir müşterinin hesabını parolasız gezin." : "Siparişlerinizi takip etmek, yorum yazmak ve soru sormak için giriş yapın."}</Text>
+          <Button baslik={DEMO ? "Demo hesabını aç" : "Giriş yap"} ikon="log-in-outline" onPress={() => router.push("/giris")} disabled={!hazir} />
+          {DEMO ? null : <Button baslik="Kayıt ol" tur="ikincil" onPress={() => router.push("/kayit")} disabled={!hazir} />}
         </Card>
       )}
 
@@ -133,14 +134,18 @@ export default function Hesap() {
           </>
         ) : null}
         <Satir ikon="business-outline" baslik="Mağazalar" onPress={() => router.push("/magazalar")} />
-        <Satir ikon="search-outline" baslik="Sipariş takibi" alt="Üye olmadan verilen siparişler için" onPress={() => router.push("/siparis-takip")} />
+        {DEMO ? null : (
+          <Satir ikon="search-outline" baslik="Sipariş takibi" alt="Üye olmadan verilen siparişler için" onPress={() => router.push("/siparis-takip")} />
+        )}
       </Grup>
 
       {kullanici ? (
         <Grup baslik="Hesap ve güvenlik" sira={1}>
           <Satir ikon="settings-outline" baslik="Ayarlar" alt="Hesap bilgileri, e-posta doğrulama, parola, iki adımlı doğrulama" onPress={() => router.push("/ayarlar")} />
           <Satir ikon="shield-checkmark-outline" baslik="Güvenlik" alt="Oturumlar, güvenlik puanı" onPress={() => router.push("/guvenlik")} />
-          <Satir ikon="qr-code-outline" baslik="QR ile giriş onayla" alt="Bilgisayardaki girişi bu telefondan onayla" onPress={() => router.push("/qr-onay")} />
+          {DEMO ? null : (
+            <Satir ikon="qr-code-outline" baslik="QR ile giriş onayla" alt="Bilgisayardaki girişi bu telefondan onayla" onPress={() => router.push("/qr-onay")} />
+          )}
           <Satir
             ikon="storefront-outline"
             baslik={kullanici.stores?.length ? "Mağazam" : "Mağaza aç"}
@@ -151,7 +156,7 @@ export default function Hesap() {
       ) : null}
 
       <Grup baslik="Yardım" sira={2}>
-        {kullanici ? null : <Satir ikon="help-buoy-outline" baslik="Destek" alt="Bize yazın" onPress={() => router.push("/destek")} />}
+        {kullanici || DEMO ? null : <Satir ikon="help-buoy-outline" baslik="Destek" alt="Bize yazın" onPress={() => router.push("/destek")} />}
         <Satir ikon="information-circle-outline" baslik="Yardım ve bilgiler" alt="SSS, iade, KVKK, sözleşmeler" onPress={() => router.push("/bilgi")} />
         {canChangeServer() ? (
           <Satir ikon="server-outline" baslik="Sunucu adresi" alt={getServerUrl()} onPress={() => router.push("/sunucu")} />

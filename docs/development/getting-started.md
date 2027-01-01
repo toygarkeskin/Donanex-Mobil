@@ -30,7 +30,21 @@ not in a real mailbox.
 
 `npx expo start` and **w** shows the interface but no data: on web the app calls
 the page's own origin and the backend sends no CORS headers. A proxy that
-forwards `/api` and `/oauth` to port 8090 is needed; this repository has none.
+forwards `/api` and `/oauth` to port 8090 is needed.
+
+## Browser demo
+
+`node demo/derle.mjs` builds a read-only demo into `dist/`: a phone frame at the
+root and the app under `/uygulama`. It sets `EXPO_PUBLIC_DEMO=1`, which replaces
+sign-in with a password-free example customer and refuses every change before it
+is sent. Device builds do not set it.
+
+`demo/Caddyfile` and `demo/docker-compose.yml` serve the build on
+`127.0.0.1:8095`, behind a proxy that provides HTTPS. Only reading requests and
+the four endpoints that open and close the demo session are forwarded to the
+Donanex server, which must run with `DEMO_LOGIN=true` and rejects writes from
+the demo account itself. On the server, the contents of `dist/` go to `yayin/`
+next to the two files.
 
 ## Checks
 

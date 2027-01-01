@@ -162,6 +162,7 @@ More: [architecture](docs/architecture/overview.md),
 __tests__/       unit and integration tests
 assets/          icons and splash image
 docs/            documentation
+demo/            read-only browser demo: build script and server files
 scripts/         repository checks
 src/
   app/           screens; file names are public paths and deep links

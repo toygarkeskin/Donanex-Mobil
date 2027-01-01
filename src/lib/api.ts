@@ -1,5 +1,6 @@
 import { STORAGE_KEYS, settingsStore } from "@/lib/storage";
 import { getServerUrl } from "@/lib/server";
+import { DEMO, DEMO_MESAJI, isAllowedInDemo } from "@/lib/demo";
 import type { RefreshResult } from "@/features/auth/token-refresh";
 
 /*
@@ -77,6 +78,7 @@ export async function api<T = unknown>(yol: string, secenek: Secenek = {}): Prom
   const { method = "GET", body, ham, turu, form, basliklar = {}, yeniden = false } = secenek;
   // Yalnızca göreli yol: jeton hiçbir zaman başka bir ana makineye gitmesin.
   if (!yol.startsWith("/") || yol.startsWith("//")) throw new ApiError("Geçersiz istek yolu.", 0);
+  if (DEMO && !isAllowedInDemo(method, yol)) throw new ApiError(DEMO_MESAJI, 403, "demo_read_only");
   const adres = `${getServerUrl()}${yol.startsWith("/oauth") ? "" : "/api"}${yol}`;
 
   const headers: Record<string, string> = { Accept: "application/json", ...basliklar };

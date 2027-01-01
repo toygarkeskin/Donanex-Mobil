@@ -1,12 +1,13 @@
 import { errorMessage } from "@/lib/errors";
 import { useEffect, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { useRouter } from "expo-router";
+import { Redirect, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { api } from "@/lib/api";
 import { ATTACHMENT_MAX_COUNT, formatBytes, pickAttachments, uploadAttachment, type PickedAttachment } from "@/features/support/attachments";
 import { useSession } from "@/features/auth/session";
 import { Field, Button, Card, Notice } from "@/components/ui";
+import { DEMO } from "@/lib/demo";
 import { spacing, radius, colors } from "@/theme";
 
 /**
@@ -14,7 +15,7 @@ import { spacing, radius, colors } from "@/theme";
  * GİRİŞ YAPMIŞ kullanıcıya açık — ek, talepten sonra ayrı bir istekle
  * yükleniyor ve o uç talebin sahibini soruyor (web'deki gerekçenin aynısı).
  */
-export default function Destek() {
+function Destek() {
   const router = useRouter();
   const { kullanici } = useSession();
   const [email, setEmail] = useState("");
@@ -154,3 +155,8 @@ const st = StyleSheet.create({
   },
   ekAd: { flex: 1, fontSize: 13, color: colors.murekkep800 }
 });
+
+/** Tarayıcı demosunda kişisel bilgi istenmez. */
+const DemoyaYonlendir = () => <Redirect href="/giris" />;
+
+export default DEMO ? DemoyaYonlendir : Destek;
