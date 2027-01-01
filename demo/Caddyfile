@@ -7,7 +7,8 @@
 	auto_https off
 }
 
-http://127.0.0.1:{$DEMO_PORT:8095} {
+# Alan adı yazılmaz: istek yönlendiriciden gerçek alan adıyla gelir. Yalnızca bu makineden erişilir (bind).
+http://:{$DEMO_PORT:8095} {
 	bind 127.0.0.1
 	encode zstd gzip
 
@@ -30,7 +31,7 @@ http://127.0.0.1:{$DEMO_PORT:8095} {
 		}
 		handle @izinli {
 			reverse_proxy {$DONANEX_ADRESI:127.0.0.1:8090} {
-				header_up Host {$DONANEX_ALAN:donanex.toygarkeskin.com}
+				# Host değiştirilmez: Donanex, Origin ile Host'u karşılaştırarak başka siteden gelen isteği reddeder.
 				# Güvenlik başlıkları yukarıda; iki kez gönderilmesin.
 				header_down -Content-Security-Policy
 				header_down -X-Frame-Options
