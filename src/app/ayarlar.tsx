@@ -354,7 +354,6 @@ export default function Ayarlar() {
           {sayilar?.totpEnabled !== undefined ? (
             <AuthenticatorApp
               acik={sayilar.totpEnabled}
-              eposta={kullanici?.email}
               onDegisti={() => void sayilariYukle()}
             />
           ) : null}

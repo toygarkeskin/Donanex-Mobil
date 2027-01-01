@@ -59,7 +59,7 @@ the client may confirm and resend with the same key.
 
 | Area | Paths |
 |---|---|
-| Profile and security | `/me`, `/profile`, `/password`, `/email/verification`, `/security`, `/sessions/:sessionId`, `/sessions/revoke-others`, `/trusted-devices`, `/recovery-codes`, `/totp/setup`, `/totp/confirm`, `/totp/disable`, `/passkeys`, `/passkeys/:passkeyId`, `/qr/inspect`, `/qr/approve` |
+| Profile and security | `/me`, `/profile`, `/password`, `/email/verification`, `/security`, `/sessions/:sessionId`, `/sessions/revoke-others`, `/trusted-devices`, `/recovery-codes`, `/totp/setup`, `/totp/enable`, `/totp/disable`, `/passkeys`, `/passkeys/:passkeyId`, `/qr/inspect`, `/qr/approve` |
 | Shopping | `/addresses`, `/favorites`, `/loyalty`, `/orders`, `/orders/:orderId`, `/orders/:orderId/cancel`, `/returns`, `/warranty-claims` |
 | Messages | `/notifications` (and `/read`, `/read-all`, `/unread-count`), `/notification-preferences`, `/tickets`, `/tickets/:ticketId`, `/tickets/:ticketId/ekler` |
 | Data rights and stores | `/data-export`, `/delete-account`, `/store-application` |

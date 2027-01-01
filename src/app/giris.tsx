@@ -18,8 +18,8 @@ import { spacing, radius, colors } from "@/theme";
 
 /**
  * İki adımlı giriş: parola, ardından e-postaya gelen ya da (açıksa) doğrulama
- * uygulamasındaki 6 haneli kod. Kod
- * alanı "one-time-code" olarak işaretli: iOS ve Android e-postadaki kodu
+ * uygulamasındaki 6 haneli kod. Uygulamaya erişemeyen kodu e-postayla
+ * isteyebilir. Kod alanı "one-time-code" olarak işaretli: iOS ve Android e-postadaki kodu
  * klavyenin üstünde öneriyor.
  */
 export default function Giris() {
@@ -31,7 +31,7 @@ export default function Giris() {
   const [bekleyen, setBekleyen] = useState<CodeRequired | null>(null);
   const uygulamaKodu = bekleyen?.method === "totp";
   const [kod, setKod] = useState("");
-  // E-postaya erişilemiyorsa: kurtarma kodu ("ABCD-EFGH", web'de Ayarlar'da üretilir).
+  // Koda erişilemiyorsa: kurtarma kodu ("ABCD-EFGH", web'de Ayarlar'da üretilir).
   const [kurtarma, setKurtarma] = useState(false);
   const [kurtarmaKodu, setKurtarmaKodu] = useState("");
   const kurtarmaTam = /^[A-Za-z2-9]{8}$/.test(
@@ -64,10 +64,10 @@ export default function Giris() {
       if (!sonuc) return bitti();
       setBekleyen(sonuc);
       setKod("");
-      // Her yeni giriş e-posta koduyla başlar; önceki denemenin kurtarma ekranı kalmaz.
+      // Her yeni giriş kod ekranıyla başlar; önceki denemenin kurtarma ekranı kalmaz.
       setKurtarma(false);
       setKurtarmaKodu("");
-      setBekleme(30);
+      setBekleme(sonuc.method === "totp" ? 0 : 30);
       setTimeout(() => kodAlani.current?.focus(), 250);
     } catch (e) {
       setHata(errorMessage(e));
@@ -105,7 +105,10 @@ export default function Giris() {
     setHata("");
     try {
       setBekleme(await oturum.koduYenidenGonder(bekleyen.challengeId));
-      mesaj("Yeni kod gönderildi.", "basari");
+      // Uygulama kodu yerine e-posta kodu istendi: ekran artık e-postadaki kodu soruyor.
+      setBekleyen({ ...bekleyen, method: "email" });
+      setKod("");
+      mesaj(uygulamaKodu ? "Kod e-postanıza gönderildi." : "Yeni kod gönderildi.", "basari");
     } catch (e) {
       setHata(errorMessage(e));
       if (/yeniden giriş/i.test(errorMessage(e))) setBekleyen(null);
@@ -273,7 +276,7 @@ export default function Giris() {
                   >
                     <Text style={st.ikincil}>← Farklı hesap</Text>
                   </Pressable>
-                  {uygulamaKodu ? null : <Pressable
+                  <Pressable
                     onPress={yenidenGonder}
                     disabled={bekleme > 0}
                     hitSlop={8}
@@ -287,9 +290,11 @@ export default function Giris() {
                     >
                       {bekleme > 0
                         ? `Yeni kod (${bekleme} sn)`
-                        : "Kodu yeniden gönder"}
+                        : uygulamaKodu
+                          ? "Kodu e-postayla gönder"
+                          : "Kodu yeniden gönder"}
                     </Text>
-                  </Pressable>}
+                  </Pressable>
                 </View>
                 <Pressable
                   onPress={() => {
@@ -302,7 +307,7 @@ export default function Giris() {
                   style={{ alignSelf: "center", marginTop: 8 }}
                 >
                   <Text style={st.ikincil}>
-                    {uygulamaKodu ? "Uygulamanıza erişemiyor musunuz?" : "E-postanıza erişemiyor musunuz?"}{" "}
+                    {uygulamaKodu ? "Uygulamaya ve e-postanıza erişemiyor musunuz?" : "E-postanıza erişemiyor musunuz?"}{" "}
                     <Text style={st.link}>Kurtarma kodu kullanın</Text>
                   </Text>
                 </Pressable>

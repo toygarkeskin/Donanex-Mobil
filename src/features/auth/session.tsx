@@ -21,7 +21,7 @@ export interface User {
 export interface CodeRequired {
   challengeId: string;
   maskedEmail: string;
-  /** "totp": kod e-postayla gelmez, doğrulama uygulamasından okunur. */
+  /** "totp": kod doğrulama uygulamasından okunur; e-postayla yalnızca istenirse gider. */
   method?: "email" | "totp";
 }
 

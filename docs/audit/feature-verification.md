@@ -12,7 +12,7 @@ are from an iPhone with Expo Go ([details](test-results.md#on-a-device)).
 |---|---|---|---|---|
 | OAuth + PKCE sign-in, e-mailed code | yes | partly (state, redirect) | yes | yes (iPhone) |
 | Recovery codes | yes | create, refusal, sign-in with a code | no | no |
-| Authenticator app (TOTP) | yes | set-up, switching off, sign-in text | no | no |
+| Authenticator app (TOTP) | yes | set-up, switching off, sign-in, code by e-mail instead | no | no |
 | Token refresh and storage | yes | yes | yes (restore, outage) | no |
 | Home, products, search, filters | yes | no | partly | partly (iPhone, products load) |
 | Product, variants, reviews, questions | yes | variant choice and quantity only | no | no |

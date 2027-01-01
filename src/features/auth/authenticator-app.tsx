@@ -5,7 +5,6 @@ import * as Clipboard from "expo-clipboard";
 import { api } from "@/lib/api";
 import { useToast } from "@/components/toast";
 import { Field, Button, Notice } from "@/components/ui";
-import { RecoveryCodeList } from "@/features/auth/recovery-codes";
 import { spacing, colors } from "@/theme";
 
 /**
@@ -13,13 +12,12 @@ import { spacing, colors } from "@/theme";
  * QR yerine "uygulamada aç" bağlantısı ve kopyalanabilir anahtar var. Kod
  * onaylanana kadar giriş değişmez; anahtar yalnızca bellekte durur.
  */
-export function AuthenticatorApp({ acik, eposta, onDegisti }: { acik: boolean; eposta?: string; onDegisti: () => void }) {
+export function AuthenticatorApp({ acik, onDegisti }: { acik: boolean; onDegisti: () => void }) {
   const mesaj = useToast();
   const [adim, setAdim] = useState<"bos" | "parola" | "onay" | "kapat">("bos");
   const [parola, setParola] = useState("");
   const [kod, setKod] = useState("");
   const [kurulum, setKurulum] = useState<{ secret: string; uri: string } | null>(null);
-  const [kodlar, setKodlar] = useState<string[]>([]);
   const [hata, setHata] = useState("");
   const [calisiyor, setCalisiyor] = useState(false);
 
@@ -52,21 +50,15 @@ export function AuthenticatorApp({ acik, eposta, onDegisti }: { acik: boolean; e
 
   const onayla = () =>
     calistir(async () => {
-      const r = await api.post<{ message: string; recoveryCodes: string[] }>("/me/totp/confirm", { code: kod });
+      const r = await api.post<{ message: string }>("/me/totp/enable", { code: kod });
       sifirla();
-      setKodlar(r.recoveryCodes ?? []);
       mesaj(r.message, "basari");
       onDegisti();
     });
 
-  // Aynı alana uygulamadaki 6 hane ya da kurtarma kodu yazılabilir.
   const kapat = () =>
     calistir(async () => {
-      const temiz = kod.replace(/[\s-]+/g, "");
-      const r = await api.post<{ message: string }>("/me/totp/disable", {
-        currentPassword: parola,
-        ...(/^\d{6}$/.test(temiz) ? { code: temiz } : { recoveryCode: kod }),
-      });
+      const r = await api.post<{ message: string }>("/me/totp/disable", { currentPassword: parola });
       sifirla();
       mesaj(r.message, "basari");
       onDegisti();
@@ -102,7 +94,6 @@ export function AuthenticatorApp({ acik, eposta, onDegisti }: { acik: boolean; e
           ? "Açık: girişte e-posta kodu yerine uygulamanızdaki kod soruluyor."
           : "Giriş kodunu e-posta yerine Google Authenticator, Microsoft Authenticator gibi bir uygulamadan alın."}
       </Text>
-      {kodlar.length ? <RecoveryCodeList kodlar={kodlar} eposta={eposta} onKaydedildi={() => setKodlar([])} /> : null}
 
       {adim === "bos" ? (
         <Button
@@ -155,17 +146,9 @@ export function AuthenticatorApp({ acik, eposta, onDegisti }: { acik: boolean; e
       {adim === "kapat" ? (
         <>
           {parolaAlani}
-          <Field
-            etiket="Uygulamadaki kod"
-            value={kod}
-            onChangeText={setKod}
-            autoCapitalize="characters"
-            autoCorrect={false}
-            maxLength={11}
-            ipucu="Doğrulama uygulamanız yoksa bir kurtarma kodu yazın."
-          />
+          <Text style={st.metin}>Kapatınca giriş kodu yeniden e-postanıza gelir.</Text>
           {hata ? <Notice ton="kotu">{hata}</Notice> : null}
-          <Button baslik="Kapat" yukleniyor={calisiyor} disabled={!parola || !kod} onPress={kapat} />
+          <Button baslik="Kapat" yukleniyor={calisiyor} disabled={!parola} onPress={kapat} />
           {vazgec}
         </>
       ) : null}

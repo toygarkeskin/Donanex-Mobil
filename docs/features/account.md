@@ -6,7 +6,7 @@ authenticator app and account settings have automated tests.
 | Capability | Notes |
 |---|---|
 | Sign-up, sign-in | Password, then a six digit code from an e-mail or an authenticator app |
-| Authenticator app (TOTP) | Set up by link or copied key; switching it off needs the password and a code. Hidden when the server does not send `totpEnabled` |
+| Authenticator app (TOTP) | Set up by link or copied key; switching it off needs the password. At sign-in the code can also be requested by e-mail. Hidden when the server does not send `totpEnabled` |
 | Recovery codes | For when e-mail or the authenticator app is unreachable; each works once |
 | Sessions, trusted devices | Listed and removable |
 | QR approval | Approve a web sign-in with the camera |
