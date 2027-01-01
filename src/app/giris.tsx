@@ -17,8 +17,9 @@ import { Field, Button, Notice } from "@/components/ui";
 import { spacing, radius, colors } from "@/theme";
 
 /**
- * İki adımlı giriş: parola, ardından e-postaya gelen 6 haneli kod. Kod
- * alanı "one-time-code" olarak işaretli: iOS ve Android e-postadaki kodu
+ * İki adımlı giriş: parola, ardından e-postaya gelen ya da (açıksa) doğrulama
+ * uygulamasındaki 6 haneli kod. Uygulamaya erişemeyen kodu e-postayla
+ * isteyebilir. Kod alanı "one-time-code" olarak işaretli: iOS ve Android e-postadaki kodu
  * klavyenin üstünde öneriyor.
  */
 export default function Giris() {
@@ -28,8 +29,9 @@ export default function Giris() {
   const [email, setEmail] = useState("");
   const [parola, setParola] = useState("");
   const [bekleyen, setBekleyen] = useState<CodeRequired | null>(null);
+  const uygulamaKodu = bekleyen?.method === "totp";
   const [kod, setKod] = useState("");
-  // E-postaya erişilemiyorsa: kurtarma kodu ("ABCD-EFGH", web'de Ayarlar'da üretilir).
+  // Koda erişilemiyorsa: kurtarma kodu ("ABCD-EFGH", web'de Ayarlar'da üretilir).
   const [kurtarma, setKurtarma] = useState(false);
   const [kurtarmaKodu, setKurtarmaKodu] = useState("");
   const kurtarmaTam = /^[A-Za-z2-9]{8}$/.test(
@@ -62,10 +64,10 @@ export default function Giris() {
       if (!sonuc) return bitti();
       setBekleyen(sonuc);
       setKod("");
-      // Her yeni giriş e-posta koduyla başlar; önceki denemenin kurtarma ekranı kalmaz.
+      // Her yeni giriş kod ekranıyla başlar; önceki denemenin kurtarma ekranı kalmaz.
       setKurtarma(false);
       setKurtarmaKodu("");
-      setBekleme(30);
+      setBekleme(sonuc.method === "totp" ? 0 : 30);
       setTimeout(() => kodAlani.current?.focus(), 250);
     } catch (e) {
       setHata(errorMessage(e));
@@ -103,7 +105,10 @@ export default function Giris() {
     setHata("");
     try {
       setBekleme(await oturum.koduYenidenGonder(bekleyen.challengeId));
-      mesaj("Yeni kod gönderildi.", "basari");
+      // Uygulama kodu yerine e-posta kodu istendi: ekran artık e-postadaki kodu soruyor.
+      setBekleyen({ ...bekleyen, method: "email" });
+      setKod("");
+      mesaj(uygulamaKodu ? "Kod e-postanıza gönderildi." : "Yeni kod gönderildi.", "basari");
     } catch (e) {
       setHata(errorMessage(e));
       if (/yeniden giriş/i.test(errorMessage(e))) setBekleyen(null);
@@ -219,19 +224,21 @@ export default function Giris() {
                     hitSlop={8}
                     accessibilityRole="button"
                   >
-                    <Text style={st.link}>E-posta koduna dön</Text>
+                    <Text style={st.link}>{uygulamaKodu ? "Uygulama koduna dön" : "E-posta koduna dön"}</Text>
                   </Pressable>
                 </View>
               </>
             ) : (
               <>
                 <Text style={st.baslik}>Doğrulama kodu</Text>
-                <Text style={st.alt}>
-                  <Text style={{ fontWeight: "700", color: colors.murekkep800 }}>
-                    {bekleyen.maskedEmail}
-                  </Text>{" "}
-                  adresine 6 haneli bir kod gönderdik. Kod 10 dakika geçerli.
-                </Text>
+                {uygulamaKodu ? (
+                  <Text style={st.alt}>Doğrulama uygulamanızda Donanex için görünen 6 haneli kodu girin.</Text>
+                ) : (
+                  <Text style={st.alt}>
+                    <Text style={{ fontWeight: "700", color: colors.murekkep800 }}>{bekleyen.maskedEmail}</Text> adresine 6
+                    haneli bir kod gönderdik. Kod 10 dakika geçerli.
+                  </Text>
+                )}
                 {hata ? <Notice ton="kotu">{hata}</Notice> : null}
                 <TextInput
                   ref={kodAlani}
@@ -251,7 +258,9 @@ export default function Giris() {
                   accessibilityLabel="Doğrulama kodu"
                 />
                 <Text style={st.ipucu}>
-                  E-postayı göremiyorsanız gereksiz klasörüne bakın.
+                  {uygulamaKodu
+                    ? "Kod 30 saniyede bir değişir. Kabul edilmezse telefonunuzun saatinin otomatik olduğuna bakın."
+                    : "E-postayı göremiyorsanız gereksiz klasörüne bakın."}
                 </Text>
                 <Button
                   baslik="Giriş yap"
@@ -281,7 +290,9 @@ export default function Giris() {
                     >
                       {bekleme > 0
                         ? `Yeni kod (${bekleme} sn)`
-                        : "Kodu yeniden gönder"}
+                        : uygulamaKodu
+                          ? "Kodu e-postayla gönder"
+                          : "Kodu yeniden gönder"}
                     </Text>
                   </Pressable>
                 </View>
@@ -296,7 +307,7 @@ export default function Giris() {
                   style={{ alignSelf: "center", marginTop: 8 }}
                 >
                   <Text style={st.ikincil}>
-                    E-postanıza erişemiyor musunuz?{" "}
+                    {uygulamaKodu ? "Uygulamaya ve e-postanıza erişemiyor musunuz?" : "E-postanıza erişemiyor musunuz?"}{" "}
                     <Text style={st.link}>Kurtarma kodu kullanın</Text>
                   </Text>
                 </Pressable>

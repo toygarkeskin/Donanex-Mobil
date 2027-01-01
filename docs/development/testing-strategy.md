@@ -6,7 +6,7 @@ modules: no real payment, e-mail or customer data.
 | Level | Folder | Covers |
 |---|---|---|
 | Unit | `__tests__/unit/` | Pure rules and thin wrappers around device modules: addresses, token storage and refresh, PKCE response checks, formatting, return and warranty eligibility, attachment limits, export clean-up, server switching |
-| Integration | `__tests__/integration/` | The HTTP client, the cart provider, the paginated list hook and the session and the checkout, payment, product, order, return, warranty, address, support, store application, registration, recovery-code and account settings screens and the New Year look (on, off, unreadable), rendered with `test-renderer` through `__tests__/support/render.ts` |
+| Integration | `__tests__/integration/` | The HTTP client, the cart provider, the paginated list hook and the session and the checkout, payment, product, order, return, warranty, address, support, store application, registration, recovery-code, authenticator-app and account settings screens and the New Year look (on, off, unreadable), rendered with `test-renderer` through `__tests__/support/render.ts` |
 | Native build | GitHub Actions | Both platforms compile |
 
 ## Run

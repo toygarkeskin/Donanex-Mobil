@@ -60,7 +60,7 @@ export function RecoveryCodes({
   return (
     <View style={{ gap: spacing.s }}>
       <Text style={st.kucuk}>
-        {kalan ? `${kalan} kurtarma kodu kaldı.` : "Kurtarma kodu oluşturulmadı."} E-postanıza erişemezseniz girişte bu
+        {kalan ? `${kalan} kurtarma kodu kaldı.` : "Kurtarma kodu oluşturulmadı."} E-postanıza ya da doğrulama uygulamanıza erişemezseniz girişte bu
         kodlardan birini kullanırsınız; her kod bir kez geçerlidir.
       </Text>
 

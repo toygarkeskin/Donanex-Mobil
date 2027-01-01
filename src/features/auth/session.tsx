@@ -21,6 +21,8 @@ export interface User {
 export interface CodeRequired {
   challengeId: string;
   maskedEmail: string;
+  /** "totp": kod doğrulama uygulamasından okunur; e-postayla yalnızca istenirse gider. */
+  method?: "email" | "totp";
 }
 
 interface OturumDegeri {
@@ -28,7 +30,7 @@ interface OturumDegeri {
   kullanici: User | null;
   /** Parola adımı. Kod gerekiyorsa onu döndürür; gerekmiyorsa (güvenilen cihaz) oturum açılır ve null döner. */
   parolaGonder(email: string, parola: string): Promise<CodeRequired | null>;
-  /** `kurtarma`: e-posta kodu yerine tek kullanımlık kurtarma kodu. */
+  /** `kurtarma`: doğrulama kodu yerine tek kullanımlık kurtarma kodu. */
   kodGonder(challengeId: string, kod: string, kurtarma?: boolean): Promise<void>;
   koduYenidenGonder(challengeId: string): Promise<number>;
   kayitOl(adSoyad: string, email: string, parola: string): Promise<void>;
@@ -169,7 +171,7 @@ export function SessionProvider({ children, onDegisti }: { children: ReactNode; 
         return null;
       }
       const yanit = await api.post<any>("/auth/sign-in", { email, password: parola, authRequestId: bekleyen.authRequestId });
-      if (yanit.verificationRequired) return { challengeId: yanit.challengeId, maskedEmail: yanit.maskedEmail };
+      if (yanit.verificationRequired) return { challengeId: yanit.challengeId, maskedEmail: yanit.maskedEmail, method: yanit.method };
       await tamamla(yanit.redirectTo);
       return null;
     },
