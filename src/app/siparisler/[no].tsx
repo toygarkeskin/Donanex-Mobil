@@ -26,7 +26,7 @@ export default function SiparisSayfasi() {
   const yukle = useCallback(() => {
     setHataMetni("");
     api
-      .get<Order>(`/me/orders/${no}`)
+      .get<Order>(`/me/orders/${encodeURIComponent(no)}`)
       .then((s) => {
         setSiparis(s);
         setDurum("hazir");
@@ -61,7 +61,7 @@ export default function SiparisSayfasi() {
     }
     // İptal bitti: buradan sonraki hata iptalin değil, yalnızca yeniden okumanın hatasıdır.
     try {
-      const yeni = await api.get<Order>(`/me/orders/${no}`);
+      const yeni = await api.get<Order>(`/me/orders/${encodeURIComponent(no)}`);
       setSiparis(yeni);
       mesaj(
         yeni.status === "cancelled"

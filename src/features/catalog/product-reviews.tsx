@@ -8,6 +8,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { api } from "@/lib/api";
 import { mergeById } from "@/lib/merge-by-id";
 import { formatNumber, formatDate } from "@/lib/format";
+import { REVIEW_PHOTO_OPTIONS, reviewPhotoProblem, withReviewPhoto } from "@/features/catalog/review-photos";
 import { imageSource } from "@/lib/server";
 import { useSession } from "@/features/auth/session";
 import { useToast } from "@/components/toast";
@@ -50,8 +51,6 @@ const RAPOR_GEREKCELERI: { kod: string; ad: string }[] = [
 ];
 
 const EN_FAZLA_FOTO = 3;
-const EN_FAZLA_BAYT = 2 * 1024 * 1024;
-const TURLER = ["image/png", "image/jpeg", "image/webp"];
 
 /**
  * Yorumlar: özet, liste ve yorum formu. Fotoğraflar yorum yazıldıktan SONRA
@@ -112,10 +111,8 @@ export function ProductReviews({ urunId, ozetGeldi }: { urunId: string; ozetGeld
     let sonuc: ImagePicker.ImagePickerResult;
     try {
       sonuc = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ["images"],
-        allowsMultipleSelection: true,
-        selectionLimit: EN_FAZLA_FOTO - fotolar.length,
-        quality: 0.8
+        ...REVIEW_PHOTO_OPTIONS,
+        selectionLimit: EN_FAZLA_FOTO - fotolar.length
       });
     } catch {
       mesaj("Fotoğraf seçilemedi. Lütfen tekrar deneyin.", "hata");
@@ -124,16 +121,9 @@ export function ProductReviews({ urunId, ozetGeldi }: { urunId: string; ozetGeld
     if (sonuc.canceled) return;
     const uygun: ImagePicker.ImagePickerAsset[] = [];
     for (const f of sonuc.assets) {
-      const tur = f.mimeType ?? "image/jpeg";
-      if (!TURLER.includes(tur)) {
-        mesaj("Yalnızca PNG, JPEG ve WebP fotoğraf eklenebilir.", "hata");
-        continue;
-      }
-      if (f.fileSize && f.fileSize > EN_FAZLA_BAYT) {
-        mesaj("Fotoğraf en fazla 2 MB olabilir.", "hata");
-        continue;
-      }
-      uygun.push(f);
+      const sorun = reviewPhotoProblem(f);
+      if (sorun) mesaj(sorun, "hata");
+      else uygun.push(f);
     }
     setFotolar([...fotolar, ...uygun].slice(0, EN_FAZLA_FOTO));
   }
@@ -167,12 +157,9 @@ export function ProductReviews({ urunId, ozetGeldi }: { urunId: string; ozetGeld
       let eklenemeyen = 0;
       for (const f of fotolar) {
         try {
-          const blob = await (await fetch(f.uri)).blob();
-          await api(`/urunler/${urunId}/yorumlar/${yorum.id}/fotograflar`, {
-            method: "POST",
-            ham: blob,
-            turu: f.mimeType ?? "image/jpeg"
-          });
+          await withReviewPhoto(f, (ham, turu) =>
+            api(`/urunler/${urunId}/yorumlar/${yorum.id}/fotograflar`, { method: "POST", ham, turu })
+          );
         } catch {
           eklenemeyen++;
         }

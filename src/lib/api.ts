@@ -1,5 +1,5 @@
 import { STORAGE_KEYS, settingsStore } from "@/lib/storage";
-import { getServerUrl } from "@/lib/server";
+import { canChangeServer, getServerUrl } from "@/lib/server";
 import { DEMO, DEMO_MESAJI, isAllowedInDemo } from "@/lib/demo";
 import type { RefreshResult } from "@/features/auth/token-refresh";
 
@@ -60,6 +60,9 @@ export async function clearGuestCartId() {
   await settingsStore.del(STORAGE_KEYS.sepet);
 }
 
+/** Yoldaki ".." parçası (yazılışı ne olursa olsun) isteği başka bir uca götürürdü. */
+const UST_KLASOR = /(^|[/\\])(\.|%2e){2}([/\\]|$)/i;
+
 /** Sunucunun (REST ve OAuth) hata gövdesi. */
 type HataGovdesi = { message?: string; error_description?: string; error?: string; details?: Record<string, unknown>; requestId?: string };
 
@@ -77,7 +80,7 @@ type Secenek = {
 export async function api<T = unknown>(yol: string, secenek: Secenek = {}): Promise<T> {
   const { method = "GET", body, ham, turu, form, basliklar = {}, yeniden = false } = secenek;
   // Yalnızca göreli yol: jeton hiçbir zaman başka bir ana makineye gitmesin.
-  if (!yol.startsWith("/") || yol.startsWith("//")) throw new ApiError("Geçersiz istek yolu.", 0);
+  if (!yol.startsWith("/") || yol.startsWith("//") || UST_KLASOR.test(yol.split(/[?#]/)[0] ?? "")) throw new ApiError("Geçersiz istek yolu.", 0);
   if (DEMO && !isAllowedInDemo(method, yol)) throw new ApiError(DEMO_MESAJI, 403, "demo_read_only");
   const adres = `${getServerUrl()}${yol.startsWith("/oauth") ? "" : "/api"}${yol}`;
 
@@ -110,7 +113,9 @@ export async function api<T = unknown>(yol: string, secenek: Secenek = {}): Prom
     throw new ApiError(
       iptal.signal.aborted
         ? "Sunucu zamanında yanıt vermedi. Bağlantınızı kontrol edip tekrar deneyin."
-        : `Sunucuya ulaşılamadı (${getServerUrl()}). Bağlantınızı ya da Hesap > Sunucu adresi ayarını kontrol edin.`,
+        : canChangeServer()
+          ? `Sunucuya ulaşılamadı (${getServerUrl()}). Bağlantınızı ya da Hesap > Sunucu adresi ayarını kontrol edin.`
+          : "Sunucuya ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.",
       0
     );
   } finally {

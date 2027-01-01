@@ -12,11 +12,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Loyalty points can be spent at checkout, up to the limit the server sets. They cannot be used while card payment is on, as on the website.
 
 ### Security
+- Review photos are sent as a redrawn JPEG without the date, phone model and location that the original file carries.
+- A crafted link can no longer steer a request to another address of the server.
+- An EAS build stops when the browser demo is switched on, and git ignores every `.env` file except `.env.example`.
 - The server address can no longer be changed in store builds, also not from a link; an address saved by an earlier test build is ignored.
 - An EAS build stops when no https server address is set, instead of producing an app that cannot reach a server.
 - Build and test tools use patched `plist` and `parse5` versions. Neither is part of the app.
 
 ### Fixed
+- iPhone photos (HEIC) can be added to a review.
+- When stock falls below the quantity in the cart, lowering the quantity goes straight to what is left instead of failing.
+- The account deletion text can be typed on a keyboard without Turkish letters.
+- Store builds no longer offer to change the server address when the home screen cannot be loaded.
+- Settings opened directly no longer say that a sign-in is needed for the notification choices.
+- The information pages describe cancelling, returns, warranty claims and the stored sign-in as the app does them.
 - Security, address and checkout screens show an error with a retry button when loading fails, instead of loading forever or claiming the list is empty.
 - Choosing the same category on the home screen again applies it in the product list.
 - The unread notification count is refreshed when returning to the home screen.

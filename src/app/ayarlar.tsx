@@ -29,6 +29,10 @@ import { spacing, colors } from "@/theme";
  * Güvenlik ekranında.
  */
 const SILME_ONAYI = "HESABIMI SİL";
+
+/** Türkçe harfi olmayan klavyede de yazılabilsin: ı, i, İ ve I aynı sayılır. */
+const silmeOnaylandi = (metin: string) => metin.trim().replace(/[ıiİ]/g, "I").toUpperCase() === "HESABIMI SIL";
+
 export default function Ayarlar() {
   const { kullanici, hazir, yenile, cikis } = useSession();
   const router = useRouter();
@@ -187,7 +191,8 @@ export default function Ayarlar() {
     try {
       await api.post("/me/delete-account", {
         currentPassword: silmeParola,
-        confirm: silmeOnay,
+        // Sunucu metni Türkçe harfleriyle bekler.
+        confirm: SILME_ONAYI,
       });
       // Sunucu oturumu kapattı; cihazdaki jetonlar da silinir (sunucu çağrısı başarısız olabilir).
       await cikis().catch(() => {});
@@ -375,7 +380,8 @@ export default function Ayarlar() {
           onPress={() => router.push("/guvenlik")}
         />
 
-        <NotificationPreferences />
+        {/* Oturum geri yüklenmeden istek atılırsa "giriş yapmalısınız" hatası çıkardı. */}
+        {kullanici ? <NotificationPreferences /> : null}
 
         <Card style={{ gap: spacing.s }}>
           <Text style={st.baslik}>Verilerim</Text>
@@ -433,7 +439,7 @@ export default function Ayarlar() {
                 yukleniyor={siliniyor}
                 disabled={
                   !silmeParola ||
-                  silmeOnay.trim().toLocaleUpperCase("tr-TR") !== SILME_ONAYI
+                  !silmeOnaylandi(silmeOnay)
                 }
                 onPress={hesabiSil}
               />

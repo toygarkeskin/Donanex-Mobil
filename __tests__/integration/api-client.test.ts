@@ -1,7 +1,8 @@
 import { api, ApiError, setAccessToken, clearGuestCartId, queryString, bindRefresher } from "@/lib/api";
 import type { RefreshResult } from "@/features/auth/token-refresh";
 
-jest.mock("@/lib/server", () => ({ getServerUrl: () => "https://ornek.test" }));
+let mockAdresDegisir = false;
+jest.mock("@/lib/server", () => ({ getServerUrl: () => "https://ornek.test", canChangeServer: () => mockAdresDegisir }));
 jest.mock("@/lib/storage", () => ({
   STORAGE_KEYS: { sepet: "s" },
   settingsStore: { get: jest.fn(async () => null), set: jest.fn(async () => {}), del: jest.fn(async () => {}) }
@@ -42,10 +43,31 @@ describe("api istemcisi", () => {
     await expect(api.get("/me")).rejects.toMatchObject({ message: "Eksik alan." });
   });
 
-  it.each(["https://kotu.com/x", "//kotu.com/x", "me"])("%s yolu reddedilir, istek atılmaz", async (yol) => {
+  it.each([
+    "https://kotu.com/x",
+    "//kotu.com/x",
+    "me",
+    "/orders/../me/sessions/revoke-others?x=/payment",
+    "/orders/%2E./me",
+    "/brands/..",
+  ])("%s yolu reddedilir, istek atılmaz", async (yol) => {
     setAccessToken("gizli");
     await expect(api.get(yol)).rejects.toThrow("Geçersiz istek yolu");
     expect(fetchSahte).not.toHaveBeenCalled();
+  });
+
+  it("adında ve sorgusunda nokta geçen yolu reddetmez", async () => {
+    fetchSahte.mockResolvedValue(yanit(200, {}));
+    await api.get("/products/a..b/c?q=../x");
+    expect(fetchSahte).toHaveBeenCalledTimes(1);
+  });
+
+  it("sunucu adresini yalnızca değiştirilebildiği sürümde gösterir", async () => {
+    fetchSahte.mockRejectedValue(new TypeError("Network request failed"));
+    mockAdresDegisir = false;
+    await expect(api.get("/me")).rejects.toThrow("Sunucuya ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.");
+    mockAdresDegisir = true;
+    await expect(api.get("/me")).rejects.toThrow("Hesap > Sunucu adresi");
   });
 
   it("göreli yolu sunucuya ve jetonla gönderir", async () => {

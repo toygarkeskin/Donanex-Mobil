@@ -34,7 +34,7 @@ export default function GarantiTalebiEkrani() {
   const yukle = useCallback(() => {
     setYuklemeHatasi(null);
     api
-      .get<Order>(`/me/orders/${no}`)
+      .get<Order>(`/me/orders/${encodeURIComponent(no)}`)
       .then(setSiparis)
       .catch((e) => (isNotFound(e) ? setYok(true) : setYuklemeHatasi(errorMessage(e))));
   }, [no]);

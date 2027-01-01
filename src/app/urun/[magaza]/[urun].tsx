@@ -98,7 +98,7 @@ export default function UrunSayfasi() {
     const no = ++istekNo.current;
     setHataMetni("");
     api
-      .get<UrunDetay>(`/products/${magaza}/${urunSlug}`)
+      .get<UrunDetay>(`/products/${encodeURIComponent(magaza)}/${encodeURIComponent(urunSlug)}`)
       .then((u) => {
         if (no !== istekNo.current) return;
         setUrun(u);

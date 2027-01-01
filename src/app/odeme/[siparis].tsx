@@ -85,7 +85,7 @@ export default function OdemeEkrani() {
   useEffect(() => {
     if (kayit || !kullanici) return;
     api
-      .get<{ orderNumber?: string; trackingCode?: string | null }>(`/me/orders/${siparis}`)
+      .get<{ orderNumber?: string; trackingCode?: string | null }>(`/me/orders/${encodeURIComponent(siparis)}`)
       .then((o) => {
         if (o?.orderNumber) setKayit({ orderId: siparis, orderNumber: o.orderNumber, trackingCode: o.trackingCode ?? null });
       })
@@ -98,7 +98,7 @@ export default function OdemeEkrani() {
   async function durumSor(): Promise<string | null> {
     try {
       if (kullanici)
-        return (await api.get<{ status: string }>(`/me/orders/${siparis}`))
+        return (await api.get<{ status: string }>(`/me/orders/${encodeURIComponent(siparis)}`))
           .status;
       if (kayit?.trackingCode) {
         return (
@@ -118,7 +118,7 @@ export default function OdemeEkrani() {
     setIsleniyor(true);
     try {
       const r = await api.post<{ paymentPageUrl: string }>(
-        `/orders/${siparis}/checkout-form`,
+        `/orders/${encodeURIComponent(siparis)}/checkout-form`,
         {
           trackingCode: kayit?.trackingCode ?? null,
         },
@@ -157,7 +157,7 @@ export default function OdemeEkrani() {
     setIsleniyor(true);
     try {
       const r = await api.post<{ status: string }>(
-        `/orders/${siparis}/payment`,
+        `/orders/${encodeURIComponent(siparis)}/payment`,
         { outcome, trackingCode: kayit?.trackingCode ?? null },
       );
       setSonuc(r);

@@ -13,6 +13,7 @@ import { api } from "@/lib/api";
 import { press, render, type, waitFor } from "../support/render";
 
 let mockParams: Record<string, string> = {};
+let mockAddressChange = false;
 const mockFocus: (() => void)[] = [];
 const mockCartLoad = jest.fn(async () => {});
 
@@ -52,6 +53,7 @@ jest.mock("@/features/auth/session", () => {
   };
   return { useSession: () => session };
 });
+jest.mock("@/lib/server", () => ({ ...jest.requireActual("@/lib/server"), canChangeServer: () => mockAddressChange }));
 jest.mock("@/lib/api", () => ({
   ...jest.requireActual("@/lib/api"),
   api: Object.assign(jest.fn(), { get: jest.fn(), post: jest.fn() }),
@@ -108,6 +110,14 @@ describe("a failed first load", () => {
     get.mockResolvedValue({ items: [], unread: 0, balance: 0 });
     await press(screen.button("Tekrar dene"));
     await waitFor(() => expect(screen.text()).toContain(emptyText));
+  });
+
+  it.each([true, false])("offers the server address on the home screen only when it can be changed (%s)", async (allowed) => {
+    mockAddressChange = allowed;
+    get.mockRejectedValue(new Error("ağ yok"));
+    const screen = await render(createElement(Home));
+    await waitFor(() => expect(screen.text()).toContain("Mağazaya ulaşılamadı"));
+    expect(Boolean(screen.button("Sunucu adresini değiştir"))).toBe(allowed);
   });
 
   it("does not claim the cart is empty at checkout", async () => {
