@@ -1,0 +1,18 @@
+import type { ConfigContext, ExpoConfig } from "expo/config";
+
+/*
+ * Ayarların kendisi app.json'da. Burada yalnızca EAS derlemesi denetlenir: sunucu adresi verilmeden
+ * derlenen uygulama telefonun kendisine (localhost) bağlanmaya çalışır ve hiçbir ekranı açılmaz.
+ * EAS_BUILD yalnızca EAS'in derleme makinesinde vardır; yerel çalışma ve testler etkilenmez.
+ */
+export default ({ config }: ConfigContext): ExpoConfig => {
+  if (process.env.EAS_BUILD === "true") {
+    const adres = process.env.EXPO_PUBLIC_API_URL?.trim() ?? "";
+    if (!/^https:\/\/[^/?#@\s\\]+\/*$/i.test(adres) || /^https:\/\/(localhost|127\.)/i.test(adres)) {
+      throw new Error(
+        "EXPO_PUBLIC_API_URL must be the https address of the Donanex server, without a path. See docs/release/eas-configuration.md."
+      );
+    }
+  }
+  return config as ExpoConfig;
+};

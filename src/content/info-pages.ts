@@ -298,15 +298,16 @@ export const INFO_PAGES: Record<string, InfoPage> = {
     aciklama: "Ödeme nasıl çalışıyor ve hesabınız nasıl korunuyor.",
     bolumler: [
       {
-        baslik: "Ödeme bu ortamda benzetimdir",
+        baslik: "Ödeme nasıl alınır?",
         paragraflar: [
-          "Donanex bir demo projesidir ve gerçek bir ödeme kuruluşuna bağlı değildir. Ödeme adımında kart numarası, son kullanma tarihi veya CVV istenmez; sipariş, benzetilmiş bir ödeme sonucuyla ilerler. Gerçek para hareketi olmaz."
+          "Donanex bir demo projesidir. Kartlı ödeme kapalıyken ödeme benzetimdir: kart bilgisi istenmez, gerçek para hareketi olmaz.",
+          "Kartlı ödeme açıkken ödeme adımı, ödeme kuruluşunun (iyzico) kendi sayfasını tarayıcıda açar."
         ]
       },
       {
-        baslik: "Kart bilgisi istenmez",
+        baslik: "Kart bilgisini Donanex istemez",
         paragraflar: [
-          "Hiçbir ekranda kart bilgisi talep edilmez. Size Donanex adına kart bilgisi soran bir e-posta, mesaj veya sayfa gelirse bu Donanex'ten gelmiyordur."
+          "Uygulamanın hiçbir ekranında kart bilgisi yazılmaz. Kart bilgisi yalnızca ödeme adımından açılan ödeme kuruluşu sayfasında girilir ve Donanex'e gelmez. Donanex adına e-posta ya da mesajla kart bilgisi isteyen olursa bu Donanex değildir."
         ]
       },
       {

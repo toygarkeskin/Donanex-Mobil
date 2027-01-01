@@ -2,11 +2,12 @@ import { errorMessage } from "@/lib/errors";
 import { useCallback, useEffect, useState } from "react";
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { Redirect, Stack, useRouter } from "expo-router";
-import { api } from "@/lib/api";
+import { api, queryString } from "@/lib/api";
 import { timeAgo } from "@/lib/format";
 import { useSession } from "@/features/auth/session";
 import { useToast } from "@/components/toast";
 import { EmptyState, Loading, LoadError } from "@/components/ui";
+import { ListFooter, usePaginatedList, type Page } from "@/hooks/use-paginated-list";
 import { spacing, radius, colors } from "@/theme";
 
 interface Bildirim {
@@ -49,30 +50,30 @@ export default function Bildirimler() {
   const router = useRouter();
   const mesaj = useToast();
   const { kullanici, hazir } = useSession();
-  const [liste, setListe] = useState<Bildirim[] | null>(null);
   const [okunmamis, setOkunmamis] = useState(0);
-  const [hata, setHata] = useState("");
+  // Bu ekranda açılanlar: sunucudan yeniden okunana kadar okundu görünür.
+  const [okunanlar, setOkunanlar] = useState<ReadonlySet<string>>(new Set());
 
-  const yukle = useCallback(async () => {
-    setHata("");
-    try {
-      const r = await api.get<{ items: Bildirim[]; unread: number }>("/me/notifications");
-      setListe(r.items ?? []);
+  const getir = useCallback(async (no: number): Promise<Page<Bildirim>> => {
+    const r = await api.get<{ items: Bildirim[]; unread: number; page?: number; pages?: number }>(`/me/notifications${queryString({ page: no })}`);
+    if (no === 1) {
       setOkunmamis(r.unread ?? 0);
-    } catch (e) {
-      setHata(errorMessage(e));
-      mesaj(errorMessage(e), "hata");
+      setOkunanlar(new Set());
     }
-  }, [mesaj]);
+    return { items: r.items ?? [], page: r.page ?? 1, pages: r.pages ?? 1 };
+  }, []);
+  const { liste, hata, ekYukleniyor, yenile, devami, tekrarDene } = usePaginatedList(getir);
 
   useEffect(() => {
-    if (kullanici) void yukle();
-  }, [kullanici, yukle]);
+    if (kullanici) void yenile();
+  }, [kullanici, yenile]);
+
+  const okunduMu = (b: Bildirim) => !!b.readAt || okunanlar.has(b.id);
 
   async function ac(b: Bildirim) {
-    if (!b.readAt) {
+    if (!okunduMu(b)) {
       api.post(`/me/notifications/${b.id}/read`).catch(() => {});
-      setListe((l) => l?.map((x) => (x.id === b.id ? { ...x, readAt: new Date().toISOString() } : x)) ?? l);
+      setOkunanlar((o) => new Set(o).add(b.id));
       setOkunmamis((n) => Math.max(0, n - 1));
     }
     const hedef = uygulamaAdresi(b.url);
@@ -82,7 +83,7 @@ export default function Bildirimler() {
   async function hepsiOkundu() {
     try {
       await api.post("/me/notifications/read-all");
-      await yukle();
+      await yenile();
     } catch (e) {
       mesaj(errorMessage(e), "hata");
     }
@@ -90,7 +91,7 @@ export default function Bildirimler() {
 
   if (hazir && !kullanici) return <Redirect href="/giris" />;
   if (!liste)
-    return hata ? <LoadError baslik="Bildirimler yüklenemedi" mesaj={hata} onTekrar={() => void yukle()} /> : <Loading />;
+    return hata ? <LoadError baslik="Bildirimler yüklenemedi" mesaj={hata} onTekrar={() => void yenile()} /> : <Loading />;
 
   return (
     <>
@@ -107,20 +108,24 @@ export default function Bildirimler() {
       />
       <FlatList
         data={liste}
+        extraData={okunanlar}
+        onEndReached={() => void devami()}
+        onEndReachedThreshold={0.5}
+        ListFooterComponent={<ListFooter yukleniyor={ekYukleniyor} hata={hata} onTekrar={tekrarDene} />}
         contentContainerStyle={{ padding: spacing.l, gap: spacing.s }}
         keyExtractor={(b) => b.id}
-        refreshControl={<RefreshControl refreshing={false} onRefresh={yukle} tintColor={colors.marka600} />}
+        refreshControl={<RefreshControl refreshing={false} onRefresh={() => void yenile()} tintColor={colors.marka600} />}
         ListEmptyComponent={<EmptyState ikon="notifications-outline" baslik="Bildirim yok" aciklama="Sipariş, kargo ve soru yanıtları burada görünür." />}
         renderItem={({ item }) => (
           <Pressable
             onPress={() => ac(item)}
-            style={({ pressed }) => [st.satir, !item.readAt && st.okunmamis, pressed && { opacity: 0.8 }]}
+            style={({ pressed }) => [st.satir, !okunduMu(item) && st.okunmamis, pressed && { opacity: 0.8 }]}
             accessibilityRole="button"
-            accessibilityLabel={`${item.readAt ? "" : "Okunmamış. "}${item.title}`}
+            accessibilityLabel={`${okunduMu(item) ? "" : "Okunmamış. "}${item.title}`}
           >
-            {!item.readAt ? <View style={st.nokta} /> : <View style={{ width: 8 }} />}
+            {!okunduMu(item) ? <View style={st.nokta} /> : <View style={{ width: 8 }} />}
             <View style={{ flex: 1, gap: 2 }}>
-              <Text style={[st.baslik, !item.readAt && { fontWeight: "600" }]}>{item.title}</Text>
+              <Text style={[st.baslik, !okunduMu(item) && { fontWeight: "600" }]}>{item.title}</Text>
               {item.body ? <Text style={st.govde}>{item.body}</Text> : null}
               <Text style={st.zaman}>{timeAgo(item.createdAt)}</Text>
             </View>

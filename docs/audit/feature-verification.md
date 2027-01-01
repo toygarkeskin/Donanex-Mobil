@@ -26,4 +26,5 @@ are from an iPhone with Expo Go ([details](test-results.md#on-a-device)).
 | Data export, account deletion | yes | export clean-up, deletion confirmation | no | no |
 | Passkeys (list, rename, delete) | yes | no | no | no |
 | Server switching | yes | address rules, stored address | partly (rejection) | no |
-| Passkey registration, loyalty payment, push notifications | not built | | | |
+| Paying with loyalty points | yes | limit, refused points, card payment on | no | no |
+| Passkey registration, push notifications | not built | | | |

@@ -96,17 +96,6 @@ export function Notice({ children, ton = "uyari" }: { children: ReactNode; ton?:
   );
 }
 
-/** Donanex'in imzası: logodaki çipin üç pini, başlıkların solunda. */
-export function Pins() {
-  return (
-    <View style={{ gap: 2.5 }} accessibilityElementsHidden>
-      <View style={commonStyles.pin} />
-      <View style={commonStyles.pin} />
-      <View style={commonStyles.pin} />
-    </View>
-  );
-}
-
 /** İki tonlu bölüm başlığı: "Son gelenler. Rafta yeni." */
 export function SectionHeader({ baslik, ek, sag }: { baslik: string; ek?: string; sag?: ReactNode }) {
   return (
@@ -199,9 +188,8 @@ export const commonStyles = StyleSheet.create({
     flexDirection: "row",
     gap: 8
   },
-  butonKucuk: { minHeight: 36, paddingHorizontal: spacing.l, borderRadius: radius.tam },
+  butonKucuk: { minHeight: 44, paddingHorizontal: spacing.l, borderRadius: radius.tam },
   butonYazi: { fontSize: 16, fontWeight: "600" },
-  pin: { width: 6, height: 4, borderRadius: 1, backgroundColor: colors.marka600 },
   kart: {
     backgroundColor: colors.beyaz,
     borderRadius: radius.xl,

@@ -247,7 +247,6 @@ function Satir({
               <Pressable
                 onPress={azalt}
                 disabled={mesgul || satir.quantity <= 1}
-                hitSlop={{ top: 6, bottom: 6, left: 6 }}
                 style={[
                   st.adetDugme,
                   (mesgul || satir.quantity <= 1) && { opacity: 0.4 },
@@ -266,7 +265,6 @@ function Satir({
               <Pressable
                 onPress={artir}
                 disabled={mesgul || satir.quantity >= satir.stock}
-                hitSlop={{ top: 6, bottom: 6, right: 6 }}
                 style={[
                   st.adetDugme,
                   (mesgul || satir.quantity >= satir.stock) && { opacity: 0.4 },
@@ -286,7 +284,7 @@ function Satir({
       <Pressable
         onPress={cikar}
         disabled={mesgul}
-        hitSlop={10}
+        hitSlop={12}
         accessibilityRole="button"
         accessibilityLabel={`${satir.name} sepetten kaldır`}
       >
@@ -329,8 +327,11 @@ const st = StyleSheet.create({
   },
   magaza: { fontSize: 12, color: colors.murekkep500 },
   sorun: { fontSize: 12, color: "#92400e", fontWeight: "600" },
+  // Dar ekranda tutar, adet düğmelerinin altına iner.
   altSatir: {
     flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 4,
     justifyContent: "space-between",
     alignItems: "center",
     marginTop: 4,
@@ -342,13 +343,13 @@ const st = StyleSheet.create({
     borderRadius: radius.tam,
   },
   adetDugme: {
-    width: 34,
-    height: 34,
+    width: 44,
+    height: 44,
     alignItems: "center",
     justifyContent: "center",
   },
   adetYazi: {
-    minWidth: 28,
+    minWidth: 20,
     textAlign: "center",
     fontWeight: "700",
     color: colors.murekkep900,

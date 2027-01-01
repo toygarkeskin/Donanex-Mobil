@@ -31,6 +31,21 @@ describe("server switching", () => {
     expect(mockStore.size).toBe(0);
   });
 
+  it("ignores and refuses another address in a store build", async () => {
+    const globals = globalThis as unknown as { __DEV__: boolean };
+    mockStore.set("server", "https://evil.example.com");
+    globals.__DEV__ = false;
+    try {
+      await expect(loadServerUrl()).resolves.toBe(getDefaultServerUrl());
+      await expect(setServerUrl("https://evil.example.com")).rejects.toThrow("değiştirilemez");
+      process.env.EXPO_PUBLIC_ALLOW_SERVER_CHANGE = "1";
+      await expect(loadServerUrl()).resolves.toBe("https://evil.example.com");
+    } finally {
+      delete process.env.EXPO_PUBLIC_ALLOW_SERVER_CHANGE;
+      globals.__DEV__ = true;
+    }
+  });
+
   it("completes relative image paths with the server", async () => {
     await setServerUrl("https://shop.example.com");
     expect(imageSource("/yuklenen/a.jpg")).toBe("https://shop.example.com/yuklenen/a.jpg");

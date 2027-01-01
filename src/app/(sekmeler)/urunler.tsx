@@ -140,7 +140,7 @@ export default function Urunler() {
       <Tabs.Screen
         options={{
           headerRight: () => (
-            <Pressable onPress={() => setSiralamaAcik(true)} style={st.sirala} accessibilityRole="button" accessibilityLabel="Sırala" hitSlop={4}>
+            <Pressable onPress={() => setSiralamaAcik(true)} style={st.sirala} accessibilityRole="button" accessibilityLabel="Sırala">
               <Ionicons name="swap-vertical" size={20} color={colors.murekkep900} />
             </Pressable>
           )
@@ -257,7 +257,7 @@ export default function Urunler() {
 
 const st = StyleSheet.create({
   filtre: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.murekkep200, gap: 10, paddingBottom: 10 },
-  sirala: { width: 40, height: 40, borderRadius: 20, marginRight: spacing.l, backgroundColor: colors.beyaz, alignItems: "center", justifyContent: "center" },
+  sirala: { width: 44, height: 44, borderRadius: 22, marginRight: spacing.l, backgroundColor: colors.beyaz, alignItems: "center", justifyContent: "center" },
   perde: { ...StyleSheet.absoluteFill, backgroundColor: "#00000066" },
   sayfaAlt: { position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: colors.beyaz, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, padding: spacing.xl },
   sayfaBaslik: { fontSize: 22, fontWeight: "700", letterSpacing: -0.5, color: colors.murekkep900, marginBottom: spacing.s },
@@ -277,7 +277,7 @@ const st = StyleSheet.create({
   cipler: { paddingHorizontal: spacing.l, gap: spacing.s, alignItems: "center" },
   cip: {
     paddingHorizontal: spacing.l,
-    height: 38,
+    height: 44,
     borderRadius: radius.tam,
     backgroundColor: colors.beyaz,
     flexDirection: "row",

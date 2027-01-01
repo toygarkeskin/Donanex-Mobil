@@ -18,7 +18,7 @@ jest.mock("@/components/toast", () => {
   const toast = jest.fn();
   return { useToast: () => toast };
 });
-jest.mock("@/lib/api", () => ({ api: Object.assign(jest.fn(), { get: jest.fn(), post: jest.fn() }) }));
+jest.mock("@/lib/api", () => ({ ...jest.requireActual("@/lib/api"), api: Object.assign(jest.fn(), { get: jest.fn(), post: jest.fn() }) }));
 
 const { get, post } = api as unknown as Record<"get" | "post", jest.Mock>;
 

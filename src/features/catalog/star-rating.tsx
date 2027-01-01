@@ -19,7 +19,7 @@ export function StarRating({ puan, boyut = 14 }: { puan: number; boyut?: number 
 /** Puan seçici: her yıldız ayrı düğme, ekran okuyucu "3 yıldız" der. */
 export function StarPicker({ deger, degisti }: { deger: number; degisti: (p: number) => void }) {
   return (
-    <View style={{ flexDirection: "row", gap: 4 }} accessibilityRole="radiogroup" accessibilityLabel="Puan">
+    <View style={{ flexDirection: "row", marginHorizontal: -6 }} accessibilityRole="radiogroup" accessibilityLabel="Puan">
       {[1, 2, 3, 4, 5].map((i) => (
         <Pressable
           key={i}
@@ -27,7 +27,7 @@ export function StarPicker({ deger, degisti }: { deger: number; degisti: (p: num
           accessibilityRole="radio"
           accessibilityState={{ checked: deger === i }}
           accessibilityLabel={`${i} yıldız`}
-          hitSlop={6}
+          style={{ padding: 6 }}
         >
           <Ionicons name={i <= deger ? "star" : "star-outline"} size={32} color={i <= deger ? colors.amber : colors.murekkep300} />
         </Pressable>

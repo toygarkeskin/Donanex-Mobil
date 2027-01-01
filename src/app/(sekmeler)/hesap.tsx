@@ -2,9 +2,10 @@ import { confirmAction } from "@/lib/confirm";
 import { useCallback, useState, type ReactNode } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
+import Constants from "expo-constants";
 import { Ionicons } from "@expo/vector-icons";
 import { api } from "@/lib/api";
-import { getServerUrl } from "@/lib/server";
+import { canChangeServer, getServerUrl } from "@/lib/server";
 import { useSession } from "@/features/auth/session";
 import { Button, Card } from "@/components/ui";
 import { PressScale } from "@/components/motion";
@@ -152,12 +153,14 @@ export default function Hesap() {
       <Grup baslik="Yardım" sira={2}>
         {kullanici ? null : <Satir ikon="help-buoy-outline" baslik="Destek" alt="Bize yazın" onPress={() => router.push("/destek")} />}
         <Satir ikon="information-circle-outline" baslik="Yardım ve bilgiler" alt="SSS, iade, KVKK, sözleşmeler" onPress={() => router.push("/bilgi")} />
-        <Satir ikon="server-outline" baslik="Sunucu adresi" alt={getServerUrl()} onPress={() => router.push("/sunucu")} />
+        {canChangeServer() ? (
+          <Satir ikon="server-outline" baslik="Sunucu adresi" alt={getServerUrl()} onPress={() => router.push("/sunucu")} />
+        ) : null}
       </Grup>
 
       {kullanici ? <Button baslik="Çıkış yap" tur="ikincil" ikon="log-out-outline" onPress={cikisSor} /> : null}
 
-      <Text style={st.surum}>Donanex Mobil 1.0 · Mağaza ve yönetim panelleri web sitesinde.</Text>
+      <Text style={st.surum}>Donanex Mobil {Constants.expoConfig?.version} · Mağaza ve yönetim panelleri web sitesinde.</Text>
     </ScrollView>
   );
 }

@@ -1,8 +1,8 @@
 import { errorMessage } from "@/lib/errors";
 import { useState } from "react";
 import { ScrollView, Text } from "react-native";
-import { useRouter } from "expo-router";
-import { getServerUrl, setServerUrl, getDefaultServerUrl } from "@/lib/server";
+import { Redirect, useRouter } from "expo-router";
+import { canChangeServer, getServerUrl, setServerUrl, getDefaultServerUrl } from "@/lib/server";
 import { resolveServerUrl } from "@/lib/server-url";
 import { confirmAction } from "@/lib/confirm";
 import { useToast } from "@/components/toast";
@@ -79,6 +79,9 @@ export default function SunucuAyari() {
       setDeneniyor(false);
     }
   }
+
+  // Bağlantıyla (donanexmobil://sunucu) da açılamaz.
+  if (!canChangeServer()) return <Redirect href="/hesap" />;
 
   return (
     <ScrollView contentContainerStyle={{ padding: spacing.l, gap: spacing.l }} keyboardShouldPersistTaps="handled">

@@ -213,7 +213,6 @@ export default function UrunSayfasi() {
               accessibilityRole="button"
               accessibilityLabel={favori.var(urun.id) ? "Favorilerden çıkar" : "Favorilere ekle"}
               accessibilityState={{ selected: favori.var(urun.id) }}
-              hitSlop={4}
             >
               <Ionicons
                 name={favori.var(urun.id) ? "heart" : "heart-outline"}
@@ -478,12 +477,13 @@ const st = StyleSheet.create({
     borderColor: colors.murekkep200,
     borderRadius: radius.m,
     paddingHorizontal: 12,
-    paddingVertical: 7,
+    minHeight: 44,
+    justifyContent: "center",
   },
   secenekSecili: { borderColor: colors.marka600, backgroundColor: colors.marka50 },
   secenekYazi: { fontSize: 14, color: colors.murekkep800 },
   secenekYaziSecili: { color: colors.marka700, fontWeight: "700" },
-  kalp: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
+  kalp: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   galeri: { backgroundColor: colors.beyaz, borderRadius: radius.xl, overflow: "hidden", marginVertical: spacing.s },
   noktalar: {
     flexDirection: "row",
@@ -518,7 +518,7 @@ const st = StyleSheet.create({
     height: 50,
   },
   adetDugme: {
-    width: 40,
+    width: 44,
     height: 46,
     alignItems: "center",
     justifyContent: "center",

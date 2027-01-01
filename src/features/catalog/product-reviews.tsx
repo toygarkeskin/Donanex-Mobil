@@ -252,7 +252,7 @@ export function ProductReviews({ urunId, ozetGeldi }: { urunId: string; ozetGeld
                   onPress={() => setFotolar(fotolar.filter((_, j) => j !== i))}
                   accessibilityRole="button"
                   accessibilityLabel="Fotoğrafı çıkar"
-                  hitSlop={6}
+                  hitSlop={{ top: 4, right: 4, bottom: 18, left: 18 }}
                 >
                   <Ionicons name="close" size={14} color={colors.beyaz} />
                 </Pressable>

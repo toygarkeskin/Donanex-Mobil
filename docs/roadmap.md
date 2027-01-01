@@ -40,5 +40,5 @@ Objective: the main flows work on a real iPhone and Android phone.
 
 ## Not planned yet
 
-Push notifications, passkey registration in the app, paying with loyalty points,
+Push notifications, passkey registration in the app,
 tablet layout, dark theme.
