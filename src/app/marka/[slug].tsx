@@ -40,7 +40,7 @@ export default function MarkaSayfasi() {
   const yukle = useCallback(() => {
     setHataMetni("");
     api
-      .get<Marka>(`/brands/${slug}`)
+      .get<Marka>(`/brands/${encodeURIComponent(slug)}`)
       .then((m) => {
         setMarka(m);
         setDurum("hazir");

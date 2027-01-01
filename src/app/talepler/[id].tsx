@@ -50,7 +50,7 @@ export default function TalepSayfasi() {
   const yukle = useCallback(async () => {
     try {
       setHataMetni("");
-      setTalep(await api.get<TalepDetay>(`/me/tickets/${id}`));
+      setTalep(await api.get<TalepDetay>(`/me/tickets/${encodeURIComponent(id)}`));
       setDurum("hazir");
     } catch (e) {
       setHataMetni(errorMessage(e));

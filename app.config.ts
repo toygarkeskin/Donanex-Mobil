@@ -7,6 +7,10 @@ import type { ConfigContext, ExpoConfig } from "expo/config";
  */
 export default ({ config }: ConfigContext): ExpoConfig => {
   if (process.env.EAS_BUILD === "true") {
+    // Demo salt okunurdur ve parola sormaz: telefona kurulan uygulama yanlışlıkla demo olmasın.
+    if (process.env.EXPO_PUBLIC_DEMO === "1") {
+      throw new Error("EXPO_PUBLIC_DEMO is only for the browser demo; remove it from the EAS environment.");
+    }
     const adres = process.env.EXPO_PUBLIC_API_URL?.trim() ?? "";
     if (!/^https:\/\/[^/?#@\s\\]+\/*$/i.test(adres) || /^https:\/\/(localhost|127\.)/i.test(adres)) {
       throw new Error(

@@ -35,7 +35,7 @@ export default function MagazaSayfasi() {
   const yukle = useCallback(() => {
     setHataMetni("");
     api
-      .get<Magaza>(`/storefront/stores/${slug}`)
+      .get<Magaza>(`/storefront/stores/${encodeURIComponent(slug)}`)
       .then((m) => {
         setMagaza(m);
         setDurum("hazir");

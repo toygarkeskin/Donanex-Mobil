@@ -6,7 +6,7 @@ import { useFocusEffect, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { api } from "@/lib/api";
-import { imageSource } from "@/lib/server";
+import { canChangeServer, imageSource } from "@/lib/server";
 import { freshProductListRoute } from "@/lib/product-list-route";
 import { useSession } from "@/features/auth/session";
 import { useToast } from "@/components/toast";
@@ -184,7 +184,9 @@ export default function AnaSayfa() {
       {durum === "hata" ? (
         <EmptyState ikon="cloud-offline-outline" baslik="Mağazaya ulaşılamadı" aciklama={hata}>
           <Button baslik="Tekrar dene" onPress={() => { setDurum("yukleniyor"); void yukle(); }} />
-          <Button baslik="Sunucu adresini değiştir" tur="hayalet" onPress={() => router.push("/sunucu")} style={{ marginTop: 8 }} />
+          {canChangeServer() ? (
+            <Button baslik="Sunucu adresini değiştir" tur="hayalet" onPress={() => router.push("/sunucu")} style={{ marginTop: 8 }} />
+          ) : null}
         </EmptyState>
       ) : null}
 

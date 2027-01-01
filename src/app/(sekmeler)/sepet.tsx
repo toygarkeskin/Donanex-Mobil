@@ -125,7 +125,8 @@ export default function Sepet() {
                 }
                 azalt={() =>
                   islem(satir.productId, () =>
-                    sepet.adetDegistir(satir.productId, satir.quantity - 1),
+                    // Stok adedin altına düştüyse tek tek azaltmayı sunucu reddeder: doğrudan stoğa inilir.
+                    sepet.adetDegistir(satir.productId, Math.min(satir.quantity - 1, satir.stock)),
                   )
                 }
                 artir={() =>
@@ -246,10 +247,10 @@ function Satir({
             <View style={st.adet}>
               <Pressable
                 onPress={azalt}
-                disabled={mesgul || satir.quantity <= 1}
+                disabled={mesgul || satir.quantity <= 1 || satir.stock < 1}
                 style={[
                   st.adetDugme,
-                  (mesgul || satir.quantity <= 1) && { opacity: 0.4 },
+                  (mesgul || satir.quantity <= 1 || satir.stock < 1) && { opacity: 0.4 },
                 ]}
                 accessibilityRole="button"
                 accessibilityLabel={`${satir.name} adedini azalt`}

@@ -2,7 +2,8 @@
  * Bilgilendirme sayfalarının metinleri — web sitesindeki
  * frontend/src/content/bilgiSayfalari.js dosyasının KOPYASI. Metin
  * değişirse iki yerde de değiştirilmeli (telefon uygulaması web
- * paketini içe aktaramıyor; ayrı depo).
+ * paketini içe aktaramıyor; ayrı depo). Bilerek farklı olanlar: iptal,
+ * iade, garanti talebi ve oturumun saklanması uygulamadaki işleyişi anlatır.
  */
 export interface InfoSection {
   baslik?: string;
@@ -242,15 +243,15 @@ export const INFO_PAGES: Record<string, InfoPage> = {
         ]
       },
       {
-        baslik: "Hazırlanmaya başlanmış paket",
+        baslik: "Ödeme sonrası iptal",
         paragraflar: [
-          "Bir paket hazırlanmaya başlandıktan sonra iptal, o paketi hazırlayan mağazanın onayına bağlıdır. Kargoya verilmiş paket için iptal yerine iade süreci işler."
+          "Kargoya verilmemiş paketleri, hazırlanmaya başlanmış olsa bile, sipariş sayfasından kendiniz iptal edebilirsiniz; mağaza onayı gerekmez. Kargoya verilmiş paket için iptal yerine iade süreci işler."
         ]
       },
       {
         baslik: "İade",
         liste: [
-          "İade talebi destek üzerinden açılır, talep numarasıyla takip edilir.",
+          "İade talebi, teslim edilen paket için Siparişlerim ekranındaki sipariş sayfasından açılır ve aynı sayfadan takip edilir.",
           "Ürün eksiksiz ve hasarsız olmalıdır.",
           "İade onaylandığında tutar, ödemenin yapıldığı yönteme geri verilir."
         ]
@@ -277,8 +278,8 @@ export const INFO_PAGES: Record<string, InfoPage> = {
       {
         baslik: "Garanti talebi",
         liste: [
-          "Talebi, ürünü satın aldığınız mağaza üzerinden destek talebi açarak başlatın.",
-          "Sipariş numaranızı ve ürünün seri numarasını belirtin.",
+          "Talebi, Siparişlerim ekranındaki sipariş sayfasından \"Arıza bildir\" ile başlatın.",
+          "Arızalı ürünü seçin ve biliyorsanız seri numarasını açıklamaya yazın.",
           "Arızayı mümkün olduğunca somut anlatın: ne zaman, hangi durumda ortaya çıkıyor."
         ]
       },
@@ -314,8 +315,8 @@ export const INFO_PAGES: Record<string, InfoPage> = {
         baslik: "Hesabınızın güvenliği",
         liste: [
           "Parolanız geri döndürülemez biçimde özetlenerek saklanır, hiçbir yerde okunabilir durmaz.",
-          "Oturum jetonu tarayıcı belleğinde tutulur, kalıcı diske yazılmaz.",
-          "Oturumu açık tutan çerez HttpOnly'dir: sayfadaki JavaScript onu okuyamaz.",
+          "Oturumu açık tutan anahtar telefonunuzun şifreli deposunda saklanır ve çıkış yapınca silinir.",
+          "Kısa süreli erişim anahtarı yalnızca uygulamanın belleğinde durur, kalıcı olarak yazılmaz.",
           "Parolanızı değiştirdiğinizde diğer cihazlardaki oturumlar kapatılır ve bunu e-postayla bildiririz."
         ]
       },
