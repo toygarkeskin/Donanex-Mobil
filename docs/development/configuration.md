@@ -6,6 +6,7 @@
 |---|---|---|---|
 | `EXPO_PUBLIC_API_URL` | URL | none | Server address compiled into the app. Required for a standalone build; use https. An EAS build stops without it. Not secret |
 | `EXPO_PUBLIC_ALLOW_SERVER_CHANGE` | `1` or empty | empty | Lets a release build change the server address in the app. Set only in the `preview` profile; never for a store build |
+| `EXPO_PUBLIC_DEMO` | `1` or empty | empty | Builds the read-only browser demo. Set by `demo/derle.mjs`; never for a device build |
 
 Do not commit `.env` files. Local overrides belong in `.env*.local`, which git
 ignores.

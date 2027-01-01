@@ -14,5 +14,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       );
     }
   }
+  // Tarayıcı demosu tanıtım sayfasının içinde, /uygulama altında yayınlanır.
+  if (process.env.EXPO_PUBLIC_DEMO === "1") {
+    return { ...config, experiments: { ...config.experiments, baseUrl: "/uygulama" } } as ExpoConfig;
+  }
   return config as ExpoConfig;
 };

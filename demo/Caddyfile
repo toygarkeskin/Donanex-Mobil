@@ -1,0 +1,70 @@
+# Tarayıcı demosunun sunucusu. Dışarıya açılmaz; HTTPS'i önündeki ortak yönlendirici sağlar.
+#
+# İzin listesi: Donanex'e yalnızca okuma istekleri ve demo oturumunu açıp kapatan
+# dört uç gider. Donanex demo hesabının yazmasını ayrıca kendisi de engeller.
+{
+	admin off
+	auto_https off
+}
+
+http://127.0.0.1:{$DEMO_PORT:8095} {
+	bind 127.0.0.1
+	encode zstd gzip
+
+	header {
+		Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; connect-src 'self'; frame-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'self'"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		Strict-Transport-Security "max-age=31536000"
+		X-Robots-Tag "noindex"
+		-Server
+	}
+
+	@sunucu path /api/* /oauth/* /yuklenen/* /images/*
+	handle @sunucu {
+		@izinli {
+			not path /api/me/data-export*
+			expression `method('GET', 'HEAD') || (method('POST') && path('/api/auth/demo', '/api/auth/sign-out', '/oauth/token', '/oauth/revoke'))`
+		}
+		handle @izinli {
+			reverse_proxy {$DONANEX_ADRESI:127.0.0.1:8090} {
+				header_up Host {$DONANEX_ALAN:donanex.toygarkeskin.com}
+				# Güvenlik başlıkları yukarıda; iki kez gönderilmesin.
+				header_down -Content-Security-Policy
+				header_down -X-Frame-Options
+				header_down -X-Content-Type-Options
+				header_down -Referrer-Policy
+				header_down -Permissions-Policy
+				header_down -Strict-Transport-Security
+				header_down -X-Robots-Tag
+			}
+		}
+		handle {
+			header Content-Type "application/json; charset=utf-8"
+			respond `{"error":"demo_read_only","message":"Demo yalnızca gezmek içindir; değişiklik kaydedilmez."}` 403
+		}
+	}
+
+	handle /uygulama/* {
+		root * /yayin
+		@sabit path /uygulama/_expo/* /uygulama/assets/*
+		header @sabit Cache-Control "public, max-age=31536000, immutable"
+		@ekran not path *.js *.css *.ttf *.png *.ico *.json
+		handle @ekran {
+			header Cache-Control "no-cache"
+			try_files {path} /uygulama/index.html
+			file_server
+		}
+		handle {
+			file_server
+		}
+	}
+
+	handle {
+		root * /yayin
+		header Cache-Control "no-cache"
+		file_server
+	}
+}

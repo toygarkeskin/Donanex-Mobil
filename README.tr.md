@@ -162,6 +162,7 @@ Devamı: [mimari](docs/architecture/overview.md),
 __tests__/       birim ve bütünleştirme testleri
 assets/          simgeler ve açılış görseli
 docs/            belgeler
+demo/            salt okunur tarayıcı demosu: derleme betiği ve sunucu dosyaları
 scripts/         depo denetimleri
 src/
   app/           ekranlar; dosya adları açık yollar ve derin bağlantılardır

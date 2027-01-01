@@ -34,6 +34,8 @@ interface OturumDegeri {
   kodGonder(challengeId: string, kod: string, kurtarma?: boolean): Promise<void>;
   koduYenidenGonder(challengeId: string): Promise<number>;
   kayitOl(adSoyad: string, email: string, parola: string): Promise<void>;
+  /** Parolasız, salt okunur örnek müşteri (yalnızca tarayıcı demosu). */
+  demoGiris(): Promise<void>;
   cikis(): Promise<void>;
   yenile(): Promise<void>;
 }
@@ -212,6 +214,12 @@ export function SessionProvider({ children, onDegisti }: { children: ReactNode; 
         password: parola,
         authRequestId: bekleyen.authRequestId
       });
+      await tamamla(yanit.redirectTo);
+    },
+
+    async demoGiris() {
+      const bekleyen = await istekHazirla();
+      const yanit = await api.post<{ redirectTo: string }>("/auth/demo", { account: "customer", authRequestId: bekleyen.authRequestId });
       await tamamla(yanit.redirectTo);
     },
 

@@ -5,6 +5,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Read-only browser demo: the app in a phone frame, with an example customer that needs no password. Changes are refused in the app, at the demo's proxy and by the server. Device builds are unaffected.
 - New Year look: when it is switched on in the web panel, the app adds a greeting, falling snow, a string of lights, a hat on the logo and snow on the tab bar. It ends when the panel switches it off or its last day passes; otherwise the app looks as before.
 
 - Authenticator app (TOTP): the sign-in code can come from an app such as Google Authenticator instead of an e-mail. It is switched on and off in the settings and appears only when the server supports it.
